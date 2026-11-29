@@ -43,7 +43,10 @@
     return m ? m[1].toLowerCase() : 'tx';
   }
   function build() {
-    var cards = [].slice.call(list.querySelectorAll('article.provider')).filter(function (c) { return c.offsetParent !== null; }).slice(0, 40);
+    var all = [].slice.call(list.querySelectorAll('article.provider')).filter(function (c) { return c.offsetParent !== null; });
+    // pros who signed up themselves first (they want to see themselves here), then the page order
+    var self = function (c) { var l = c.querySelector('.profile-button, a[href*="profile.html"]'); return !!(l && /[?&]contractor=/.test(l.getAttribute('href') || '')); };
+    var cards = all.filter(self).concat(all.filter(function (c) { return !self(c); })).slice(0, 40);
     var key = cards.map(function (c) { return (c.querySelector('.provider-name') || {}).textContent; }).join('|');
     if (key === sig) return;
     sig = key;
