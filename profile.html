@@ -75,7 +75,7 @@
     .fact[hidden]{display:none!important}
   </style>
 <link rel="stylesheet" href="tex-gold.css?v=3"><script src="tex-last3.js?v=1" defer></script>
-<script src="/tex-readable.js?v=20261122b" defer></script><style id="rep-css">.report-link{margin-top:6px}
+<script src="/tex-readable.js?v=20261122b" defer></script><style>.dup-tag{display:inline-block;padding:1px 9px;border-radius:999px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-size:.45em;font-weight:800;vertical-align:middle;white-space:nowrap}</style><style id="rep-css">.report-link{margin-top:6px}
 .rp-modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:18px;background:rgba(15,23,42,.52)}.rp-modal.show{display:grid}.rp-dlg{width:min(480px,100%);padding:22px;border-radius:16px;background:#fff;box-shadow:0 22px 70px rgba(15,23,42,.28)}.rp-dlg h2{margin:0 0 6px;font-size:1.2rem}.rp-dlg label{display:grid;gap:6px;margin:10px 0;font-weight:700}.rp-dlg select,.rp-dlg textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:9px;font:inherit;box-sizing:border-box}.rp-dlg textarea{min-height:70px}.rp-act{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.rp-act button{min-height:40px;padding:6px 12px;border-radius:9px;font:inherit;font-weight:800;cursor:pointer}.rp-cancel{border:1px solid #e2e8f0;background:#fff;color:#475569}.rp-send{border:0;background:#991b1b;color:#fff}.rp-fb{min-height:18px;color:#991b1b;font-size:.85rem;font-weight:700;margin:6px 0 0}</style>
 </head>
 <body>
@@ -148,6 +148,7 @@
         about:(row.about||'').trim(),
         profilePhoto:mediaUrl(row.profile_photo_path),
         // owner 11-28: listings we added (admin owner) show only what the pro entered himself — no admin photos/years
+        generic:row.owner_id==='6d83440a-820a-4309-b666-cba8e24a8290' && !!row.city && String(row.display_name||'').toLowerCase().startsWith(String(row.city).toLowerCase()+' '),
         work:(row.owner_id==='6d83440a-820a-4309-b666-cba8e24a8290' ? [] : (Array.isArray(row.work_photo_paths) ? row.work_photo_paths : [])).map(mediaUrl),
         years:row.owner_id==='6d83440a-820a-4309-b666-cba8e24a8290' ? '' : (row.years || ''),
         service:row.service || service,
@@ -188,6 +189,8 @@
         areaServed: loc[0] ? { '@type': 'City', name: loc.filter(Boolean).join(', ') } : undefined, knowsAbout: profile.service || undefined, knowsLanguage: profile.spanish ? ['en', 'es'] : undefined, image: img || undefined };
       const s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'pro-ld'; s.textContent = JSON.stringify(ld).replace(/</g, '\\u003c'); document.head.appendChild(s); } } catch (_) {}
     document.getElementById('contractor-name').textContent = profile.name;
+    // owner 11-29: generic names we made from ads ("City + Service") get the same #last3 tag as on the pros list
+    if (profile.generic) { const h1 = document.getElementById('contractor-name'); const tagIt = () => { const l3 = document.querySelector('[data-pid][data-l3]'); if (!l3 || h1.querySelector('.dup-tag')) return !!l3; const t = document.createElement('span'); t.className = 'dup-tag'; t.textContent = '#' + l3.getAttribute('data-l3'); h1.append(' ', t); return true; }; let n = 0; const iv = setInterval(() => { if (tagIt() || ++n > 40) clearInterval(iv); }, 250); }
     // Owner 11-21: green "Online" dot right next to the name when the pro has the site open (checked every 2 min).
     if (params.get('contractor') && profile.id) { const onl = async () => { try { const r = await fetch('https://rryehtaskbjnfbodymjj.supabase.co/rest/v1/rpc/texcontractor_online_services', { method:'POST', headers:{ apikey:'sb_publishable_10LgFmHximAplWyQXKNopw_2peqDb7r', 'Content-Type':'application/json' }, body: JSON.stringify({ p_ids:[profile.id] }) }); const ids = r.ok ? await r.json() : []; const on = Array.isArray(ids) && ids.some((x) => (x && (x.texcontractor_online_services || x)) === profile.id);
       let d = document.getElementById('tc-online'); const h = document.getElementById('contractor-name');
