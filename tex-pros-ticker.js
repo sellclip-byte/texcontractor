@@ -40,7 +40,7 @@
     const q = new URLSearchParams(location.search), loc = savedLoc();
     const state = (box.dataset.state || q.get('state') || loc.state || 'TX').toUpperCase();
     const city = String(q.get('city') || loc.city || '').trim();
-    const reg = await get(`texcontractor_public_services?select=id,owner_id,display_name,service,city,state,profile_photo_path&is_published=eq.true&owner_id=not.in.(${SKIP_OWNERS.join(',')})&order=created_at.desc&limit=30`);
+    const reg = await get(`texcontractor_public_services?select=id,owner_id,display_name,service,city,state,profile_photo_path,created_at&is_published=eq.true&owner_id=not.in.(${SKIP_OWNERS.join(',')})&order=created_at.desc&limit=30`);
     // Owner 11-11: people the admin adds by hand for someone who can't use a computer (from 2026-11-11 on) show like signed-up pros.
     // The admin account's older listings are the bulk directory and stay out.
     const adminAdded = await get(`texcontractor_public_services?select=id,owner_id,display_name,service,city,state,profile_photo_path&is_published=eq.true&owner_id=eq.${SKIP_OWNERS[0]}&created_at=gte.2026-11-11T00:00:00Z&order=created_at.desc&limit=20`);
@@ -73,14 +73,17 @@
       } catch (_) {}
     }
     if (dir.length < 40) add(shuffle((await Promise.all([0, 400, 400].map((m) => get(`${DIR}&state=eq.${encodeURIComponent(state)}&limit=60&offset=${Math.floor(Math.random() * m)}`)))).flat()));
-    const items = registered.map((r) => ({ star: !NO_STAR.includes(r.id), name: r.display_name, service: r.service, city: [r.city, r.state].filter(Boolean).join(', '),
+    const items = registered.map((r) => ({ star: !NO_STAR.includes(r.id), fresh: r.created_at && (Date.now() - Date.parse(r.created_at)) < 864e5, name: r.display_name, service: r.service, city: [r.city, r.state].filter(Boolean).join(', '),
       href: `profile.html?contractor=${r.id}&service=${encodeURIComponent(r.service || '')}`,
       photo: r.profile_photo_path ? `${SB}/storage/v1/object/public/texcontractor-media/${String(r.profile_photo_path).split('/').map(encodeURIComponent).join('/')}` : '' }))
       ;
     const dirItems = dir.map((d) => ({ name: d.business_name, service: d.service, city: [d.city, d.state].filter(Boolean).join(', '), href: `profile.html?imported=${d.id}&service=${encodeURIComponent(d.service || '')}`, photo: '' }));
     const stars = items.filter((x) => x.star);
     // After the opening run of signed-up pros, bring one green pro back after every 6 directory names (owner 11-07).
-    dirItems.forEach((d, k) => { items.push(d); if (stars.length && k % 6 === 5) items.push(stars[Math.floor(k / 6) % stars.length]); });
+    // Owner 11-29: a pro who signed up in the last 24h shows TWICE in the run (opening run + again after the first 6 directory names), then normal.
+    const fresh = items.filter((x) => x.fresh);
+    dirItems.forEach((d, k) => { items.push(d); if (k === 5 && fresh.length) fresh.forEach((f) => items.push(f)); else if (stars.length && k % 6 === 5) items.push(stars[Math.floor(k / 6) % stars.length]); });
+    if (fresh.length && dirItems.length < 6) fresh.forEach((f) => items.push(f));
     if (!items.length) return;
     const tile = box.dataset.variant === 'tile';
     if (tile && !cssDone) { cssDone = true;
