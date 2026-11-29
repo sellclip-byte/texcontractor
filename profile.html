@@ -75,7 +75,9 @@
     .fact[hidden]{display:none!important}
   </style>
 <link rel="stylesheet" href="tex-gold.css?v=3"><script src="tex-last3.js?v=1" defer></script>
-<script src="/tex-readable.js?v=20261122b" defer></script></head>
+<script src="/tex-readable.js?v=20261122b" defer></script><style id="rep-css">.report-link{display:block;margin:10px auto 0;background:none;border:0;padding:2px 4px;color:#94a3b8;font:600 .78rem inherit;text-decoration:underline;cursor:pointer}.report-link:hover{color:#991b1b}
+.rp-modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:18px;background:rgba(15,23,42,.52)}.rp-modal.show{display:grid}.rp-dlg{width:min(480px,100%);padding:22px;border-radius:16px;background:#fff;box-shadow:0 22px 70px rgba(15,23,42,.28)}.rp-dlg h2{margin:0 0 6px;font-size:1.2rem}.rp-dlg label{display:grid;gap:6px;margin:10px 0;font-weight:700}.rp-dlg select,.rp-dlg textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:9px;font:inherit;box-sizing:border-box}.rp-dlg textarea{min-height:70px}.rp-act{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.rp-act button{min-height:40px;padding:6px 12px;border-radius:9px;font:inherit;font-weight:800;cursor:pointer}.rp-cancel{border:1px solid #e2e8f0;background:#fff;color:#475569}.rp-send{border:0;background:#991b1b;color:#fff}.rp-fb{min-height:18px;color:#991b1b;font-size:.85rem;font-weight:700;margin:6px 0 0}</style>
+</head>
 <body>
   <header>
     <a class="brand" href="index.html" aria-label="TexContractor home"><img class="brand-logo" src="texcontractor-logo.png" alt="TexContractor"></a>
@@ -112,6 +114,7 @@
         <div class="action-row">
           <button class="action block-action" id="block-button" type="button">Block this contractor</button>
           <div class="confirmation" id="confirmation" role="status">This contractor will no longer appear in your results on this device.</div>
+          <button type="button" id="report-link" class="report-link">Report this contractor</button>
         </div>
       </aside>
     </div>
@@ -303,6 +306,26 @@ const availBadge=(from,to)=>{const s=document.createElement('span');s.className=
       if(caption)caption.textContent='Work photos will appear here when verified images are available.';
     }
 
+
+    // owner 11-28: report moved off the results list into the profile, small link
+    (function(){
+      const reasons=['Fake or not a real professional','Does not reply to messages','Misleading profile or photos','Unsafe, abusive, or inappropriate behavior','Offers services unrelated to this site','This is my phone number – I never signed up','Other'];
+      const m=document.createElement('div');m.className='rp-modal';
+      m.innerHTML='<div class="rp-dlg" role="dialog" aria-modal="true"><h2>Report this contractor</h2><label>Reason<select id="rp-reason"><option value="">Choose a reason</option>'+reasons.map(r=>'<option>'+r+'</option>').join('')+'</select></label><p id="rp-mine" hidden style="margin:4px 0;font-size:.88rem">To remove your number from every listing, use <a href="remove-number.html">Remove my phone number</a>.</p><label>Details (optional)<textarea id="rp-details" maxlength="1000"></textarea></label><p class="rp-fb" id="rp-fb"></p><div class="rp-act"><button type="button" class="rp-cancel">Cancel</button><button type="button" class="rp-send">Send report</button></div></div>';
+      document.body.appendChild(m);
+      const close=()=>{m.classList.remove('show');m.querySelector('#rp-reason').value='';m.querySelector('#rp-details').value='';m.querySelector('#rp-fb').textContent=''};
+      m.querySelector('.rp-cancel').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
+      m.querySelector('#rp-reason').onchange=e=>{m.querySelector('#rp-mine').hidden=!/my phone number/.test(e.target.value)};
+      document.getElementById('report-link').onclick=()=>{
+        if(profile.imported){const subject='TexContractor business listing report: '+profile.name;const body='Business: '+profile.name+'\nLocation: '+(profile.location||'')+'\nListing ID: '+profile.id+'\nReason: ';location.href='mailto:texcontractor.help@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);return}
+        m.classList.add('show');m.querySelector('#rp-reason').focus()};
+      m.querySelector('.rp-send').onclick=async()=>{
+        const reason=m.querySelector('#rp-reason').value,fb=m.querySelector('#rp-fb');if(!reason){fb.textContent='Choose a reason first.';return}
+        const btn=m.querySelector('.rp-send');btn.disabled=true;fb.textContent='Sending report…';
+        try{const r=await fetch(SUPABASE_URL+'/rest/v1/texcontractor_reports',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({technician_id:profile.id,reason,details:m.querySelector('#rp-details').value.trim()||null})});
+          if(!r.ok)throw Error('Report could not be sent.');fb.style.color='#15803d';fb.textContent='Thank you. Your report was sent.';setTimeout(()=>{fb.style.color='';close()},1600)}
+        catch(e){fb.textContent=e.message}btn.disabled=false};
+    })();
     document.getElementById('block-button').addEventListener('click', () => {
       const blocked = JSON.parse(localStorage.getItem('texcontractor-blocked') || '[]');
       if (!blocked.includes(key)) blocked.push(key);
