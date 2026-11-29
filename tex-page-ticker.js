@@ -33,7 +33,10 @@
   box.setAttribute('aria-label', 'Pros on this page');
   banner.parentNode.insertBefore(box, banner);
 
-  var timer = null, sig = '';
+  var timer = null, sig = '', selfIds = {};
+  // pros who signed up themselves (not the bulk directory added by the admin account)
+  fetch('https://rryehtaskbjnfbodymjj.supabase.co/rest/v1/texcontractor_public_services?select=id&is_published=eq.true&owner_id=not.in.(6d83440a-820a-4309-b666-cba8e24a8290,6e632781-16c6-4b59-8690-3d78d59d2850)&limit=1000', { headers: { apikey: 'sb_publishable_10LgFmHximAplWyQXKNopw_2peqDb7r' } })
+    .then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) { rows.forEach(function (r) { selfIds[r.id] = 1; }); sig = ''; build(); }).catch(function () {});
   function stateCode() {
     var q = new URLSearchParams(location.search);
     var s = (q.get('state') || '').trim();
@@ -43,10 +46,14 @@
     return m ? m[1].toLowerCase() : 'tx';
   }
   function build() {
-    var all = [].slice.call(list.querySelectorAll('article.provider')).filter(function (c) { return c.offsetParent !== null; });
-    // pros who signed up themselves first (they want to see themselves here), then the page order
-    var self = function (c) { var l = c.querySelector('.profile-button, a[href*="profile.html"]'); return !!(l && /[?&]contractor=/.test(l.getAttribute('href') || '')); };
-    var cards = all.filter(self).concat(all.filter(function (c) { return !self(c); })).slice(0, 40);
+    // every pro this page lists (also those further down / on later pages of the list)
+    var all = [].slice.call(list.querySelectorAll('article.provider'));
+    // pros who signed up themselves first (they want to see themselves here), then the page order; one entry per name
+    var self = function (c) { var l = c.querySelector('.profile-button, a[href*="profile.html"]'); var m = l && /[?&]contractor=([0-9a-f-]{36})/.exec(l.getAttribute('href') || ''); return !!(m && selfIds[m[1]]); };
+    var seen = {}, cards = all.filter(self).concat(all.filter(function (c) { return !self(c); })).filter(function (c) {
+      var n = ((c.querySelector('.provider-name') || {}).textContent || '').trim().toLowerCase();
+      if (!n || seen[n]) return false; seen[n] = 1; return true;
+    }).slice(0, 40);
     var key = cards.map(function (c) { return (c.querySelector('.provider-name') || {}).textContent; }).join('|');
     if (key === sig) return;
     sig = key;
@@ -107,6 +114,6 @@
     }, 3200);
   }
   var to;
-  new MutationObserver(function () { clearTimeout(to); to = setTimeout(build, 700); }).observe(list, { childList: true, subtree: false });
+  new MutationObserver(function () { clearTimeout(to); to = setTimeout(build, 700); }).observe(list, { childList: true, subtree: true });
   setTimeout(build, 1500);
 })();
