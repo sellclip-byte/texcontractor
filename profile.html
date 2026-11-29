@@ -144,8 +144,9 @@
         id:row.id, ownerId:row.owner_id,
         about:(row.about||'').trim(),
         profilePhoto:mediaUrl(row.profile_photo_path),
-        work:(Array.isArray(row.work_photo_paths) ? row.work_photo_paths : []).map(mediaUrl),
-        years:row.years || '—',
+        // owner 11-28: listings we added (admin owner) show only what the pro entered himself — no admin photos/years
+        work:(row.owner_id==='6d83440a-820a-4309-b666-cba8e24a8290' ? [] : (Array.isArray(row.work_photo_paths) ? row.work_photo_paths : [])).map(mediaUrl),
+        years:row.owner_id==='6d83440a-820a-4309-b666-cba8e24a8290' ? '' : (row.years || ''),
         service:row.service || service,
         spanish:!!row.speaks_spanish,
         work_type:row.work_type||null,
