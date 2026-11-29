@@ -34,9 +34,22 @@
       }
     });
     // round-robin the repeated names so the same name is never next to itself
-    var spread = [], more = true, k = 0;
-    while (more) { more = false; order.forEach(function (b) { if (dups[b][k]) { spread.push(dups[b][k]); more = true; } }); k++; }
-    var want = uniq.concat(spread);
+    // pick the name with most left that is not one of the last 2 placed (2-column grid: side and above);
+    // if a name is left alone at the end, slot it between the unique names further up
+    var spread = [], left = order.map(function (b) { return { b: b, items: dups[b].slice() }; }), tail = [];
+    for (;;) {
+      left = left.filter(function (g) { return g.items.length; });
+      if (!left.length) break;
+      left.sort(function (x, y) { return y.items.length - x.items.length; });
+      var recent = spread.slice(-2).map(baseName);
+      var g = left.find(function (x) { return recent.indexOf(x.b) < 0; }) || left.find(function (x) { return recent[recent.length - 1] !== x.b; });
+      if (!g) { tail.push(left[0].items.shift()); continue; }
+      spread.push(g.items.shift());
+    }
+    var want = uniq.slice(), extra = [];
+    // leftovers go in between the unique names near the end of that part (3 apart); if there is no room, at the very end
+    tail.forEach(function (c, i) { var at = uniq.length - 3 * (i + 1); if (at > 0) want.splice(at, 0, c); else extra.push(c); });
+    want = want.concat(spread, extra);
     var same = want.every(function (c, i) { return cards[i] === c; });
     if (!same) {
       busy = true;
