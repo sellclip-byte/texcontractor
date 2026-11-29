@@ -230,6 +230,7 @@
     'Chat on TexContractor': 'Chatear en TexContractor',
     'Photos of the contractor’s work or illustrative images representing the services they offer.': 'Fotos del trabajo del contratista o imágenes ilustrativas de los servicios que ofrece.',
     'Photos of the contractor’s work.': 'Fotos del trabajo del contratista.',
+    '🏠 Home emergency & season guide: what to do when something breaks →': '🏠 Guía de emergencias y temporadas del hogar: qué hacer cuando algo falla →',
     'These photos may represent the services offered. For more information, text the contractor directly.': 'Estas fotos pueden representar los servicios ofrecidos. Para más información, escríbele directo al contratista.',
     'Text Contractor': 'Enviar mensaje',
     'This contractor will no longer appear in your results on this device.': 'Este contratista ya no aparecerá en tus resultados en este dispositivo.',
