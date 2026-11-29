@@ -195,6 +195,7 @@
     'Text Contractor home': 'Inicio de TexContractor',
     'Contractors in your state': 'Contratistas en tu estado',
     'Review provider profiles, then text the contractor directly with a short description of your problem.': 'Revisa los perfiles y luego escríbele directo al contratista con una breve descripción de tu problema.',
+    'Text, call or chat with the pro directly — no middleman.': 'Escribe, llama o chatea directo con el profesional — sin intermediarios.',
     'Know someone who needs reliable local help?': '¿Conoces a alguien que necesite ayuda local confiable?',
     'Share the TexContractor card with any person.': 'Comparte la tarjeta de TexContractor con quien quieras.',
     'Call': 'Llamar',
