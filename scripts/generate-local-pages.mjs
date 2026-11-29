@@ -64,10 +64,34 @@ async function loadRows() {
   if (process.env.LOCAL_PAGES_DATA) return JSON.parse(readFileSync(process.env.LOCAL_PAGES_DATA, 'utf8'));
   const imported = await fetchAll('texcontractor_approved_imported_directory', 'id,business_name,service,city,state,about,speaks_spanish');
   const registered = await fetchAll('texcontractor_public_services', 'id,display_name,service,city,state,about,speaks_spanish', { is_published: 'eq.true' });
-  return [
+  const rows = [
     ...registered.map((r) => ({ id: r.id, kind: 'contractor', name: r.display_name, service: r.service, city: r.city, state: r.state, about: r.about, es: !!r.speaks_spanish })),
     ...imported.map((r) => ({ id: r.id, kind: 'imported', name: r.business_name, service: r.service, city: r.city, state: r.state, about: r.about, es: !!r.speaks_spanish })),
   ];
+  await tagRepeatedNames(rows);
+  return rows;
+}
+
+// Owner 11-29: many listings from ads had no business name and got "City + Service" (e.g. 25x "Houston Movers").
+// Repeated names (same name + service + state) get " #123" = last 3 digits of their phone, the same digits
+// already shown on the site's Text button. The page URL keeps the original name (slugName) so links do not change.
+async function tagRepeatedNames(rows) {
+  const key = (r) => [String(r.name || '').trim().toLowerCase(), r.service, r.state].join('|');
+  const count = new Map();
+  for (const r of rows) count.set(key(r), (count.get(key(r)) || 0) + 1);
+  const dup = rows.filter((r) => r.kind === 'contractor' && count.get(key(r)) > 1);
+  if (!dup.length) return;
+  const last3 = new Map();
+  for (let i = 0; i < dup.length; i += 100) {
+    const ids = dup.slice(i, i + 100).map((r) => r.id);
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/texcontractor_phone_last3`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_ids: ids }) });
+      if (res.ok) for (const x of await res.json()) if (/^\d{3}$/.test(x.last3 || '')) last3.set(x.id, x.last3);
+    } catch (_) {}
+  }
+  let n = 0;
+  for (const r of dup) { const t = last3.get(r.id); if (t) { r.slugName = r.name; r.name = `${String(r.name).trim()} #${t}`; n++; } }
+  console.log(`Repeated names tagged with #last3: ${n} of ${dup.length}`);
 }
 
 const gtag = `<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18516159223"></script>
@@ -133,7 +157,7 @@ ${body}
 // directory can be found on Google/Bing by name, service and city. No phone numbers or links;
 // the page sends people to the live profile to sign in and text. Paths do not change week to week.
 const proId8 = (r) => String(r.id).replace(/[^a-z0-9]/gi, '').slice(0, 8).toLowerCase();
-const proPath = (r) => `pro/${String(r.state).toLowerCase()}/${slug(r.city)}/${(slug(r.name).slice(0, 60).replace(/-+$/, '') || 'pro')}-${proId8(r)}.html`;
+const proPath = (r) => `pro/${String(r.state).toLowerCase()}/${slug(r.city)}/${(slug(r.slugName || r.name).slice(0, 60).replace(/-+$/, '') || 'pro')}-${proId8(r)}.html`;
 const liveProfile = (r) => `/profile.html?${new URLSearchParams(r.kind === 'contractor' ? { contractor: r.id, service: r.service } : { imported: r.id, service: r.service })}`;
 const PRO_INDEX_ABOUT = Number(process.env.PRO_INDEX_ABOUT || 40); // short or empty "about" = noindex,follow
 // Boilerplate sentences that were filled in for many imported listings. A pro page is indexed only
@@ -157,7 +181,7 @@ async function main() {
   const raw = await loadRows();
   const servicePages = new Set(existsSync(join(root, 'services')) ? readdirSync(join(root, 'services')) : []);
   const rows = raw
-    .map((r) => ({ ...r, state: String(r.state || '').trim().toUpperCase(), city: titleCase(r.city), service: String(r.service || '').trim(), name: cleanName(String(r.name || '').replace(/(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4}/g, ' ')), about: cleanAbout(r.about) }))
+    .map((r) => ({ ...r, state: String(r.state || '').trim().toUpperCase(), city: titleCase(r.city), service: String(r.service || '').trim(), name: cleanName(String(r.name || '').replace(/(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4}/g, ' ')), slugName: r.slugName ? cleanName(String(r.slugName).replace(/(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4}/g, ' ')) : undefined, about: cleanAbout(r.about) }))
     // A provider who typed a phone number as their name keeps their listing under a neutral name.
     .map((r) => (r.name ? r : { ...r, name: r.service ? `${r.service} pro` : '' }))
     .filter((r) => STATES[r.state] && r.city && r.service && r.name && r.id);
