@@ -93,11 +93,11 @@
         <p id="about-copy">This profile is available after a real contractor submits a service and the administrator approves it.</p>
         <div class="action-row"><a class="action text-action" id="text-link" href="contractor.html">Text this contractor</a><button class="action chat-action" id="chat-profile-button" type="button" hidden>Chat on TexContractor</button><button class="action share-action" id="share-profile-button" type="button" hidden>Share this profile</button></div><p class="share-status" id="share-profile-status" role="status" aria-live="polite"></p>
       </section>
-      <section class="panel" style="grid-column:1 / -1">
+      <section class="panel" id="work-panel" style="grid-column:1 / -1" hidden>
         <h2>Work photos</h2>
-        <p>Photos of the contractor’s work or illustrative images representing the services they offer.</p>
+        <p>Photos of the contractor’s work.</p>
         <div class="work-gallery" id="work-gallery" aria-live="polite"></div>
-        <div class="gallery-contact">
+        <div class="gallery-contact" hidden>
           <p>These photos may represent the services offered. For more information, text the contractor directly.</p>
           <a href="#" id="gallery-text-link" class="gallery-text-cta">Text Contractor</a>
         </div>
@@ -106,7 +106,7 @@
         <h2>Profile details</h2>
         <dl class="facts">
           <div class="fact" style="display:none"><dt id="rating-label">Quote</dt><dd id="rating">Text directly — no middleman</dd></div>
-          <div class="fact"><dt>Location</dt><dd id="location">Not available</dd></div>
+          <div class="fact" id="loc-fact" hidden><dt>Location</dt><dd id="location"></dd></div>
           <div class="fact" hidden><dt>Experience</dt><dd></dd></div>
         </dl>
         <div class="action-row">
@@ -140,9 +140,9 @@
         initials:String(row.display_name || 'T').trim().split(/\s+/).slice(0,2).map((part) => part[0]).join('').toUpperCase(),
         ratingLabel:'Quote',
         rating:'Text directly — no middleman',
-        location:[row.city, row.state].filter(Boolean).join(', ') || 'Texas',
+        location:[row.city, row.state].filter(Boolean).join(', '),
         id:row.id, ownerId:row.owner_id,
-        about:row.about || 'This contractor has added a service profile and is ready to receive direct messages.',
+        about:(row.about||'').trim(),
         profilePhoto:mediaUrl(row.profile_photo_path),
         work:(Array.isArray(row.work_photo_paths) ? row.work_photo_paths : []).map(mediaUrl),
         years:row.years || '—',
@@ -161,7 +161,7 @@
       const r=await fetch(SUPABASE_URL+'/rest/v1/texcontractor_approved_imported_directory?'+q,{headers:{apikey:SUPABASE_KEY,...(directoryToken ? {Authorization: `Bearer ${directoryToken}`} : {})}});
       if(!r.ok)throw Error('Profile unavailable');
       const e=(await r.json())[0];if(!e)return null;
-      return {id:e.id,state:e.state,name:e.business_name,initials:String(e.business_name||'B').split(' ').slice(0,2).map(x=>x[0]).join('').toUpperCase(),ratingLabel:'Profile',rating:'Local provider',location:e.city+', '+e.state,service:e.service,about:String(e.about||'').replace(/https?:[^ ]+|www[.][^ ]+/gi,'').trim(),years:null,work:[],profilePhoto:'',imported:true,spanish:!!e.speaks_spanish};
+      return {id:e.id,state:e.state,name:e.business_name,initials:String(e.business_name||'B').split(' ').slice(0,2).map(x=>x[0]).join('').toUpperCase(),ratingLabel:'Profile',rating:'Local provider',location:[e.city,e.state].filter(Boolean).join(', '),service:e.service,about:String(e.about||'').replace(/https?:[^ ]+|www[.][^ ]+/gi,'').trim(),years:null,work:[],profilePhoto:'',imported:true,spanish:!!e.speaks_spanish};
     }
     const renderProfile = async () => {
       directoryToken = await TexAuth.getAccessToken();
@@ -230,9 +230,11 @@ const availBadge=(from,to)=>{const s=document.createElement('span');s.className=
     TexStateAvatar.apply(document.getElementById('avatar'), {name:profile.name, state:profile.state, photoUrl:profile.profilePhoto, service:profile.service, key:(profile.imported?'i':'s')+profile.id});
     document.getElementById('rating-label').textContent = profile.ratingLabel || 'Rating';
     document.getElementById('rating').textContent = profile.rating;
-    document.getElementById('location').textContent = profile.location;
+    document.getElementById('location').textContent = profile.location || '';
+    document.getElementById('loc-fact').hidden = !profile.location;
     document.getElementById('service-label').textContent = profile.service;
-    document.getElementById('about-copy').textContent = profile.about || 'Contact this business for service details.';
+    document.getElementById('about-copy').textContent = profile.about || '';
+    document.getElementById('about-copy').hidden = !profile.about;
     // Years is optional: hide the Experience box when it was not given.
     // Only a real number of years is shown ("5", "20+"); placeholders like "Will be added soon" or "0" hide the box.
     const yrs = String(profile.years || '').trim();
@@ -288,8 +290,10 @@ const availBadge=(from,to)=>{const s=document.createElement('span');s.className=
       image.loading = 'lazy';
       gallery.appendChild(image);
     };
-    profile.work.slice(0, 10).forEach(addGalleryImage);
-    if(profile.imported && !profile.work.length){
+    profile.work.filter(Boolean).slice(0, 10).forEach(addGalleryImage);
+    // owner 11-28: Work photos only when the pro uploaded real photos
+    document.getElementById('work-panel').hidden = !gallery.querySelector('img');
+    if(false){
       const note=document.createElement('p');
       note.textContent='No verified work photos have been supplied by this business.';
       note.style.cssText='grid-column:1/-1;color:#667085;padding:14px 0';
