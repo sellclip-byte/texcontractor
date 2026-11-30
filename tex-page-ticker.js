@@ -12,7 +12,7 @@
   css.textContent =
     '#contractor-notice-banner,#contractor-notice-image-area{display:none!important}' +
     '.pgt{position:relative;margin:14px 0 4px;height:128px;border-radius:16px;overflow:hidden;border:2px solid #1d4ed8;background:#fff;box-shadow:0 6px 18px rgba(15,23,42,.08)}' +
-    '.pgt-flag{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.16;filter:saturate(.9)}' +
+    '.pgt-flag{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .3s ease;filter:saturate(.9)}.pgt-flag.on{opacity:.16}' +
     '.pgt-top{position:absolute;right:14px;top:8px;font:800 12px system-ui,sans-serif;color:#1e3a8a;letter-spacing:.04em;text-transform:uppercase;z-index:2}' +
     '.pgt-item{position:absolute;inset:0;display:flex;align-items:center;gap:16px;padding:22px 18px 8px;justify-content:center;text-decoration:none;color:#0f172a;opacity:0;transition:opacity .7s ease;z-index:1}' +
     '.pgt-item.on{opacity:1}' +
@@ -63,7 +63,8 @@
     var st = stateCode();
     var flag = document.createElement('div');
     flag.className = 'pgt-flag';
-    flag.style.backgroundImage = 'url("state-flags/' + st + '.svg")';
+    // owner 11-29: show the flag only once it has loaded (no pop-in)
+    var fimg = new Image(); fimg.onload = function () { flag.style.backgroundImage = 'url("state-flags/' + st + '.svg")'; flag.classList.add('on'); }; fimg.src = 'state-flags/' + st + '.svg';
     box.appendChild(flag);
     var top = document.createElement('div');
     top.className = 'pgt-top';

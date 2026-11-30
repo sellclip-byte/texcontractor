@@ -33,7 +33,7 @@
     .page { width:min(980px,100%); margin:0 auto; padding:clamp(28px,6vw,64px) clamp(18px,4vw,56px) 72px; }
     .crumb { margin:0 0 14px; color:var(--muted); }
     .profile-head { display:flex; align-items:center; gap:22px; padding-bottom:26px; border-bottom:1px solid var(--line); }
-    .avatar { display:grid; width:96px; height:96px; flex:none; place-items:center; border-radius:26px; color:#fff; background:linear-gradient(135deg,#0f172a,#157347); font-size:2.2rem; font-weight:900; overflow:hidden; }
+    .avatar { display:grid; width:96px; height:96px; flex:none; place-items:center; border-radius:26px; color:#fff; background:#e2e8f0; font-size:2.2rem; font-weight:900; overflow:hidden; }
     .avatar img { width:100%; height:100%; object-fit:cover; display:none; }
     h1 { margin:0; font-size:clamp(2rem,5vw,3.3rem); line-height:1.05; letter-spacing:-.06em; }
     .verified { margin:8px 0 0; color:var(--green); font-weight:800; }
@@ -86,7 +86,7 @@
   <main class="page">
     <p class="crumb"><span id="service-label">Local service</span> · Contractor profile</p>
     <section class="profile-head">
-      <div class="avatar" id="avatar"><span id="avatar-initials">?</span><img id="avatar-image" alt="Contractor profile photo"></div>
+      <div class="avatar" id="avatar"><span id="avatar-initials"></span><img id="avatar-image" alt="Contractor profile photo"></div>
       <div><h1 id="contractor-name">Contractor profile</h1><p class="verified">Contractor profile</p></div>
     </section>
     <div class="grid">
@@ -120,7 +120,7 @@
     </div>
   </main>
   <script src="tex-price.js?v=1"></script>
-  <script src="tex-state-avatar.js?v=20261103-labor"></script>
+  <script src="tex-state-avatar.js?v=20261129fade"></script>
   <script src="tex-auth.js?v=20261109fin"></script>
   <script src="tex-notices.js?v=20261025" defer></script><script src="tex-quick-signup.js?v=20261123b"></script><script src="tex-sms-message.js?v=20261031"></script>
   <script>

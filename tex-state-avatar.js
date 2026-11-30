@@ -50,14 +50,18 @@
     return 'trade-icons/' + fit[(h >>> 1) % fit.length][0] + '.webp';
   }
   const style = document.createElement('style');
-  style.textContent = '.avatar.state-avatar{position:relative;isolation:isolate;overflow:hidden;background:#334155}.avatar.state-avatar>.state-avatar-flag{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;border-radius:inherit;z-index:0}.avatar.state-avatar>.state-avatar-initials{position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%;background:rgba(15,23,42,.22);color:#fff;text-shadow:0 1px 3px #000,0 0 5px #000}.avatar.state-avatar>.state-avatar-photo,.avatar.state-avatar>.state-avatar-trade{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}';
+  style.textContent = '.avatar.state-avatar{position:relative;isolation:isolate;overflow:hidden;background:#e2e8f0}.avatar.state-avatar.sa-fb{background:#334155}.avatar.state-avatar img.sa{opacity:0;transition:opacity .2s ease}.avatar.state-avatar img.sa.on{opacity:1}.avatar.state-avatar>.state-avatar-flag{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;border-radius:inherit;z-index:0}.avatar.state-avatar>.state-avatar-initials{position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%;background:rgba(15,23,42,.22);color:#fff;text-shadow:0 1px 3px #000,0 0 5px #000}.avatar.state-avatar>.state-avatar-photo,.avatar.state-avatar>.state-avatar-trade{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}';
   document.head.appendChild(style);
+  // owner 11-29: no flash of placeholder/old picture — each image stays invisible until it has fully loaded, then fades in
+  function reveal(img){img.classList.add('sa');const on=()=>img.classList.add('on');img.addEventListener('load',on,{once:true});if(img.complete&&img.naturalWidth)on();}
   function apply(element, options) {
+    element.classList.remove('sa-fb');
     const code = stateCode(options.state);
     const letters = String(options.name || 'T').trim().split(/\s+/).slice(0,2).map(part => part[0]).join('').toUpperCase();
     element.classList.add('state-avatar');
     const fallback = () => {
       element.replaceChildren();
+      element.classList.add('sa-fb');
       if (code) {
         const flag = document.createElement('img');
         flag.className = 'state-avatar-flag';
@@ -66,6 +70,7 @@
         flag.decoding = 'async';
         flag.addEventListener('error', () => flag.remove(), {once:true});
         flag.src = 'state-flags/' + code.toLowerCase() + '.svg';
+        reveal(flag);
         element.appendChild(flag);
         element.title = names[code] + ' flag';
       }
@@ -83,6 +88,7 @@
       pic.decoding = 'async';
       pic.addEventListener('error', fallback, {once:true});
       pic.src = trade;
+      reveal(pic);
       element.title = options.service || '';
       element.replaceChildren(pic);
       return;
@@ -93,6 +99,7 @@
       photo.alt = String(options.name || 'Contractor') + ' profile photo';
       photo.addEventListener('error', fallback, {once:true});
       photo.src = options.photoUrl;
+      reveal(photo);
       element.replaceChildren(photo);
     } else fallback();
   }
