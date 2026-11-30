@@ -68,6 +68,7 @@
         flag.alt = '';
         flag.setAttribute('aria-hidden','true');
         flag.decoding = 'async';
+        flag.loading = 'lazy';
         flag.addEventListener('error', () => flag.remove(), {once:true});
         flag.src = 'state-flags/' + code.toLowerCase() + '.svg';
         reveal(flag);
@@ -86,6 +87,7 @@
       pic.alt = '';
       pic.setAttribute('aria-hidden','true');
       pic.decoding = 'async';
+      pic.loading = 'lazy';
       pic.addEventListener('error', fallback, {once:true});
       pic.src = trade;
       reveal(pic);
@@ -98,6 +100,7 @@
       photo.className = 'state-avatar-photo';
       photo.alt = String(options.name || 'Contractor') + ' profile photo';
       photo.addEventListener('error', fallback, {once:true});
+      photo.loading = 'lazy';
       photo.src = options.photoUrl;
       reveal(photo);
       element.replaceChildren(photo);
