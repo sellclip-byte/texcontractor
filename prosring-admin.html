@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>ProsRing · أدمن</title>
+<style>
+:root{--b:#1D4ED8;--b2:#1E3A8A;--gold:#F59E0B;--ink:#0f172a;--mut:#64748b;--bg:#eef3ff}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+.top{background:linear-gradient(135deg,var(--b2),var(--b));color:#fff;padding:16px}
+.top .in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{margin:0;font-size:1.45rem;display:flex;align-items:center;gap:8px}
+.top a{color:#dbe6ff;font-weight:700}
+.top .sp{flex:1}
+main{max-width:1080px;margin:0 auto;padding:16px}
+.sub{color:var(--mut);margin:0 0 12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bar button{border:2px solid var(--b);background:#fff;color:var(--b);border-radius:999px;padding:6px 14px;font-weight:800;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--b);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.card{background:#fff;border:1px solid #dbe4ff;border-radius:14px;padding:12px}
+.card b{display:block;font-size:1.7rem;color:var(--b2)}.card span{color:var(--mut);font-size:.85rem}
+section{background:#fff;border:1px solid #dbe4ff;border-radius:14px;padding:12px;margin-bottom:14px;overflow-x:auto}
+h2{font-size:1.05rem;margin:2px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:7px 8px;border-bottom:1px solid #eef2f7;text-align:right;white-space:nowrap}
+th{color:var(--mut);font-weight:700}
+td.wrap{white-space:normal;min-width:200px}
+.tag{display:inline-block;border-radius:999px;padding:2px 8px;font-size:.78rem;font-weight:800}
+.new{background:#dcfce7;color:#166534}.old{background:#e0e7ff;color:#3730a3}
+.open{background:#fef3c7;color:#92400e}.closed{background:#e2e8f0;color:#334155}
+.funnel{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch}
+.funnel div{flex:1;min-width:110px;background:#f5f8ff;border:1px solid #dbe4ff;border-radius:12px;padding:10px;text-align:center}
+.funnel b{display:block;font-size:1.4rem;color:var(--b)}.funnel span{font-size:.8rem;color:var(--mut)}
+a.ph{color:var(--b2);font-weight:800;text-decoration:none;direction:ltr;unicode-bidi:embed}
+.err{color:#b91c1c;font-weight:700}
+.ev-contact,.ev-req_posted{color:#15803d;font-weight:900}.ev-verified{color:var(--b);font-weight:800}.ev-view{color:var(--mut)}
+</style></head><body>
+<div class="top"><div class="in">
+  <h1><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="20" cy="7" r="3.6" fill="#F59E0B"/><circle cx="31.3" cy="26.5" r="3.6" fill="#fff"/><circle cx="8.7" cy="26.5" r="3.6" fill="#fff"/></svg>أدمن ProsRing</h1>
+  <span class="sp"></span>
+  <a href="https://prosring.com/" target="_blank" rel="noopener">فتح الموقع ↗</a>
+  <a href="contractor-admin.html">← رجوع لأدمن TexContractor</a>
+</div></div>
+<main>
+<p class="sub">مخفي، للأدمن بس. العملاء اللي سجّلوا أو دخلوا من ProsRing، طلباتهم، وشو عملوا على الموقع.</p>
+<div class="bar" id="bar"><button data-d="1">اليوم</button><button data-d="7" aria-pressed="true">7 أيام</button><button data-d="30">30 يوم</button><button data-d="365">الكل</button></div>
+<p id="msg" class="sub">جاري التحميل…</p>
+<div class="cards" id="cards"></div>
+<section><h2>🔻 خطوات الزوار (عدد الأشخاص)</h2><div class="funnel" id="funnel"></div></section>
+<section><h2>👥 العملاء اللي انضمّوا</h2><table id="members"></table></section>
+<section><h2>📋 الطلبات من ProsRing</h2><table id="requests"></table></section>
+<section><h2>📅 كل يوم</h2><table id="days"></table></section>
+<section><h2>🔎 شو دوّروا (خدمة + ولاية)</h2><table id="services"></table></section>
+<section><h2>🌐 من وين إجوا</h2><table id="srcs"></table></section>
+<section><h2>⏱️ آخر الحركات</h2><table id="recent"></table></section>
+</main>
+<script src="tex-auth.js?v=20261109fin"></script>
+<script>
+const SB='https://rryehtaskbjnfbodymjj.supabase.co',K='sb_publishable_10LgFmHximAplWyQXKNopw_2peqDb7r';
+const EV={view:'فتح الموقع',issue:'اختار خدمة',zip:'حط ZIP',ring:'شاف الفنيين',ring_empty:'ما طلع فنيين',pick:'كبس على فني',contact_tap:'كبس Text/Call',code_sent:'طلب كود',verified:'أكّد تلفونه ✅',contact:'فتح رقم فني 📞',nudge:'طلعتله "مش عارف مين أختار"',req_open:'فتح فورم الطلب',req_posted:'بعت طلب 📋'};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dt=s=>s?new Date(s).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'—';
+const ph=p=>{const d=String(p||'').replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');return d.length===10?'<a class="ph" href="tel:+1'+d+'">('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6)+'</a>':esc(p||'—')};
+const tbl=(id,head,rows)=>{document.getElementById(id).innerHTML='<tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+(rows.length?rows.map(r=>'<tr>'+r.map(c=>(typeof c==='object'&&c&&c.w)?'<td class="wrap">'+c.w+'</td>':'<td>'+c+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+head.length+'">لسا ما في بيانات</td></tr>')};
+async function load(days){
+  const msg=document.getElementById('msg');msg.className='sub';msg.textContent='جاري التحميل…';
+  let tok=null;try{tok=await TexAuth.getAccessToken()}catch(_){}
+  if(!tok){location.replace('signup.html?return_to=prosring-admin.html');return}
+  const r=await fetch(SB+'/rest/v1/rpc/texcontractor_admin_prosring',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({p_days:days})});
+  if(!r.ok){msg.className='err';msg.textContent=r.status===400||r.status===403?'هاي الصفحة للأدمن بس.':'صار خطأ، جرّب كمان مرة.';return}
+  const d=await r.json();msg.textContent='آخر تحديث: '+dt(new Date());
+  const f=d.funnel||{};
+  document.getElementById('cards').innerHTML=[[d.members_total,'كل العملاء'],[d.members_today,'انضمّوا اليوم'],[d.members_period,'انضمّوا بالفترة'],[d.requests_period,'طلبات بالفترة'],[f.view||0,'زوار بالفترة'],[f.contact||0,'فتحوا رقم فني']].map(([n,l])=>'<div class="card"><b>'+(n||0)+'</b><span>'+l+'</span></div>').join('');
+  document.getElementById('funnel').innerHTML=['view','issue','zip','ring','pick','contact_tap','code_sent','verified','contact','req_open','req_posted'].map(k=>'<div><b>'+(f[k]||0)+'</b><span>'+EV[k]+'</span></div>').join('');
+  tbl('members',['التلفون','الإيميل','انضم','نوعه','طلبات','أرقام فنيين فتحها','آخر دخول'],(d.members||[]).map(m=>[ph(m.phone),esc(m.email||'—'),dt(m.joined_at),m.new_account?'<span class="tag new">جديد من ProsRing</span>':'<span class="tag old">كان عضو بـ TexContractor</span>',m.requests,m.contacts,dt(m.last_seen)]));
+  tbl('requests',['الوقت','الخدمة','المكان','الطلب','بدّه','كيف يتواصلوا','تلفونه','صور','عروض','الحالة'],(d.requests||[]).map(q=>[dt(q.created_at),esc(q.service),esc(q.city+', '+q.state),{w:esc(q.title)},(q.wanted||'—')+' فنيين',(q.text&&q.call?'تكست أو كول':q.call?'كول':'تكست'),ph(q.phone),q.photos,q.offers||0,q.status==='open'&&!q.closed_at?'<span class="tag open">مفتوح</span>':'<span class="tag closed">'+esc(q.status)+'</span>']));
+  tbl('days',['اليوم','زوار','شافوا فنيين','أكّدوا تلفون','فتحوا أرقام','طلبات'],(d.by_day||[]).map(x=>[x.day,x.visitors,x.searched,x.verified,x.contacts,x.requests]));
+  tbl('services',['الخدمة','الولاية','كم شخص'],(d.by_service||[]).map(x=>[esc(x.service),esc(x.state),x.n]));
+  tbl('srcs',['المصدر','زوار'],(d.by_src||[]).map(x=>[esc(x.src),x.visitors]));
+  tbl('recent',['الوقت','الحركة','الخدمة','المكان','تفاصيل','جهاز','مصدر'],(d.recent||[]).map(x=>[dt(x.ts),'<span class="ev-'+esc(x.ev)+'">'+(EV[x.ev]||esc(x.ev))+'</span>',esc(x.service||''),esc([x.city,x.state].filter(Boolean).join(', ')),esc(x.detail||''),x.device==='mobile'?'📱':'💻',esc(x.src||'')]));
+}
+let cur=7;
+document.getElementById('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.d;document.querySelectorAll('#bar button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));load(cur)});
+load(cur);setInterval(()=>load(cur),60000);
+</script>
+</body></html>
