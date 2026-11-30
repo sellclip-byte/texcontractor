@@ -78,7 +78,7 @@
       var pic = document.createElement('div');
       pic.className = 'pgt-pic';
       var av = c.querySelector('.avatar');
-      if (av) pic.appendChild(av.cloneNode(true));
+      if (av) { var cl = av.cloneNode(true); cl.querySelectorAll('img').forEach(function (im) { im.loading = 'eager'; var on = function () { im.classList.add('on'); }; if (im.complete && im.naturalWidth) on(); else im.addEventListener('load', on, { once: true }); }); pic.appendChild(cl); }
       if (c.querySelector('.avail-now')) {
         a.classList.add('av');
         var tag = document.createElement('span');
