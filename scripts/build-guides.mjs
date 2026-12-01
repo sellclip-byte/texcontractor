@@ -38,6 +38,12 @@ const SRC = {
   fixrFurn: ['Fixr – How Much Does It Cost to Fix a Furnace?', 'https://www.fixr.com/costs/repair-furnace'],
   tohElec: ['This Old House – Electrician Cost', 'https://www.thisoldhouse.com/electrical/electrician-cost'],
   inchElec: ['Inch Calculator – Cost to Hire an Electrician', 'https://www.inchcalculator.com/electrical-work-cost-guide/'],
+  angiGutter: ['Angi – How Much Does Gutter Cleaning Cost?', 'https://www.angi.com/articles/how-much-does-gutter-cleaning-cost.htm'],
+  tohGutter: ['This Old House – Gutter Cleaning Cost', 'https://www.thisoldhouse.com/gutters/reviews/gutter-cleaning-cost'],
+  nerdTrim: ['NerdWallet – Tree Trimming Cost', 'https://www.nerdwallet.com/article/mortgages/tree-trimming-cost'],
+  lsTrim: ['LawnStarter – How Much Does Tree Trimming Cost?', 'https://www.lawnstarter.com/blog/cost/tree-trimming-price/'],
+  tohTree: ['This Old House – Tree Removal Cost', 'https://www.thisoldhouse.com/gardening/tree-removal-cost'],
+  lsTree: ['LawnStarter – How Much Does Tree Removal Cost?', 'https://www.lawnstarter.com/blog/cost/tree-removal-price'],
 };
 
 const table = (head, rows) => `<table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -476,6 +482,92 @@ ${ul(['¿Cobras por hora o un precio fijo por este trabajo?', '¿Hay un cobro m�
       ctaBrowse: 'Encontrar electricistas cerca de ti', ctaReq: 'Publicar una solicitud eléctrica',
       upd: 'Actualizado en noviembre de 2026. Los precios son estimados nacionales de las fuentes de abajo y cambian según la zona y con el tiempo.',
       srcTitle: 'Fuentes', sources: [SRC.tohElec, SRC.inchElec],
+    },
+  },
+  {
+    slugEn: 'gutter-cleaning-cost', slugEs: 'costo-limpieza-canaletas',
+    service: 'Gutter Cleaning and Maintenance', svcSlug: 'gutter-cleaning-and-maintenance',
+    en: {
+      title: 'How Much Does Gutter Cleaning Cost?',
+      desc: 'Typical gutter cleaning prices per visit and per linear foot, how the height of your home changes the price, and what to ask before you hire.',
+      body: `<p>Clogged gutters can overflow, stain your siding and send water toward your foundation. Most homeowners pay a pro to clean them once or twice a year. These national figures help you know what to expect before you ask pros near you for a price.</p>
+<h2>Typical cost per visit</h2>
+<p>Published cost guides put most gutter cleanings between about <strong>$100 and $450</strong>. One guide reports an average of about <strong>$167</strong> (most pay $119 – $234), and another about <strong>$275</strong> per appointment.</p>
+<h2>Price by the height of your home</h2>
+<p>Pros often price by the <em>linear foot</em> of gutter. Taller homes cost more because the work takes longer and needs bigger ladders.</p>
+${table(['Home', 'Per linear foot', 'Typical total'], [['1 story', '$0.95 – $1.25', '$100 – $250'], ['2 stories', '$1.00 – $1.85', '$180 – $360'], ['3 stories', '$1.25 – $2.25', '$210 – $450']])}
+<p class="note"><strong>Example:</strong> 150 feet of gutter on a two-story home at $1.00 – $1.85 per foot comes to about $150 – $278. Your real price depends on your home and your area — always ask for the price before the work starts.</p>
+<h2>What changes the price</h2>
+${ul(['Total length of gutter', 'Height of the home and a steep roof', 'How full or neglected the gutters are', 'Seamed vs. seamless gutters', 'Gutter guards that must be removed and put back', 'Flushing the downspouts (some include it, some charge extra)', 'Busy seasons and travel to rural areas'])}
+<h2>What to ask before you hire</h2>
+${ul(['Is the price for the whole home, or per foot?', 'Are downspouts flushed and checked?', 'Is the debris bagged and hauled away?', 'Will you tell me if you see loose or damaged gutters?', 'Is the price in writing before you start?'])}`,
+      ctaBrowse: 'Find gutter cleaners near you', ctaReq: 'Post a gutter cleaning request',
+      upd: 'Updated December 2026. Prices are national estimates from the sources below and change by location and over time.',
+      srcTitle: 'Sources', sources: [SRC.angiGutter, SRC.tohGutter],
+    },
+    es: {
+      title: '¿Cuánto cuesta limpiar las canaletas?',
+      desc: 'Precios típicos para limpiar canaletas por visita y por pie lineal, cómo cambia el precio según la altura de tu casa y qué preguntar antes de contratar.',
+      body: `<p>Las canaletas tapadas se desbordan, manchan las paredes y mandan el agua hacia los cimientos. La mayoría de los dueños de casa pagan a un profesional para limpiarlas una o dos veces al año. Estas cifras nacionales te ayudan a saber qué esperar antes de pedir precios a profesionales cerca de ti.</p>
+<h2>Costo típico por visita</h2>
+<p>Las guías de precios publicadas indican que la mayoría de las limpiezas de canaletas cuestan entre <strong>$100 y $450</strong>. Una guía reporta un promedio de unos <strong>$167</strong> (la mayoría paga $119 – $234) y otra unos <strong>$275</strong> por visita.</p>
+<h2>Precio según la altura de tu casa</h2>
+<p>Los profesionales muchas veces cobran por <em>pie lineal</em> de canaleta. Las casas más altas cuestan más porque el trabajo toma más tiempo y se necesitan escaleras más grandes.</p>
+${table(['Casa', 'Por pie lineal', 'Total típico'], [['1 piso', '$0.95 – $1.25', '$100 – $250'], ['2 pisos', '$1.00 – $1.85', '$180 – $360'], ['3 pisos', '$1.25 – $2.25', '$210 – $450']])}
+<p class="note"><strong>Ejemplo:</strong> 150 pies de canaleta en una casa de dos pisos, a $1.00 – $1.85 por pie, sale aproximadamente entre $150 y $278. El precio real depende de tu casa y tu zona; pide siempre el precio antes de empezar el trabajo.</p>
+<h2>Qué cambia el precio</h2>
+${ul(['El largo total de las canaletas', 'La altura de la casa y un techo muy inclinado', 'Qué tan llenas o descuidadas están', 'Canaletas con uniones o sin uniones (seamless)', 'Protectores de canaleta que hay que quitar y volver a poner', 'Limpiar los bajantes (algunos lo incluyen, otros cobran aparte)', 'Temporadas de mucho trabajo y viajes a zonas rurales'])}
+<h2>Qué preguntar antes de contratar</h2>
+${ul(['¿El precio es por toda la casa o por pie?', '¿Limpian y revisan los bajantes?', '¿Se llevan la basura y las hojas?', '¿Me avisan si ven canaletas sueltas o dañadas?', '¿Me da el precio por escrito antes de empezar?'])}`,
+      ctaBrowse: 'Encontrar limpiadores de canaletas cerca de ti', ctaReq: 'Publicar una solicitud de limpieza de canaletas',
+      upd: 'Actualizado en diciembre de 2026. Los precios son estimados nacionales de las fuentes de abajo y cambian según la zona y con el tiempo.',
+      srcTitle: 'Fuentes', sources: [SRC.angiGutter, SRC.tohGutter],
+    },
+  },
+  {
+    slugEn: 'tree-trimming-removal-cost', slugEs: 'costo-poda-y-remocion-de-arboles',
+    service: 'Tree Trimming and Removal', svcSlug: 'tree-trimming-and-removal',
+    en: {
+      title: 'How Much Does Tree Trimming and Removal Cost?',
+      desc: 'Typical prices to trim or remove a tree by height, stump grinding costs, what changes the price, and what to ask a tree service before you hire.',
+      body: `<p>Tree work is priced mostly by the size of the tree and how hard it is to reach. A small tree in an open yard costs far less than a tall tree next to your house or power lines. These national figures help you know what to expect before you ask tree pros near you for quotes.</p>
+<h2>Tree trimming, per tree</h2>
+<p>One guide reports an average of about <strong>$460</strong> per tree (most pay $200 – $760); another puts most trims at <strong>$430 – $640</strong> per tree.</p>
+${table(['Tree height', 'Typical trimming cost'], [['Under 30 ft', '$85 – $700'], ['30 – 60 ft', '$215 – $1,200'], ['Over 60 ft', '$475 – $2,500+']])}
+<h2>Tree removal, per tree</h2>
+<p>Published guides put the average removal at about <strong>$630 – $906</strong>.</p>
+${table(['Tree height', 'Typical removal cost'], [['Small (up to 30 ft)', '$150 – $450'], ['Medium (30 – 60 ft)', '$450 – $1,200'], ['Large (60 – 80 ft)', '$800 – $1,500'], ['Very large (80 ft +)', '$1,000 – $2,000']])}
+<p>Emergency removal (for example, a tree that fell in a storm) can cost <strong>up to about $5,000</strong>.</p>
+<h2>The stump</h2>
+<p>Removing the tree usually does not include the stump. Stump grinding typically costs <strong>$158 – $450</strong>, and full stump removal about <strong>$175 – $516</strong>.</p>
+<h2>What changes the price</h2>
+${ul(['Height and width of the tree', 'Type of tree and its health', 'Trees near the house, a fence or power lines', 'Easy or hard access for equipment', 'Number of trees done in one visit', 'Hauling away the wood and branches', 'Emergency or storm work'])}
+<h2>What to ask before you hire</h2>
+${ul(['Is the quote written, and does it include cleanup and hauling?', 'Is the stump included?', 'How will you protect my roof, fence and lawn?', 'Who handles any permit the city requires?', 'What happens if something is damaged during the work?'])}`,
+      ctaBrowse: 'Find tree services near you', ctaReq: 'Post a tree work request',
+      upd: 'Updated December 2026. Prices are national estimates from the sources below and change by location and over time.',
+      srcTitle: 'Sources', sources: [SRC.nerdTrim, SRC.lsTrim, SRC.tohTree, SRC.lsTree],
+    },
+    es: {
+      title: '¿Cuánto cuesta podar o quitar un árbol?',
+      desc: 'Precios típicos para podar o quitar un árbol según su altura, cuánto cuesta moler el tronco, qué cambia el precio y qué preguntar antes de contratar.',
+      body: `<p>El trabajo de árboles se cobra sobre todo por el tamaño del árbol y qué tan difícil es llegar a él. Un árbol pequeño en un patio abierto cuesta mucho menos que uno alto junto a la casa o a los cables de luz. Estas cifras nacionales te ayudan a saber qué esperar antes de pedir presupuestos a profesionales cerca de ti.</p>
+<h2>Poda de árboles, por árbol</h2>
+<p>Una guía reporta un promedio de unos <strong>$460</strong> por árbol (la mayoría paga $200 – $760); otra indica que la mayoría de las podas cuestan <strong>$430 – $640</strong> por árbol.</p>
+${table(['Altura del árbol', 'Costo típico de poda'], [['Menos de 30 pies', '$85 – $700'], ['30 – 60 pies', '$215 – $1,200'], ['Más de 60 pies', '$475 – $2,500+']])}
+<h2>Quitar un árbol, por árbol</h2>
+<p>Las guías publicadas indican un promedio de unos <strong>$630 – $906</strong>.</p>
+${table(['Altura del árbol', 'Costo típico para quitarlo'], [['Pequeño (hasta 30 pies)', '$150 – $450'], ['Mediano (30 – 60 pies)', '$450 – $1,200'], ['Grande (60 – 80 pies)', '$800 – $1,500'], ['Muy grande (80 pies o más)', '$1,000 – $2,000']])}
+<p>Quitar un árbol de emergencia (por ejemplo, uno que cayó en una tormenta) puede costar <strong>hasta unos $5,000</strong>.</p>
+<h2>El tronco (tocón)</h2>
+<p>Quitar el árbol normalmente no incluye el tocón. Molerlo cuesta por lo general <strong>$158 – $450</strong>, y sacarlo completo unos <strong>$175 – $516</strong>.</p>
+<h2>Qué cambia el precio</h2>
+${ul(['La altura y el ancho del árbol', 'El tipo de árbol y su salud', 'Árboles cerca de la casa, una cerca o cables de luz', 'Acceso fácil o difícil para el equipo', 'Cuántos árboles se hacen en una visita', 'Llevarse la madera y las ramas', 'Trabajo de emergencia o después de una tormenta'])}
+<h2>Qué preguntar antes de contratar</h2>
+${ul(['¿El presupuesto es por escrito e incluye la limpieza y llevarse todo?', '¿Incluye el tocón?', '¿Cómo van a proteger mi techo, la cerca y el pasto?', '¿Quién se encarga del permiso si la ciudad lo pide?', '¿Qué pasa si algo se daña durante el trabajo?'])}`,
+      ctaBrowse: 'Encontrar servicios de árboles cerca de ti', ctaReq: 'Publicar una solicitud de árboles',
+      upd: 'Actualizado en diciembre de 2026. Los precios son estimados nacionales de las fuentes de abajo y cambian según la zona y con el tiempo.',
+      srcTitle: 'Fuentes', sources: [SRC.nerdTrim, SRC.lsTrim, SRC.tohTree, SRC.lsTree],
     },
   },
 ];
