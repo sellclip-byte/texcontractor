@@ -1,11 +1,8 @@
 name: ProsRing stores data (OpenStreetMap)
 on:
-  workflow_dispatch:
-    inputs:
-      states:
-        description: "States (space separated) or empty for all"
-        required: false
-        default: ""
+  push:
+    paths:
+      - "_osm/request.txt"
 permissions:
   contents: write
 jobs:
@@ -18,7 +15,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Download stores
-        run: python3 scripts/osm-stores.py ${{ github.event.inputs.states }}
+        run: python3 scripts/osm-stores.py $(cat _osm/request.txt)
       - name: Commit
         run: |
           git config user.name "github-actions"
