@@ -1,0 +1,29 @@
+name: ProsRing stores data (OpenStreetMap)
+on:
+  workflow_dispatch:
+    inputs:
+      states:
+        description: "States (space separated) or empty for all"
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download stores
+        run: python3 scripts/osm-stores.py ${{ github.event.inputs.states }}
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add _osm/stores
+          git diff --cached --quiet || git commit -m "ProsRing stores data from OpenStreetMap"
+          git pull --rebase -q || true
+          git push
