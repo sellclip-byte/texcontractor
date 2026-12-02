@@ -171,7 +171,7 @@
   function liveNow(p) {
     if (p.tier !== 0) return false;
     var f = p.af, t = p.at; if (f == null || t == null) { f = 8; t = 19; } f = +f; t = +t;
-    if (f === t || (f === 0 && t >= 24)) return true;
+    if (f === 0 && t >= 24) return true; if (f === t) return false; // same from/to = never live (owner-hidden)
     var h; try { h = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', hourCycle: 'h23' }).format(new Date()) % 24; } catch (_) { h = new Date().getHours(); }
     return f < t ? (h >= f && h < t) : (h >= f || h < t);
   }

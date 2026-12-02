@@ -21,7 +21,7 @@
     var f = r.avail_from, t = r.avail_to;
     if (f == null || t == null) { f = 8; t = 19; }
     f = Number(f); t = Number(t);
-    if (f === t || (f === 0 && t >= 24)) return true;
+    if (f === 0 && t >= 24) return true; if (f === t) return false; // same from/to = never live (owner-hidden)
     var h = hourCT();
     return f < t ? (h >= f && h < t) : (h >= f || h < t);
   }
