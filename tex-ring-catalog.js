@@ -30,6 +30,7 @@
     '.trc-layer{position:absolute;inset:0;z-index:3;pointer-events:none}' +
     '.trc-av{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:3px solid #fff;background:#1d4ed8 center/cover no-repeat;color:#fff;font:900 13px Arial,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.28);pointer-events:auto;cursor:pointer;transition:transform .2s;opacity:0;animation:trcIn .45s forwards}' +
     '@keyframes trcIn{to{opacity:1}}' +
+    '.trc-av.trc-on{border-color:#22c55e;animation:trcOn 1.8s ease-in-out infinite}@keyframes trcOn{0%,100%{box-shadow:0 0 0 2px #16a34a,0 0 4px 1px rgba(34,197,94,.3)}50%{box-shadow:0 0 0 4px #4ade80,0 0 18px 8px rgba(34,197,94,.9),0 0 36px 14px rgba(74,222,128,.55)}}' +
     '.trc-av:hover,.trc-av.sel{transform:scale(1.35);z-index:5;border-color:#facc15}' +
     '.trc-mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:30px}' +
     '.trc-box{pointer-events:auto;background:#fff;color:#0f172a;border-radius:16px;padding:14px 16px;width:min(340px,88%);box-shadow:0 12px 34px rgba(0,0,0,.35);text-align:left;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif}' +
@@ -69,10 +70,10 @@
   async function rest(path, params) { var out = []; for (var off = 0; off < 4000; off += 1000) { var q = new URLSearchParams(params); q.set('limit', '1000'); q.set('offset', String(off)); var r = await fetch(SB + '/rest/v1/' + path + '?' + q, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }); if (!r.ok) break; var rows = await r.json(); out = out.concat(rows); if (rows.length < 1000) break; } return out; }
   async function loadState(svc, state) {
     var blocked = new Set((ld('texcontractor-blocked-providers') || []).map(String));
-    var a = rest('texcontractor_public_services', { select: 'id,owner_id,display_name,city,state,service,profile_photo_path', is_published: 'eq.true', service: 'eq.' + svc, state: 'ilike.' + state }).catch(function () { return []; });
+    var a = rest('texcontractor_public_services', { select: 'id,owner_id,display_name,city,state,service,profile_photo_path,avail_from,avail_to', is_published: 'eq.true', service: 'eq.' + svc, state: 'ilike.' + state }).catch(function () { return []; });
     var b = rest('texcontractor_approved_imported_directory', { select: 'id,business_name,city,state,service', service: 'eq.' + svc, state: 'ilike.' + state }).catch(function () { return []; });
     var res = await Promise.all([a, b]), pros = [];
-    res[0].forEach(function (p) { if (blocked.has(String(p.id))) return; var imp = IMPORT_OWNERS.some(function (o) { return String(p.owner_id || '').indexOf(o) === 0; }); pros.push({ kind: 's', id: p.id, name: p.display_name || 'Local pro', city: p.city || '', state: p.state || state, photo: media(p.profile_photo_path), tier: imp ? 1 : 0 }); });
+    res[0].forEach(function (p) { if (blocked.has(String(p.id))) return; var imp = IMPORT_OWNERS.some(function (o) { return String(p.owner_id || '').indexOf(o) === 0; }); pros.push({ kind: 's', id: p.id, name: p.display_name || 'Local pro', city: p.city || '', state: p.state || state, photo: media(p.profile_photo_path), tier: imp ? 1 : 0, af: p.avail_from, at: p.avail_to }); });
     res[1].forEach(function (p) { if (blocked.has(String(p.id))) return; pros.push({ kind: 'i', id: p.id, name: p.business_name || 'Local pro', city: p.city || '', state: p.state || state, photo: '', tier: 2 }); });
     return pros;
   }
@@ -157,7 +158,7 @@
     var list = st.all.slice(st.off, st.off + st.page), orb = card.querySelector('.trc-orbit'); orb.innerHTML = ''; closeInfo(card);
     card.querySelector('.trc-bar .cnt').textContent = (st.off ? 'Pros ' + (st.off + 1) + '–' + (st.off + list.length) : 'The ' + list.length + ' closest pros') + ' of ' + st.all.length;
     st.items = list.map(function (p) {
-      var a = document.createElement('div'); a.className = 'trc-av'; a.title = p.name;
+      var a = document.createElement('div'); a.className = 'trc-av' + (liveNow(p) ? ' trc-on' : ''); a.title = p.name;
       var pic = p.photo || avatarOf(card, p);
       if (pic) { a.style.backgroundImage = 'url("' + pic + '")'; a.style.backgroundColor = '#e2e8f0'; } else { a.textContent = initials(p.name); a.style.background = color(p.name); }
       a.addEventListener('mouseenter', function () { st.hold = true; }); a.addEventListener('mouseleave', function () { st.hold = false; });
@@ -165,6 +166,14 @@
       orb.appendChild(a); return a;
     });
     place(card);
+  }
+  // owner 12-02: pros who signed up themselves flash green while available (own hours CT; none set = 8am-7pm)
+  function liveNow(p) {
+    if (p.tier !== 0) return false;
+    var f = p.af, t = p.at; if (f == null || t == null) { f = 8; t = 19; } f = +f; t = +t;
+    if (f === t || (f === 0 && t >= 24)) return true;
+    var h; try { h = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', hourCycle: 'h23' }).format(new Date()) % 24; } catch (_) { h = new Date().getHours(); }
+    return f < t ? (h >= f && h < t) : (h >= f || h < t);
   }
   function place(card) {
     var st = card._trc, w = card.querySelector('.img-wrapper'), W = w.clientWidth, H = w.clientHeight, P = 2 * (W + H), n = st.items.length;
