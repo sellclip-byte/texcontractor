@@ -59,7 +59,10 @@
   async function ensureHere() {
     if (here) return here;
     // owner 12-01: the visitor types the ZIP in the photo the first time (remembered after that)
-    var c = ld('tc_ring_zip'); if (c && c.zip) here = c;
+    var c = ld('tc_ring_zip'), s = loc(), z = String(s.zip || '').replace(/\D/g, '').slice(0, 5);
+    // a ZIP the visitor typed in the site's search bar counts too (not the automatic guess from the connection)
+    if (z.length === 5 && !s.guess && (!c || c.zip !== z)) { try { var v = await zipLookup(z); if (v) { sv('tc_ring_zip', v); c = v; } } catch (_) {} }
+    if (c && c.zip) here = c;
     return here;
   }
   async function cityGeo(city, state) { var k = (state + '|' + city).toLowerCase(); if (k in geo) return geo[k]; var v = null; try { var r = await fetch('https://api.zippopotam.us/us/' + encodeURIComponent(state.toLowerCase()) + '/' + encodeURIComponent(city.toLowerCase())); if (r.ok) { var d = await r.json(), ps = (d && d.places) || []; if (ps.length) { var a = 0, b = 0; ps.forEach(function (p) { a += +p.latitude; b += +p.longitude; }); v = [a / ps.length, b / ps.length]; } } } catch (_) { return null; } geo[k] = v; sv('tc_ring_geo', geo); return v; }
@@ -87,8 +90,14 @@
   }
 
   function svcOf(card) { var t = (card.querySelector('.service-title') || {}).textContent || ''; t = t.trim(); var img = card.querySelector('img'); if (img && img.alt && ALIAS[img.alt]) return ALIAS[img.alt]; return ALIAS[t] || (img && img.alt) || t; }
+  // same pictures the site already uses for pros without a photo: trade cartoon, or the state flag
+  function avatarOf(card, p) {
+    var ic = ''; try { ic = window.TexStateAvatar ? TexStateAvatar.tradeIcon({ service: svcOf(card), key: p.kind + p.id, name: p.name }) : ''; } catch (_) {}
+    if (ic) return ic;
+    var c = String(p.state || '').trim().toUpperCase(); return /^[A-Z]{2}$/.test(c) ? 'state-flags/' + c.toLowerCase() + '.svg' : '';
+  }
   function profUrl(p) { return 'profile.html?' + (p.kind === 'i' ? 'imported=' : 'contractor=') + encodeURIComponent(p.id); }
-  function phHtml(p) { return p.photo ? '<div class="trc-ph" style="background-image:url(&quot;' + esc(p.photo) + '&quot;)"></div>' : '<div class="trc-ph" style="background:' + color(p.name) + '">' + esc(initials(p.name)) + '</div>'; }
+  function phHtml(p, card) { var pic = p.photo || (card ? avatarOf(card, p) : ''); return pic ? '<div class="trc-ph" style="background:#e2e8f0 url(&quot;' + esc(pic) + '&quot;) center/cover"></div>' : '<div class="trc-ph" style="background:' + color(p.name) + '">' + esc(initials(p.name)) + '</div>'; }
   function where(p) { return esc(p.city) + (p.city ? ', ' : '') + esc(p.state) + (p.mi < 150 ? ' · about ' + Math.max(1, Math.round(p.mi)) + ' mi' : ''); }
 
   function setup(card) {
@@ -148,7 +157,8 @@
     card.querySelector('.trc-bar .cnt').textContent = (st.off ? 'Pros ' + (st.off + 1) + '–' + (st.off + list.length) : 'The ' + list.length + ' closest pros') + ' of ' + st.all.length;
     st.items = list.map(function (p) {
       var a = document.createElement('div'); a.className = 'trc-av'; a.title = p.name;
-      if (p.photo) a.style.backgroundImage = 'url("' + p.photo + '")'; else { a.textContent = initials(p.name); a.style.background = color(p.name); }
+      var pic = p.photo || avatarOf(card, p);
+      if (pic) { a.style.backgroundImage = 'url("' + pic + '")'; a.style.backgroundColor = '#e2e8f0'; } else { a.textContent = initials(p.name); a.style.background = color(p.name); }
       a.addEventListener('mouseenter', function () { st.hold = true; }); a.addEventListener('mouseleave', function () { st.hold = false; });
       a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); pick(card, p, a); });
       orb.appendChild(a); return a;
@@ -166,7 +176,7 @@
   function pick(card, p, a) {
     var st = card._trc; st.sel = p; card.querySelectorAll('.trc-av.sel').forEach(function (x) { x.classList.remove('sel'); }); a.classList.add('sel');
     var mid = card.querySelector('.trc-mid');
-    mid.innerHTML = '<div class="trc-box"><div class="trc-who">' + phHtml(p) + '<div><div class="trc-nm">' + esc(p.name) + '</div><div class="trc-mt">' + where(p) + '</div></div></div>' +
+    mid.innerHTML = '<div class="trc-box"><div class="trc-who">' + phHtml(p, card) + '<div><div class="trc-nm">' + esc(p.name) + '</div><div class="trc-mt">' + where(p) + '</div></div></div>' +
       '<div class="trc-bt"><button class="trc-t" type="button">💬 Text</button><button class="trc-c" type="button">📞 Call</button></div><div class="trc-num" hidden></div><button class="trc-pf" type="button">View full profile</button></div>';
     var box = mid.querySelector('.trc-box');
     box.querySelector('.trc-t').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); contact(card, p, 'text', this, box); });
@@ -183,7 +193,7 @@
   }
   async function openSide(card, p) {
     var s = sideEl(), b = s.querySelector('.trc-sb');
-    b.innerHTML = '<div class="hd">' + phHtml(p) + '<div><h2>' + esc(p.name) + '</h2><div class="trc-mt">' + esc(svcOf(card)) + '<br>📍 ' + where(p) + '</div></div></div><div class="more">Loading…</div>' +
+    b.innerHTML = '<div class="hd">' + phHtml(p, card) + '<div><h2>' + esc(p.name) + '</h2><div class="trc-mt">' + esc(svcOf(card)) + '<br>📍 ' + where(p) + '</div></div></div><div class="more">Loading…</div>' +
       '<div class="trc-bt"><button class="trc-t" type="button">💬 Text</button><button class="trc-c" type="button">📞 Call</button></div><div class="trc-num" hidden></div>' +
       '<a class="full" href="' + profUrl(p) + '" target="_blank" rel="noopener">Open the full profile page ↗</a>';
     b.querySelector('.trc-t').onclick = function () { contact(card, p, 'text', this, b); };
@@ -224,6 +234,7 @@
 
   function init() {
     var grid = document.querySelector('.services-grid'); if (!grid) return;
+    need('tex-state-avatar.js?v=20261129lazy', function () { return window.TexStateAvatar; });
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     document.documentElement.classList.add('trc-on');
     grid.querySelectorAll('.service-card').forEach(setup);
