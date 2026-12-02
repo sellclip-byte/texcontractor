@@ -75,7 +75,7 @@ h1{font-size:2.1rem;margin:6px 0 4px}
 <div class="top"><a class="brand" href="index.html">Tex<b>Contractor</b></a><div class="zipbox"><span id="zip-now"></span><button id="zip-change" type="button" hidden>Change ZIP</button></div></div>
 <div class="wrap">
   <h1>All Services</h1>
-  <p class="sub">Point at a service to see the local pros around you. Point at a pro to text or call them directly.</p>
+  <p class="sub">Point at a service to see the local pros around you. Click a pro to text or call them directly.</p>
   <div class="grid" id="grid"></div>
 </div>
 <div class="mob">This preview is for computers. <a href="index.html">Go to TexContractor</a></div>
@@ -148,22 +148,25 @@ function wire(el){
   var st={list:[],off:0,t:0,raf:0,hover:false,sel:null,token:0};el._st=st;
   var stage=el.querySelector('.stage'),inp=el.querySelector('.zipq input'),msg=el.querySelector('.zipq small');
   el.addEventListener('mouseenter',function(){
-    if(active&&active!==el)stop(active);active=el;
+    active=el;st.paused=false;
     if(!here){el.classList.add('askzip');setTimeout(function(){inp.focus()},50);return}
     start(el);
   });
-  el.addEventListener('mouseleave',function(){if(el.classList.contains('askzip')&&document.activeElement===inp)return;stop(el)});
+  // owner 12-01: when the mouse leaves, the pros stay where they are (they only stop turning)
+  el.addEventListener('mouseleave',function(){if(el.classList.contains('askzip')){if(document.activeElement!==inp)el.classList.remove('askzip');return}st.paused=true});
   inp.addEventListener('input',async function(){
     var z=inp.value.replace(/\D/g,'').slice(0,5);inp.value=z;msg.textContent='';if(z.length<5)return;
     msg.textContent='Checking…';var v=null;try{v=await zipLookup(z)}catch(_){}
     if(!v){msg.textContent='We could not find this ZIP code.';return}
     here=v;sv('tc_ring_zip',v);showZip();el.classList.remove('askzip');start(el);
   });
+  stage.addEventListener('click',function(e){if(e.target.closest('.info,.av,.zipq,.seeall'))return;if(st.sel){st.sel=null;el.classList.remove('showinfo');el.querySelectorAll('.av.sel').forEach(function(x){x.classList.remove('sel')})}});
   el.querySelector('.nx').addEventListener('click',function(){var all=st.all||[];st.off=st.off+PAGE<all.length?st.off+PAGE:0;draw(el);});
   stage.addEventListener('mouseleave',function(){/* keep info while inside card */});
 }
 async function start(el){
-  var st=el._st,my=++st.token;el.classList.remove('empty');
+  var st=el._st;if(el.classList.contains('live')){st.paused=false;return}
+  var my=++st.token;el.classList.remove('empty');
   if(!st.all){el.classList.add('loading');el.querySelector('.status').textContent='Finding pros near '+here.city+'…';
     var all=[];try{all=await prosFor(el.dataset.svc)}catch(_){}
     if(my!==st.token)return;el.classList.remove('loading');st.all=all;st.off=0}
@@ -176,7 +179,7 @@ function draw(el){
   el.querySelector('.cnt').textContent=(st.off?'Pros '+(st.off+1)+'–'+(st.off+list.length):'The '+list.length+' closest pros')+' of '+st.all.length;
   st.items=list.map(function(p){var a=document.createElement('div');a.className='av';
     if(p.photo){a.style.backgroundImage='url("'+p.photo+'")'}else{a.textContent=initials(p.name);a.style.background=color(p.name)}
-    a.title=p.name;a.addEventListener('mouseenter',function(){pick(el,p,a)});a.addEventListener('click',function(){pick(el,p,a)});orb.appendChild(a);return a});
+    a.title=p.name;a.addEventListener('mouseenter',function(){st.hold=true});a.addEventListener('mouseleave',function(){st.hold=false});a.addEventListener('click',function(e){e.stopPropagation();pick(el,p,a)});orb.appendChild(a);return a});
   el.classList.remove('showinfo');place(el);
 }
 function place(el){
@@ -186,7 +189,7 @@ function place(el){
     a.style.left=x+'px';a.style.top=y+'px'});
 }
 function spin(el){var st=el._st;cancelAnimationFrame(st.raf);var last=performance.now();
-  (function f(now){if(!el.classList.contains('live'))return;var dt=now-last;last=now;if(!st.sel)st.t+=dt*0.025;place(el);st.raf=requestAnimationFrame(f)})(last);}
+  (function f(now){if(!el.classList.contains('live'))return;var dt=now-last;last=now;if(!st.sel&&!st.paused&&!st.hold){st.t+=dt*0.025;place(el)}st.raf=requestAnimationFrame(f)})(last);}
 function pick(el,p,a){
   var st=el._st;st.sel=p;el.querySelectorAll('.av.sel').forEach(function(x){x.classList.remove('sel')});a.classList.add('sel');
   var info=el.querySelector('.info');
