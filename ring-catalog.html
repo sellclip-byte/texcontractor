@@ -17,7 +17,7 @@ a{color:inherit}
 .wrap{max-width:1720px;margin:0 auto;padding:26px 56px 80px}
 h1{font-size:2.1rem;margin:6px 0 4px}
 .sub{color:#475569;margin:0 0 30px;font-size:1.08rem}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:64px 64px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:96px 70px}
 .card{position:relative}
 .stage{position:relative;aspect-ratio:16/11;border-radius:18px;background:#dfe7e4}
 .stage>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:18px;box-shadow:0 10px 30px rgba(15,23,42,.12);transition:filter .4s}
@@ -48,12 +48,12 @@ h1{font-size:2.1rem;margin:6px 0 4px}
 .info .num{margin-top:8px;font-weight:900;font-size:1.1rem}
 .status{display:none;background:rgba(15,23,42,.8);border-radius:999px;padding:8px 16px;font-weight:800}
 .card.loading .status,.card.empty .status{display:block}
-.bar{position:absolute;left:0;right:0;bottom:-46px;display:none;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:.95rem}
+.bar{position:absolute;left:0;right:0;bottom:-74px;white-space:nowrap;display:none;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:.95rem}
 .card.live .bar{display:flex}
 .bar button,.bar a{background:#fff;border:2px solid #0f172a;border-radius:999px;padding:6px 14px;font:inherit;font-weight:900;cursor:pointer;text-decoration:none;white-space:nowrap}
 .bar .req{background:#facc15;border-color:#facc15}
 .card.live .title{visibility:hidden}
-.seeall{position:absolute;left:14px;top:12px;background:rgba(255,255,255,.92);color:#0f172a;border-radius:999px;padding:5px 12px;font-weight:900;font-size:.85rem;text-decoration:none;display:none}
+.seeall{position:absolute;left:50%;transform:translateX(-50%);top:34px;background:rgba(255,255,255,.92);color:#0f172a;border-radius:999px;padding:5px 12px;font-weight:900;font-size:.85rem;text-decoration:none;display:none}
 .card.live .seeall{display:inline-block}
 .side{position:fixed;top:0;right:0;bottom:0;width:min(560px,92vw);background:#fff;box-shadow:-16px 0 40px rgba(0,0,0,.25);transform:translateX(105%);transition:transform .35s;z-index:900;display:flex;flex-direction:column}
 .side.open{transform:none}
@@ -130,7 +130,7 @@ CATS.forEach(function(c){
   var svc=ALIAS[c[0]]||c[0];
   var el=document.createElement('div');el.className='card';el.dataset.svc=svc;
   el.innerHTML='<div class="stage"><img class="bg" loading="lazy" src="'+esc(c[1])+'" alt="'+esc(c[0])+'"><div class="orbit"></div>'+
-   '<a class="seeall" href="contractor.html?service='+encodeURIComponent(svc)+'">See all ›</a>'+
+   '<a class="seeall" href="contractor.html?service='+encodeURIComponent(svc)+'">'+esc(c[0])+' · See all ›</a>'+
    '<div class="over"><div class="zipq"><b>Your ZIP code?</b><input inputmode="numeric" maxlength="5" placeholder="75052" aria-label="ZIP code"><small></small></div>'+
    '<div class="status"></div><div class="info"></div></div>'+
    '<div class="bar"><span class="cnt"></span><span><button type="button" class="nx">Next pros ›</button> <a class="req" href="requests.html?post=1&service='+encodeURIComponent(svc)+'">Not sure? Post one request</a></span></div></div>'+
@@ -167,7 +167,7 @@ async function start(el){
 function stop(el){var st=el._st;st.token++;cancelAnimationFrame(st.raf);el.classList.remove('live','showinfo','loading','empty','askzip');el.querySelector('.orbit').innerHTML='';st.sel=null}
 function draw(el){
   var st=el._st,list=st.all.slice(st.off,st.off+PAGE),orb=el.querySelector('.orbit');orb.innerHTML='';
-  el.querySelector('.cnt').textContent=(st.off?'Next ':'The ')+list.length+' closest pros'+(st.all.length>PAGE?' · '+(st.off+1)+'–'+(st.off+list.length)+' of '+st.all.length:'');
+  el.querySelector('.cnt').textContent=(st.off?'Pros '+(st.off+1)+'–'+(st.off+list.length):'The '+list.length+' closest pros')+' of '+st.all.length;
   st.items=list.map(function(p){var a=document.createElement('div');a.className='av';
     if(p.photo){a.style.backgroundImage='url("'+p.photo+'")'}else{a.textContent=initials(p.name);a.style.background=color(p.name)}
     a.title=p.name;a.addEventListener('mouseenter',function(){pick(el,p,a)});a.addEventListener('click',function(){pick(el,p,a)});orb.appendChild(a);return a});
