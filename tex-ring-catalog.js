@@ -28,7 +28,7 @@
     '.trc-on .services-grid .service-card .img-wrapper img{border-radius:var(--radius,14px);transition:filter .4s,transform .2s}' +
     '.trc-card.trc-live .img-wrapper img{filter:brightness(.66)}' +
     '.trc-layer{position:absolute;inset:0;z-index:3;pointer-events:none}' +
-    '.trc-av{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #fff;background:#1d4ed8 center/cover no-repeat;color:#fff;font:900 14px Arial,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.28);pointer-events:auto;cursor:pointer;transition:transform .2s;opacity:0;animation:trcIn .45s forwards}' +
+    '.trc-av{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:3px solid #fff;background:#1d4ed8 center/cover no-repeat;color:#fff;font:900 13px Arial,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.28);pointer-events:auto;cursor:pointer;transition:transform .2s;opacity:0;animation:trcIn .45s forwards}' +
     '@keyframes trcIn{to{opacity:1}}' +
     '.trc-av:hover,.trc-av.sel{transform:scale(1.35);z-index:5;border-color:#facc15}' +
     '.trc-mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:30px}' +
@@ -103,7 +103,7 @@
       if (!e.target.closest('.img-wrapper,.trc-bar')) return;
       e.preventDefault();
       var b = e.target.closest('button');
-      if (b && b.classList.contains('nx')) { st.off = st.off + PAGE < st.all.length ? st.off + PAGE : 0; draw(card); return; }
+      if (b && b.classList.contains('nx')) { st.off = st.off + st.page < st.all.length ? st.off + st.page : 0; draw(card); return; }
       if (b && b.classList.contains('rq')) { location.href = 'requests.html?post=1&service=' + encodeURIComponent(svcOf(card)) + '&src=ring_catalog'; return; }
       if (!e.target.closest('.trc-box,.trc-av') && st.sel) closeInfo(card);
     });
@@ -143,7 +143,8 @@
   }
   function stop(card) { var st = card._trc; st.token++; cancelAnimationFrame(st.raf); card.classList.remove('trc-live'); card.querySelector('.trc-orbit').innerHTML = ''; card.querySelector('.trc-mid').innerHTML = ''; st.sel = null; st.items = []; }
   function draw(card) {
-    var st = card._trc, list = st.all.slice(st.off, st.off + PAGE), orb = card.querySelector('.trc-orbit'); orb.innerHTML = ''; closeInfo(card);
+    var st = card._trc, w0 = card.querySelector('.img-wrapper'); st.page = Math.max(12, Math.min(PAGE, Math.floor(2 * (w0.clientWidth + w0.clientHeight) / 44)));
+    var list = st.all.slice(st.off, st.off + st.page), orb = card.querySelector('.trc-orbit'); orb.innerHTML = ''; closeInfo(card);
     card.querySelector('.trc-bar .cnt').textContent = (st.off ? 'Pros ' + (st.off + 1) + '–' + (st.off + list.length) : 'The ' + list.length + ' closest pros') + ' of ' + st.all.length;
     st.items = list.map(function (p) {
       var a = document.createElement('div'); a.className = 'trc-av'; a.title = p.name;
