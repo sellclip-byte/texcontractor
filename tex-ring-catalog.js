@@ -7,7 +7,7 @@
   'use strict';
   if (window.innerWidth < 1025 || !(window.matchMedia && matchMedia('(pointer:fine)').matches)) return;
   var SB = 'https://rryehtaskbjnfbodymjj.supabase.co', KEY = 'sb_publishable_10LgFmHximAplWyQXKNopw_2peqDb7r';
-  var ALIAS = { 'Lawn Mower, Water Pump, Zero-Turn, Drive Mower and Weed Eater Repair': 'Lawn Mower, Water Pump & Outdoor Equipment Repair', 'Barber and Hair Styling Services': 'Barber & Hair Styling Services', 'Tutoring and Education Services': 'Tutoring & Education Services' };
+  var ALIAS = { 'Lawn Mower, Water Pump, Zero-Turn, Drive Mower and Weed Eater Repair': 'Lawn Mower, Water Pump & Outdoor Equipment Repair', 'Barber and Hair Styling Services': 'Barber & Hair Styling Services', 'Tutoring and Education Services': 'Tutoring & Education Services', 'Towing, key programming, window tinting and tire services': 'General Automotive Services: Towing, Key Programming, Window Tinting & Tire Services', 'Private Taxi and Transportation Services': 'Private Taxi & Transportation Services', 'Specialty Meal Preparation and Dietary Cooking': 'Specialty Meal Preparation & Dietary Cooking', 'Dog Training and Horse Riding Lessons': 'Dog Training & Horse Riding Lessons' };
   var IMPORT_OWNERS = ['6d83440a', '6e632781'];
   var NEIGHBORS = { TX: 'OK LA NM AR', OK: 'TX KS AR', LA: 'TX AR MS', NM: 'TX AZ CO OK', AR: 'TX OK LA MO' };
   var PAGE = 34, COLORS = ['#1d4ed8', '#15803d', '#b45309', '#7c3aed', '#be123c', '#0e7490', '#4d7c0f'];
