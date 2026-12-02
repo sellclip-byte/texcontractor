@@ -52,7 +52,7 @@
     '.trc-sb p{line-height:1.55;white-space:pre-line}.trc-sb .gal{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.trc-sb .gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}' +
     '.trc-sb .trc-bt button{padding:12px;font-size:1.02rem}.trc-sb a.full{display:inline-block;margin-top:16px;font-weight:800;color:#1d4ed8}';
 
-  var here = null, geo = ld('tc_ring_geo') || {}, cache = {}, active = null, side = null;
+  var here = null, geo = ld('tc_ring_geo2') || {}, cache = {}, active = null, side = null;
   function loc() { var s = ld('texcontractor-location') || {}; return s; }
 
   async function zipLookup(z) { var r = await fetch('https://api.zippopotam.us/us/' + z); if (!r.ok) return null; var d = await r.json(), p = d && d.places && d.places[0]; return p ? { zip: z, city: p['place name'], state: p['state abbreviation'], lat: +p.latitude, lng: +p.longitude } : null; }
@@ -65,7 +65,7 @@
     if (c && c.zip) here = c;
     return here;
   }
-  async function cityGeo(city, state) { var k = (state + '|' + city).toLowerCase(); if (k in geo) return geo[k]; var v = null; try { var r = await fetch('https://api.zippopotam.us/us/' + encodeURIComponent(state.toLowerCase()) + '/' + encodeURIComponent(city.toLowerCase())); if (r.ok) { var d = await r.json(), ps = (d && d.places) || []; if (ps.length) { var a = 0, b = 0; ps.forEach(function (p) { a += +p.latitude; b += +p.longitude; }); v = [a / ps.length, b / ps.length]; } } } catch (_) { return null; } geo[k] = v; sv('tc_ring_geo', geo); return v; }
+  async function cityGeo(city, state) { var k = (state + '|' + city).toLowerCase(); if (k in geo) return geo[k]; var v = null; try { var r = await fetch('https://api.zippopotam.us/us/' + encodeURIComponent(state.toLowerCase()) + '/' + encodeURIComponent(city.toLowerCase())); if (r.ok) { var d = await r.json(), ps = (d && d.places) || []; if (ps.length) v = ps.map(function (p) { return [+p.latitude, +p.longitude]; }); } } catch (_) { return null; } geo[k] = v; sv('tc_ring_geo2', geo); return v; }
   async function rest(path, params) { var out = []; for (var off = 0; off < 4000; off += 1000) { var q = new URLSearchParams(params); q.set('limit', '1000'); q.set('offset', String(off)); var r = await fetch(SB + '/rest/v1/' + path + '?' + q, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }); if (!r.ok) break; var rows = await r.json(); out = out.concat(rows); if (rows.length < 1000) break; } return out; }
   async function loadState(svc, state) {
     var blocked = new Set((ld('texcontractor-blocked-providers') || []).map(String));
@@ -83,7 +83,8 @@
     var cities = {}; all.forEach(function (p) { if (p.city) cities[(p.state + '|' + p.city).toLowerCase()] = [p.city, p.state]; });
     var keys = Object.keys(cities), i = 0, work = async function () { while (i < keys.length) { var k = keys[i++]; await cityGeo(cities[k][0], cities[k][1]); } };
     await Promise.race([Promise.all([work(), work(), work(), work(), work(), work()]), new Promise(function (r) { setTimeout(r, 2500); })]);
-    all.forEach(function (p) { var g = geo[(p.state + '|' + p.city).toLowerCase()]; p.mi = g ? miles(here.lat, here.lng, g[0], g[1]) : (p.city.toLowerCase() === String(here.city).toLowerCase() ? 3 : 150); });
+    // a city name can exist twice in one state (Mansfield / Port Mansfield): use the closest one, never the average
+    all.forEach(function (p) { var g = geo[(p.state + '|' + p.city).toLowerCase()]; p.mi = g && g.length ? Math.min.apply(null, g.map(function (q) { return miles(here.lat, here.lng, q[0], q[1]); })) : (p.city.toLowerCase() === String(here.city).toLowerCase() ? 3 : 150); });
     var band = function (m) { return m <= 15 ? 0 : m <= 30 ? 1 : m <= 60 ? 2 : m <= 120 ? 3 : 4; };
     all.sort(function (x, y) { return band(x.mi) - band(y.mi) || x.tier - y.tier || x.mi - y.mi; });
     cache[key] = all; return all;
