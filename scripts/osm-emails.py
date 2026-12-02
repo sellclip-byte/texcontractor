@@ -28,8 +28,9 @@ for st in only:
         street = " ".join(x for x in [t.get("addr:housenumber"), t.get("addr:street")] if x)
         out.append([n, em, t.get("addr:city", ""), t.get("shop", ""), street, st, lat, lon])
     summary[st] = len(out) - n0; print("  ", summary[st], flush=True)
+    # save after every state, so a timeout still keeps what was found
+    os.makedirs("_osm/tmp", exist_ok=True)
+    json.dump(out, open("_osm/tmp/emails.json", "w"))
+    json.dump(summary, open("_osm/emails_summary.json", "w"), indent=0)
     time.sleep(8)
-os.makedirs("_osm/tmp", exist_ok=True)
-json.dump(out, open("_osm/tmp/emails.json", "w"))
-json.dump(summary, open("_osm/emails_summary.json", "w"), indent=0)
 print(summary)

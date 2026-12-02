@@ -23,15 +23,15 @@ jobs:
         run: |
           [ -f _osm/tmp/emails.json ] || exit 0
           openssl rand -out k.bin 32
-          openssl enc -aes-256-cbc -pbkdf2 -salt -in _osm/tmp/emails.json -out _osm/emails.enc -pass file:k.bin
-          openssl pkeyutl -encrypt -pubin -inkey _osm/emails_pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out _osm/emails.key.enc
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in _osm/tmp/emails.json -out _osm/emails-$(head -c2 _osm/emails_request.txt).enc -pass file:k.bin
+          openssl pkeyutl -encrypt -pubin -inkey _osm/emails_pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out _osm/emails-$(head -c2 _osm/emails_request.txt).key.enc
           rm -rf k.bin _osm/tmp
       - name: Commit
         if: always()
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add _osm/emails.enc _osm/emails.key.enc _osm/emails_summary.json 2>/dev/null || true
+          git add _osm/emails-*.enc _osm/emails_summary.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "ProsRing store emails (encrypted)"
           git pull --rebase -q || true
           git push
