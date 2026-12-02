@@ -7,8 +7,8 @@
   var css = document.createElement('style');
   css.textContent =
     '#contractor-notice-banner,#contractor-notice-image-area{display:none!important}' +
-    'article.provider.tc-live .avatar{box-shadow:0 0 0 3px #22c55e,0 0 14px 4px rgba(34,197,94,.45)!important;animation:tcLive 2.4s ease-in-out infinite}' +
-    '@keyframes tcLive{0%,100%{box-shadow:0 0 0 3px #22c55e,0 0 8px 2px rgba(34,197,94,.30)}50%{box-shadow:0 0 0 3px #22c55e,0 0 24px 8px rgba(34,197,94,.60)}}' +
+    'article.provider.tc-live .avatar{overflow:visible;animation:tcLive 1.8s ease-in-out infinite!important}' +
+    '@keyframes tcLive{0%,100%{box-shadow:0 0 0 3px #16a34a,0 0 4px 1px rgba(34,197,94,.25)}50%{box-shadow:0 0 0 5px #4ade80,0 0 22px 10px rgba(34,197,94,.9),0 0 46px 18px rgba(74,222,128,.55)}}' +
     '@media (prefers-reduced-motion:reduce){article.provider.tc-live .avatar{animation:none}}';
   document.head.appendChild(css);
   if (!list) return;
