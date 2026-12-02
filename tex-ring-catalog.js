@@ -30,7 +30,7 @@
     '.trc-layer{position:absolute;inset:0;z-index:3;pointer-events:none}' +
     '.trc-av{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:3px solid #fff;background:#1d4ed8 center/cover no-repeat;color:#fff;font:900 13px Arial,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.28);pointer-events:auto;cursor:pointer;transition:transform .2s;opacity:0;animation:trcIn .45s forwards}' +
     '@keyframes trcIn{to{opacity:1}}' +
-    '.trc-av.trc-on{border-color:#22c55e;animation:trcOn 1.8s ease-in-out infinite}@keyframes trcOn{0%,100%{box-shadow:0 0 0 2px #16a34a,0 0 4px 1px rgba(34,197,94,.3)}50%{box-shadow:0 0 0 4px #4ade80,0 0 18px 8px rgba(34,197,94,.9),0 0 36px 14px rgba(74,222,128,.55)}}' +
+    '.trc-av.trc-on{width:46px;height:46px;margin:-23px 0 0 -23px;z-index:4;border:3px solid #22c55e;animation:trcOn 1.6s ease-in-out infinite}@keyframes trcOn{0%,100%{box-shadow:0 0 0 3px #16a34a,0 0 6px 2px rgba(34,197,94,.5)}50%{box-shadow:0 0 0 7px #4ade80,0 0 26px 12px rgba(34,197,94,1),0 0 50px 20px rgba(74,222,128,.7)}}' +
     '.trc-av:hover,.trc-av.sel{transform:scale(1.35);z-index:5;border-color:#facc15}' +
     '.trc-mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:30px}' +
     '.trc-box{pointer-events:auto;background:#fff;color:#0f172a;border-radius:16px;padding:14px 16px;width:min(340px,88%);box-shadow:0 12px 34px rgba(0,0,0,.35);text-align:left;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif}' +
@@ -147,7 +147,7 @@
     if (!st.all) {
       mid.innerHTML = '<div class="trc-box dark">Finding pros near ' + esc(here.city) + '…</div>';
       var all = []; try { all = await prosFor(svcOf(card)); } catch (_) {}
-      if (my !== st.token) return; st.all = all; st.off = 0; mid.innerHTML = '';
+      if (my !== st.token) return; st.all = all.filter(liveNow).concat(all.filter(function (p) { return !liveNow(p); })); st.off = 0; mid.innerHTML = '';
     }
     if (!st.all.length) { mid.innerHTML = '<div class="trc-box dark">No pros listed near you yet.<br><a style="color:#facc15;font-weight:900" href="requests.html?post=1&service=' + encodeURIComponent(svcOf(card)) + '&src=ring_catalog">Post a request</a></div>'; return; }
     card.classList.add('trc-live'); draw(card); spin(card);
