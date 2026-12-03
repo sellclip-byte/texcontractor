@@ -24,7 +24,7 @@ def phone(p):
 os.makedirs("_osm/chains", exist_ok=True)
 tot = {}
 for st in (sys.argv[1:] or STATES):
-    q = '[out:json][timeout:180];area["ISO3166-2"="US-%s"][admin_level=4]->.a;(nwr["brand"~"^(%s)$"](area.a);nwr["name"~"^(%s)$"](area.a););out center tags;' % (st, BR, BR)
+    q = '[out:json][timeout:180];area["ISO3166-2"="US-%s"][admin_level=4]->.a;(nwr["shop"]["brand"~"^(%s)$"](area.a);nwr["shop"]["name"~"^(%s)$"](area.a););out center tags;' % (st, BR, BR)
     els = fetch(q)
     if els is None: print(st, "FAILED", flush=True); continue
     rows, seen = [], set()
