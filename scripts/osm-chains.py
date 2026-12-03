@@ -3,17 +3,19 @@
 import json, os, re, sys, time, urllib.parse, urllib.request
 STATES = "TX AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN UT VT VA WA WV WI WY".split()
 BR = "The Home Depot|Home Depot|Lowe's|Lowe’s|Lowe's Home Improvement|Menards|Floor & Decor|Harbor Freight Tools|Harbor Freight|Sherwin-Williams|The Tile Shop|LL Flooring|Lumber Liquidators|Northern Tool \\+ Equipment|Northern Tool|Tractor Supply Company|Tractor Supply"
-MIRRORS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+MIRRORS = ["https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+# big/slow states are split into latitude bands (owner 12-03: CA KY MT NM kept failing)
+TILES = {"CA": (32.5, -124.5, 42.05, -114.1, 6), "KY": (36.49, -89.6, 39.15, -81.9, 3), "MT": (44.35, -116.1, 49.01, -104.0, 3), "NM": (31.3, -109.1, 37.01, -103.0, 3), "TX": None}
 def fetch(q):
     data = urllib.parse.urlencode({"data": q}).encode()
-    for a in range(6):
+    for a in range(10):
         try:
-            req = urllib.request.Request(MIRRORS[a % 3], data=data, headers={"User-Agent": "ProsRing-chains/1.0 (support@prosring.com)"})
+            req = urllib.request.Request(MIRRORS[a % len(MIRRORS)], data=data, headers={"User-Agent": "ProsRing-chains/1.0 (support@prosring.com)"})
             with urllib.request.urlopen(req, timeout=120) as r:
                 t = r.read().decode()
             if t.lstrip().startswith("{"): return json.loads(t)["elements"]
         except Exception as e: print(" err", e, flush=True)
-        time.sleep(10 + a * 10)
+        time.sleep(10 + a * 6)
     return None
 def dom(t):
     w = (t.get("website") or t.get("brand:website") or "").lower()
@@ -26,9 +28,20 @@ tot = {}
 for st in (sys.argv[1:] or STATES):
     if os.path.exists("_osm/chains/%s.json" % st) and not sys.argv[1:]:
         continue
-    q = '[out:json][timeout:180];area["ISO3166-2"="US-%s"][admin_level=4]->.a;(nwr["shop"]["brand"~"^(%s)$"](area.a);nwr["shop"]["name"~"^(%s)$"](area.a););out center tags;' % (st, BR, BR)
-    els = fetch(q)
-    if els is None: print(st, "FAILED", flush=True); continue
+    tl = TILES.get(st)
+    if tl:
+        s0, w0, n0, e0, k = tl; els = []; bad = False
+        for i in range(k):
+            a1 = s0 + (n0 - s0) * i / k; a2 = s0 + (n0 - s0) * (i + 1) / k
+            q = '[out:json][timeout:170];area["ISO3166-2"="US-%s"][admin_level=4]->.a;(nwr["shop"]["brand"~"^(%s)$"](area.a)(%.3f,%.3f,%.3f,%.3f);nwr["shop"]["name"~"^(%s)$"](area.a)(%.3f,%.3f,%.3f,%.3f););out center tags;' % (st, BR, a1, w0, a2, e0, BR, a1, w0, a2, e0)
+            part = fetch(q)
+            if part is None: bad = True; print(st, "tile", i, "FAILED", flush=True); break
+            print(st, "tile", i, len(part), flush=True); els += part; time.sleep(3)
+        if bad: print(st, "FAILED", flush=True); continue
+    else:
+        q = '[out:json][timeout:180];area["ISO3166-2"="US-%s"][admin_level=4]->.a;(nwr["shop"]["brand"~"^(%s)$"](area.a);nwr["shop"]["name"~"^(%s)$"](area.a););out center tags;' % (st, BR, BR)
+        els = fetch(q)
+        if els is None: print(st, "FAILED", flush=True); continue
     rows, seen = [], set()
     for e in els:
         t = e.get("tags", {}); n = (t.get("brand") or t.get("name") or "").strip()
