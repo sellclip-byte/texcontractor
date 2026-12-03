@@ -43,6 +43,9 @@
     .mine-box h2 { margin:0 0 6px; font-size:1.1rem; }
     .mine-row { display:flex; align-items:center; gap:12px; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-top:8px; flex-wrap:wrap; }
     .mine-row.closed { opacity:.55; }
+    .near-cta { display:block; width:100%; box-sizing:border-box; margin:8px 0 2px; padding:12px 14px; border-radius:10px; background:#0f9d6e; color:#fff !important; font-weight:800; text-decoration:none; line-height:1.35; text-align:center; animation:nearPulse 2.4s ease-in-out 3; }
+    .near-cta:hover { background:#0b8a60; }
+    @keyframes nearPulse { 0%,100% { box-shadow:0 0 0 0 rgba(15,157,110,.0) } 50% { box-shadow:0 0 0 6px rgba(15,157,110,.25) } }
     .mine-row b { display:block; }
     .mine-row small { color:var(--muted); }
     .mine-row .acts { margin-left:auto; display:flex; gap:8px; }
@@ -515,6 +518,7 @@
           const days = Math.max(0, Math.ceil((new Date(r.expires_at) - Date.now()) / 86400000));
           d.className = 'mine-row' + (open ? '' : ' closed');
           d.innerHTML = `<div><b>${esc(r.title)}</b><small>${esc(r.service)} · ${esc(r.city)}, ${esc(r.state)} · ${r.offers_count} offer${r.offers_count === 1 ? '' : 's'} ${r.unread ? `<span class="new">${r.unread} new</span>` : ''} · ${open ? (days > 365 ? 'open until you close it' : (new Date(r.expires_at) - Date.now() < 36 * 3600000) ? `⚡ closes in ${leftTxt(r.expires_at)}` : `closes in ${days} day${days === 1 ? '' : 's'}`) : 'closed'}</small></div>
+            ${open && !r.offers_count ? `<a class="near-cta" href="contractor.html?service=${encodeURIComponent(r.service)}&city=${encodeURIComponent(r.city)}&state=${encodeURIComponent(r.state)}">👀 No offers yet? Don't wait — text the ${esc(r.service)} pros near ${esc(r.city)} yourself, right now →</a>` : ''}
             <div class="acts"><button class="edit-btn" type="button" data-v>View</button>${open ? '<button class="edit-btn" type="button" data-e>Edit</button>' : ''}${r.offers_count ? '<a class="msgs-link" href="chat.html">Messages</a>' : ''}${open ? `<a class="msgs-link" href="contractor.html?service=${encodeURIComponent(r.service)}&city=${encodeURIComponent(r.city)}&state=${encodeURIComponent(r.state)}">Pros near you</a>` : ''}${open ? '<button class="close-btn got-pro" type="button">✅ Got my pro · Close</button>' : '<button class="close-btn" type="button" data-h>Remove</button>'}</div>`;
           d.querySelector('[data-v]').addEventListener('click', () => openView(r.id));
           d.querySelector('[data-e]')?.addEventListener('click', () => openEdit(r.id));
@@ -770,7 +774,7 @@
         ob.innerHTML = '<h3>Offers received</h3><p class="hint">Loading…</p>';
         C.rpc('texcontractor_request_offers_list', { p_request_id: r.id }, true).then((list) => {
           list = list || [];
-          ob.innerHTML = `<h3>Offers received (${list.length} of 5)</h3>` + (list.length ? '' : '<p class="hint">No offers yet. Technicians who work in this service and state will send their offers here and in your Messages.</p>');
+          ob.innerHTML = `<h3>Offers received (${list.length} of 5)</h3>` + (list.length ? '' : '<p class="hint">No offers yet. Technicians who work in this service and state will send their offers here and in your Messages.</p>' + ((r.status || 'open') === 'open' ? `<a class="near-cta" href="contractor.html?service=${encodeURIComponent(r.service)}&city=${encodeURIComponent(r.city)}&state=${encodeURIComponent(r.state)}">👀 Don't wait — text the ${esc(r.service)} pros near ${esc(r.city)} yourself, right now →</a>` : ''));
           for (const o of list) {
             const d = document.createElement('div'); d.className = 'offer-row';
             d.innerHTML = `<div class="who"><b>${esc(o.technician_name)} ${o.unread ? `<span class="new">${o.unread} new</span>` : ''}</b><small>${esc(o.service)} · ${esc(o.city)}, ${esc(o.state)} · ${esc(ago(o.sent_at))}</small></div>
