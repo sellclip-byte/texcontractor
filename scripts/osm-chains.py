@@ -3,13 +3,13 @@
 import json, os, re, sys, time, urllib.parse, urllib.request
 STATES = "TX AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN UT VT VA WA WV WI WY".split()
 BR = "The Home Depot|Home Depot|Lowe's|Lowe’s|Lowe's Home Improvement|Menards|Floor & Decor|Harbor Freight Tools|Harbor Freight|Sherwin-Williams|The Tile Shop|LL Flooring|Lumber Liquidators|Northern Tool \\+ Equipment|Northern Tool|Tractor Supply Company|Tractor Supply"
-MIRRORS = ["https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter"]
+MIRRORS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
 def fetch(q):
     data = urllib.parse.urlencode({"data": q}).encode()
     for a in range(6):
         try:
             req = urllib.request.Request(MIRRORS[a % 3], data=data, headers={"User-Agent": "ProsRing-chains/1.0 (support@prosring.com)"})
-            with urllib.request.urlopen(req, timeout=200) as r:
+            with urllib.request.urlopen(req, timeout=120) as r:
                 t = r.read().decode()
             if t.lstrip().startswith("{"): return json.loads(t)["elements"]
         except Exception as e: print(" err", e, flush=True)
@@ -24,6 +24,8 @@ def phone(p):
 os.makedirs("_osm/chains", exist_ok=True)
 tot = {}
 for st in (sys.argv[1:] or STATES):
+    if os.path.exists("_osm/chains/%s.json" % st) and not sys.argv[1:]:
+        continue
     q = '[out:json][timeout:180];area["ISO3166-2"="US-%s"][admin_level=4]->.a;(nwr["shop"]["brand"~"^(%s)$"](area.a);nwr["shop"]["name"~"^(%s)$"](area.a););out center tags;' % (st, BR, BR)
     els = fetch(q)
     if els is None: print(st, "FAILED", flush=True); continue
