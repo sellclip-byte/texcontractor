@@ -27,7 +27,7 @@
     const link = profileUrl || 'https://texcontractor.com';
     if (es) {
       return [
-        (who ? 'Hola ' + who : 'Hola') + ' \u{1F44B}',
+        (who ? 'Hola ' + who : 'Hola') + ',',
         (svc ? 'Vi tu servicio de ' + svc : 'Vi tu servicio') + ' en TexContractor:',
         link,
         '',
@@ -37,7 +37,7 @@
     }
     // owner 12-03: ready to send in one tap, no blanks to fill (the pro gets the number from the text itself)
     return [
-      (who ? 'Hi ' + who : 'Hi') + ' \u{1F44B}',
+      (who ? 'Hi ' + who : 'Hi') + ',',
       (svc ? 'I saw your ' + svc + ' service' : 'I saw your service') + ' on TexContractor:',
       link,
       '',

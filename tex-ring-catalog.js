@@ -227,7 +227,7 @@
     var old = btn.textContent; btn.textContent = 'One moment…';
     try {
       await need('tex-quick-signup.js?v=20261123b', function () { return window.TexQuickSignup; });
-      await need('tex-sms-message.js?v=20261203', function () { return window.TexSmsMessage; });
+      await need('tex-sms-message.js?v=20261203b', function () { return window.TexSmsMessage; });
       await need('tex-sms-open.js?v=20261123c', function () { return window.texOpenSms; });
       var token = window.TexAuth ? await TexAuth.getAccessToken() : null;
       if (!token) { if (!(window.TexQuickSignup && await TexQuickSignup.require({ name: p.name }))) { btn.textContent = old; return; } token = await TexAuth.getAccessToken(); if (!token) { btn.textContent = old; return; } }
