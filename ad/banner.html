@@ -38,6 +38,15 @@ button{border:0;border-radius:9px;background:var(--btn);color:var(--btnink);font
 .fbox form{box-shadow:none;padding:0}
 .fine{font-size:10px;font-weight:800;color:var(--fine);margin-top:5px;text-align:center;white-space:nowrap;overflow:hidden}
 .ai{position:absolute;right:7px;bottom:4px;z-index:5;font-size:8px;color:var(--sub);opacity:.7}
+/* owner 12-03: join page = calm, static light background + one standing pro (no moving photos) */
+body.still .bg,body.still .fly{display:none!important}
+body.still{--bg:#F6F8FB;--ov:none;--ink:#0F172A;--sub:#334155}
+body.still .sh{background:radial-gradient(ellipse at 30% 40%,#fff 0%,#F6F8FB 60%,#EEF2F7 100%)}
+.stillfig{display:none}
+body.still .stillfig{display:block;position:absolute;z-index:2;bottom:0;right:1%;height:96%;width:auto;pointer-events:none;filter:drop-shadow(0 10px 24px rgba(15,23,42,.18))}
+body.still h1{text-shadow:none}
+body.still.tall .stillfig{height:52%;bottom:12%;right:auto;left:50%;transform:translateX(-50%)}
+body.still.sq .stillfig{height:70%;opacity:.95}
 .lg{position:absolute;top:6px;right:6px;z-index:5;display:flex;gap:2px;background:rgba(255,255,255,.15);border-radius:99px;padding:2px}
 .lg a{font-size:10px;font-weight:800;color:var(--ink);text-decoration:none;padding:2px 6px;border-radius:99px;cursor:pointer}
 .lg a.on{background:var(--acc);color:#1b1300}
@@ -106,7 +115,7 @@ function layout(){const W0=innerWidth,H0=innerHeight,r0=W0/H0;let k=1;
   const box=document.querySelector('.in');box.style.width=(100/k)+'%';box.style.height=(100/k)+'%';box.style.transform=k>1?'scale('+k+')':'';box.style.transformOrigin='0 0';
   const w=W0/k,h=H0/k,r=w/h,c=document.body.classList;c.remove('tall','sq','wide','short','mid','mini','mob','narrow');if(w<220)c.add('narrow');
   if(h<=60)c.add('mini');else if(r>=2.2&&h<=110&&w<=360)c.add('mob');else if(r>=2.2){c.add('wide');if(h<=110)c.add('short');else if(h<=200)c.add('mid')}else if(r<0.75)c.add('tall');else c.add('sq')}
-addEventListener('resize',layout);layout();if(q.get('theme')==='light')document.body.classList.add('light');
+addEventListener('resize',layout);layout();if(q.get('theme')==='light')document.body.classList.add('light');if(q.get('still')==='1'){document.body.classList.add('still','light');const f=document.createElement('img');f.className='stillfig';f.src='img/pro-stand.webp';f.alt='';document.body.appendChild(f);}
 function render(){document.documentElement.lang=L;document.querySelectorAll('[data-t]').forEach(e=>{const v=T[L][e.dataset.t];if(e.dataset.html)e.innerHTML=v;else e.textContent=v});
   head();document.querySelectorAll('.lg a').forEach(a=>a.classList.toggle('on',a.dataset.l===L));document.getElementById('ph').placeholder=L==='es'?'Tu número':'(214) 555-0123'}
 document.querySelectorAll('.lg a').forEach(a=>a.onclick=()=>{L=a.dataset.l;render()});
