@@ -1,6 +1,9 @@
 name: ProsRing big chains (OpenStreetMap)
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "_osm/chains_request.txt"
 permissions:
   contents: write
 jobs:
