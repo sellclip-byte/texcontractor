@@ -10,7 +10,7 @@
   var ALIAS = { 'Lawn Mower, Water Pump, Zero-Turn, Drive Mower and Weed Eater Repair': 'Lawn Mower, Water Pump & Outdoor Equipment Repair', 'Barber and Hair Styling Services': 'Barber & Hair Styling Services', 'Tutoring and Education Services': 'Tutoring & Education Services', 'Towing, key programming, window tinting and tire services': 'General Automotive Services: Towing, Key Programming, Window Tinting & Tire Services', 'Private Taxi and Transportation Services': 'Private Taxi & Transportation Services', 'Specialty Meal Preparation and Dietary Cooking': 'Specialty Meal Preparation & Dietary Cooking', 'Dog Training and Horse Riding Lessons': 'Dog Training & Horse Riding Lessons' };
   var IMPORT_OWNERS = ['6d83440a', '6e632781'];
   var NEIGHBORS = { TX: 'OK LA NM AR', OK: 'TX KS AR', LA: 'TX AR MS', NM: 'TX AZ CO OK', AR: 'TX OK LA MO' };
-  var PAGE = 34, COLORS = ['#1d4ed8', '#15803d', '#b45309', '#7c3aed', '#be123c', '#0e7490', '#4d7c0f'];
+  var PAGE = 20, COLORS = ['#1d4ed8', '#15803d', '#b45309', '#7c3aed', '#be123c', '#0e7490', '#4d7c0f'];
 
   function need(src, test) { return test() ? Promise.resolve() : new Promise(function (ok) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ok; document.head.appendChild(s); }); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -181,7 +181,7 @@
   }
   function spin(card) {
     var st = card._trc; cancelAnimationFrame(st.raf); var last = performance.now();
-    (function f(now) { if (!card.classList.contains('trc-live')) return; var dt = now - last; last = now; if (!st.sel && !st.paused && !st.hold) { st.t += dt * 0.025; place(card); } st.raf = requestAnimationFrame(f); })(last);
+    (function f(now) { if (!card.classList.contains('trc-live')) return; var dt = now - last; last = now; if (!st.sel && !st.paused && !st.hold) { st.t += dt * 0.013; place(card); } st.raf = requestAnimationFrame(f); })(last);
   }
   function pick(card, p, a) {
     var st = card._trc; st.sel = p; card.querySelectorAll('.trc-av.sel').forEach(function (x) { x.classList.remove('sel'); }); a.classList.add('sel');
