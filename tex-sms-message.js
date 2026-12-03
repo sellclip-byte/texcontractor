@@ -28,26 +28,21 @@
     if (es) {
       return [
         (who ? 'Hola ' + who : 'Hola') + ' \u{1F44B}',
-        (svc ? 'Encontré tu servicio de ' + svc : 'Encontré tu servicio') + ' en TexContractor:',
+        (svc ? 'Vi tu servicio de ' + svc : 'Vi tu servicio') + ' en TexContractor:',
         link,
         '',
-        'Necesito un presupuesto.',
-        '\u{1F4CD} Mi código postal: ',
-        '\u{1F527} Problema: ',
-        '',
-        'Puedo enviar fotos o video. ¡Gracias!'
+        'Tengo un proyecto y quisiera un presupuesto.',
+        'Si te interesa, respóndeme por texto o llámame. ¡Gracias!'
       ].join('\n');
     }
+    // owner 12-03: ready to send in one tap, no blanks to fill (the pro gets the number from the text itself)
     return [
       (who ? 'Hi ' + who : 'Hi') + ' \u{1F44B}',
-      (svc ? 'I found your ' + svc + ' service' : 'I found your service') + ' on TexContractor:',
+      (svc ? 'I saw your ' + svc + ' service' : 'I saw your service') + ' on TexContractor:',
       link,
       '',
-      'I need an estimate.',
-      '\u{1F4CD} My ZIP: ',
-      '\u{1F527} Problem: ',
-      '',
-      'I can send photos or a video. Thanks!'
+      'I have a project and would like an estimate.',
+      "If you're interested, text me back or call me. Thanks!"
     ].join('\n');
   };
 })();
