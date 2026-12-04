@@ -424,3 +424,6 @@ button{font:inherit;color:inherit}
 }
 /* owner 12-04: no Sign in button for visitors; the avatar shows only once signed in with phone + code */
 .prof-btn:not(.in){display:none!important}
+
+/* owner 12-04: no Sign out in the profile panel; small footer link instead */
+#prof-out-btn{display:none!important}.foot .foot-out{opacity:.65;font-size:.92em}

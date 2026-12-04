@@ -820,6 +820,7 @@
     var u = session && session.user, md = (u && u.user_metadata) || {};
     show('prof-in', !!u); show('prof-out', !u);
     var lab = document.querySelector('.prof-label'); if (lab) lab.textContent = u ? '' : 'Sign in';
+    var fo = $('foot-out'); if (fo) fo.hidden = !u;
     $('prof-btn').classList.toggle('in', !!u); $('prof-btn').setAttribute('aria-label', u ? 'My profile (signed in)' : 'My profile');
     var pic = (u && md.avatar_url) || load('prosring_photo');
     if (u) {
@@ -857,6 +858,8 @@
   function closeProfX() { closeProf(); }
   $('prof-x').addEventListener('click', closeProfX);
   $('prof-signin').addEventListener('click', function () { closeProf(); st.prevStep = st.step; st.authFromProfile = true; st.afterAuth = function () { st.authFromProfile = false; go(st.prevStep || 'issue'); show('prof', true); renderProfile(); loadMyRequests(); }; $('auth-why').textContent = 'We text you a code. No password.'; $('core').classList.remove('away'); show('req', false); openAuth(); });
+  // owner 12-04: Sign out lives only as a small link in the footer (signed-in members only), not in the profile panel
+  if ($('foot-out')) $('foot-out').addEventListener('click', function (e) { e.preventDefault(); $('prof-out-btn').click(); });
   $('prof-out-btn').addEventListener('click', function () { /* owner 12-04: sign out on this device only; the device stays remembered for this phone (no new code next time) */ saveSession(null); store('prosring_photo', null); renderProfile(); $('my-req-list').innerHTML = ''; });
   $('prof-save').addEventListener('click', async function () {
     var m = $('prof-msg'), em = $('prof-email').value.trim(), nm = $('prof-name').value.trim().replace(/\s+/g, ' ').slice(0, 60), ph = $('prof-phone').value;
