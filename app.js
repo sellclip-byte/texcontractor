@@ -130,6 +130,8 @@
       saveSession(s); track('pr_remembered'); return true;
     } catch (e) { if (e && (e.status === 400 || e.status === 401 || e.status === 403)) store(REMEMBER_KEY, null); return false; }
   }
+  // owner 12-04: a member who confirmed the phone on this device before is signed back in by itself when they tap Text/Call or post (no phone box, no code)
+  async function silentRemembered(phone) { var r = load(REMEMBER_KEY, true); if (!r || !r.phone) return false; if (phone && e164(phone) !== r.phone) return false; return tryRemembered(r.phone); }
   async function token() {
     if (!session) return '';
     if (session.expires_at && session.expires_at - 60 > Date.now() / 1000) return session.access_token;
@@ -596,7 +598,7 @@
   async function contact(how) {
     var p = st.sel; if (!p) return;
     track('pr_contact_tap', { how: how, tier: p.tier });
-    if (!(await token())) {
+    if (!(await token()) && !(await silentRemembered())) {
       st.afterAuth = function () { contact(how); };
       $('auth-why').textContent = 'So ' + p.name + ' knows you are real. We text you a code.';
       openAuth(); return;
@@ -743,6 +745,7 @@
     }
     btn.disabled = true;
     try {
+      if (!(await token())) await silentRemembered(reqPhone);
       var signedPhone = e164(myPhone());
       if (!(await token()) || (signedPhone && signedPhone !== reqPhone)) {
         if (!codeStep && await tryRemembered(reqPhone)) { await postRequest(); return; }
