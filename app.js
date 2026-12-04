@@ -115,6 +115,20 @@
     if (!s || !s.access_token) { session = null; store(SESSION_KEY, null); renderProfile(); return; }
     session = { access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at || (Math.floor(Date.now() / 1000) + (s.expires_in || 3600)), user: s.user || (session && session.user) };
     store(SESSION_KEY, session); renderProfile();
+    // owner 12-04: remember this device for this phone, so signing in again here needs no new code (no extra SMS)
+    try { var ph = session.user && session.user.phone ? e164(session.user.phone) : ''; if (ph && session.refresh_token) store(REMEMBER_KEY, { phone: ph, rt: session.refresh_token }); } catch (_) {}
+  }
+  var REMEMBER_KEY = 'prosring_remember';
+  try { if (session && session.user && session.user.phone && session.refresh_token && !load(REMEMBER_KEY, true)) store(REMEMBER_KEY, { phone: e164(session.user.phone), rt: session.refresh_token }); } catch (_) {}
+  // returns true when this browser already confirmed this phone before and the saved sign-in still works
+  async function tryRemembered(phone) {
+    var p = e164(phone), r = load(REMEMBER_KEY, true);
+    if (!p || !r || r.phone !== p || !r.rt) return false;
+    try {
+      var s = await api('/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ refresh_token: r.rt }) });
+      if (!s || !s.access_token) return false;
+      saveSession(s); track('pr_remembered'); return true;
+    } catch (e) { if (e && (e.status === 400 || e.status === 401 || e.status === 403)) store(REMEMBER_KEY, null); return false; }
   }
   async function token() {
     if (!session) return '';
@@ -638,6 +652,7 @@
       }
       if ($('auth-code-wrap').hidden) {
         if (!agreed('auth-agree', 'auth-agree-l', msg)) return;
+        if (await tryRemembered($('auth-phone').value)) { var nx = st.afterAuth; st.afterAuth = null; if (nx) nx(); else go(ring.list.length ? 'ring' : 'issue'); return; }
         authPhone = await sendCode($('auth-phone').value); store('prosring_phone', authPhone);
         show('auth-code-wrap', true); btn.textContent = 'Connect'; msg.className = 'msg good'; msg.textContent = 'Code sent to ' + fmtPhone(authPhone);
         setTimeout(function () { $('auth-code').focus(); }, 50);
@@ -730,6 +745,7 @@
     try {
       var signedPhone = e164(myPhone());
       if (!(await token()) || (signedPhone && signedPhone !== reqPhone)) {
+        if (!codeStep && await tryRemembered(reqPhone)) { await postRequest(); return; }
         if (!codeStep) {
           await sendCode(reqPhone); store('prosring_phone', reqPhone);
           show('req-fields', false); show('req-code', true); $('req-code-why').textContent = 'We texted a code to ' + fmtPhone(reqPhone) + ' — so pros know you are real.';
@@ -838,7 +854,7 @@
   function closeProfX() { closeProf(); }
   $('prof-x').addEventListener('click', closeProfX);
   $('prof-signin').addEventListener('click', function () { closeProf(); st.prevStep = st.step; st.authFromProfile = true; st.afterAuth = function () { st.authFromProfile = false; go(st.prevStep || 'issue'); show('prof', true); renderProfile(); loadMyRequests(); }; $('auth-why').textContent = 'We text you a code. No password.'; $('core').classList.remove('away'); show('req', false); openAuth(); });
-  $('prof-out-btn').addEventListener('click', function () { var t = session && session.access_token; if (t) fetch(SB + '/auth/v1/logout', { method: 'POST', headers: authHeaders(t) }).catch(function () {}); saveSession(null); store('prosring_photo', null); renderProfile(); $('my-req-list').innerHTML = ''; });
+  $('prof-out-btn').addEventListener('click', function () { /* owner 12-04: sign out on this device only; the device stays remembered for this phone (no new code next time) */ saveSession(null); store('prosring_photo', null); renderProfile(); $('my-req-list').innerHTML = ''; });
   $('prof-save').addEventListener('click', async function () {
     var m = $('prof-msg'), em = $('prof-email').value.trim(), nm = $('prof-name').value.trim().replace(/\s+/g, ' ').slice(0, 60), ph = $('prof-phone').value;
     m.className = 'msg'; m.textContent = '';
