@@ -26,9 +26,9 @@
     '.trc-on .services-grid{row-gap:70px!important;column-gap:40px!important;padding:40px 24px 0}' +
     '.trc-on .services-grid .service-card{grid-column:span 4!important;display:flex!important;flex-direction:column;align-items:center;text-align:center;background:none!important;box-shadow:none!important;border:0!important;overflow:visible!important}' +
     '.trc-on .services-grid .service-card .img-wrapper{position:relative;width:min(100%,250px)!important;height:auto!important;aspect-ratio:1/1!important;overflow:visible!important;background:none!important;margin:14px auto 0!important;border-radius:50%!important}' +
-    '.trc-on .services-grid .service-card .img-wrapper:before{content:"";position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#1d4ed8,#93c5fd,#f5b84b,#3b82f6,#1d4ed8);animation:trcSpin 9s linear infinite;z-index:0}' +
+    '.trc-on .services-grid .service-card .img-wrapper:before{content:"";position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#1d4ed8,#93c5fd,#f5b84b,#3b82f6,#1d4ed8);z-index:0}' +
     '.trc-on .services-grid .service-card .img-wrapper:after{content:"";position:absolute;inset:-3px;border-radius:50%;background:#fff;z-index:0}' +
-    '.trc-on .services-grid .service-card:hover .img-wrapper:before,.trc-card.trc-hold .img-wrapper:before{animation-play-state:paused}' +
+    '.trc-card.trc-live .img-wrapper:before{animation:trcSpin 9s linear infinite}.trc-card.trc-hold .img-wrapper:before{animation-play-state:paused}' +
     '@keyframes trcSpin{to{transform:rotate(360deg)}}' +
     '.trc-on .services-grid .service-card .img-wrapper img{position:relative;z-index:1;width:100%!important;height:100%!important;aspect-ratio:1/1!important;object-fit:cover!important;border-radius:50%!important;border:4px solid #fff!important;box-sizing:border-box;box-shadow:0 10px 26px rgba(29,78,216,.18);transition:filter .4s,transform .2s;transform:none!important}' +
     '.trc-on .services-grid .service-title{margin-top:30px!important;text-align:center!important}' +
@@ -128,10 +128,11 @@
       if (!e.target.closest('.trc-box,.trc-av')) { if (st.sel) closeInfo(card); else if (!card.querySelector('.trc-mid').innerHTML) location.href = card.getAttribute('href') || 'contractor.html'; }
     });
     // owner 12-03: like ProsRing, pointing at a circle (or touching it) pauses the turning; it goes on after
-    card.addEventListener('mouseenter', function () { st.hold = true; card.classList.add('trc-hold'); go(card); });
-    card.addEventListener('mouseleave', function () { st.hold = false; card.classList.remove('trc-hold'); });
+    // owner 12-03 20:35: one circle at a time (several turning together makes people dizzy): point at a circle -> its pros come and turn; move to another -> the old one goes away
+    card.addEventListener('mouseenter', function () { activate(card); });
     card.addEventListener('touchstart', function () { st.hold = true; card.classList.add('trc-hold'); clearTimeout(st.ht); st.ht = setTimeout(function () { if (!st.sel) { st.hold = false; card.classList.remove('trc-hold'); } }, 2500); }, { passive: true });
   }
+  function activate(card) { if (active && active !== card && active._trc) stop(active); active = card; card._trc.paused = false; go(card); }
   function closeInfo(card) { var st = card._trc; st.sel = null; st.hold = false; card.classList.remove('trc-dim', 'trc-hold'); card.querySelector('.trc-mid').innerHTML = ''; card.querySelectorAll('.trc-av.sel').forEach(function (x) { x.classList.remove('sel'); }); }
   var asking = null, seen = new Set();
   function askZip(card) {
@@ -148,7 +149,7 @@
       if (!v) { msg.textContent = 'We could not find this ZIP code.'; return; }
       here = v; sv('tc_ring_zip', v);
       var s = loc(); s.zip = v.zip; s.city = v.city; s.state = v.state; sv('texcontractor-location', s);
-      mid.innerHTML = ''; card.classList.remove('trc-dim'); asking = null; go(card); seen.forEach(function (c) { if (c !== card) go(c); });
+      mid.innerHTML = ''; card.classList.remove('trc-dim'); asking = null; activate(card);
     });
   }
   async function go(card) {
@@ -166,7 +167,7 @@
     if (!st.all.length) { mid.innerHTML = '<div class="trc-box dark">No pros listed near you yet.<br><a style="color:#facc15;font-weight:900" href="requests.html?post=1&service=' + encodeURIComponent(svcOf(card)) + '&src=ring_catalog">Post a request</a></div>'; return; }
     card.classList.add('trc-live'); draw(card); spin(card);
   }
-  function stop(card) { var st = card._trc; st.token++; cancelAnimationFrame(st.raf); card.classList.remove('trc-live'); card.querySelector('.trc-orbit').innerHTML = ''; card.querySelector('.trc-mid').innerHTML = ''; st.sel = null; st.items = []; }
+  function stop(card) { var st = card._trc; st.token++; cancelAnimationFrame(st.raf); st.hold = false; if (asking === card) asking = null; card.classList.remove('trc-live', 'trc-dim', 'trc-hold'); card.querySelector('.trc-orbit').innerHTML = ''; card.querySelector('.trc-mid').innerHTML = ''; st.sel = null; st.items = []; }
   function draw(card) {
     var st = card._trc, w0 = card.querySelector('.img-wrapper'); st.page = PAGE;
     var list = st.all.slice(st.off, st.off + st.page), orb = card.querySelector('.trc-orbit'); orb.innerHTML = ''; closeInfo(card);
@@ -177,6 +178,7 @@
       var pic = p.photo || avatarOf(card, p);
       if (pic) { a.style.backgroundImage = 'url("' + pic + '")'; a.style.backgroundColor = '#e2e8f0'; } else { a.textContent = initials(p.name); a.style.background = color(p.name); }
 
+      a.addEventListener('mouseenter', function () { st.hold = true; card.classList.add('trc-hold'); }); a.addEventListener('mouseleave', function () { if (!st.sel) { st.hold = false; card.classList.remove('trc-hold'); } });
       a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); pick(card, p, a); });
       orb.appendChild(a); return a;
     });
@@ -269,8 +271,8 @@
     document.addEventListener('click', function (e) { if (e.target.closest('.trc-box,.trc-av,.trc-side')) return; grid.querySelectorAll('.trc-card').forEach(function (c) { if (c._trc && c._trc.sel && !c.contains(e.target)) closeInfo(c); }); }, true);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') grid.querySelectorAll('.trc-card').forEach(function (c) { if (c._trc && c._trc.sel) closeInfo(c); }); });
     // owner 12-03: the pros come around every circle on screen by themselves (no need to point first)
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) { es.forEach(function (en) { var c = en.target, st = c._trc; if (!st) return; if (en.isIntersecting) { seen.add(c); st.paused = false; go(c); } else { seen.delete(c); st.paused = true; } }); }, { threshold: 0.45 });
+    if (MOBILE && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (en) { var c = en.target; if (!c._trc) return; if (en.isIntersecting) { seen.add(c); activate(c); } else { seen.delete(c); if (active === c) { stop(c); active = null; } } }); }, { threshold: 0.6 });
       grid.querySelectorAll('.trc-card').forEach(function (c) { io.observe(c); });
     }
     window.addEventListener('resize', function () { grid.querySelectorAll('.trc-card.trc-live').forEach(place); });
