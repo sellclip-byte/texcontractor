@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://prosring.com/sitemap.xml
+Sitemap: https://prosring.com/sitemap-cities.xml
