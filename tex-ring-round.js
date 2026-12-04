@@ -100,7 +100,7 @@
     cache[key] = all; return all;
   }
 
-  function svcOf(card) { var t = (card.querySelector('.service-title') || {}).textContent || ''; t = t.trim(); var img = card.querySelector('img'); if (img && img.alt && ALIAS[img.alt]) return ALIAS[img.alt]; return ALIAS[t] || (img && img.alt) || t; }
+  function svcOf(card) { var t = (card.querySelector('.service-title') || {}).textContent || ''; t = t.trim(); var img = card.querySelector('img'); if (img && img.alt && ALIAS[img.alt]) return ALIAS[img.alt]; return ALIAS[t] || t || (img && img.alt) || ''; } // the title is the service name (a photo's alt can be a description, e.g. babysitting)
   // same pictures the site already uses for pros without a photo: trade cartoon, or the state flag
   function avatarOf(card, p) {
     var ic = ''; try { ic = window.TexStateAvatar ? TexStateAvatar.tradeIcon({ service: svcOf(card), key: p.kind + p.id, name: p.name }) : ''; } catch (_) {}
