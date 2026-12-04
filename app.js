@@ -917,7 +917,7 @@
     if (window.innerWidth < 1100 || !HELLO[key]) return;
     var force = /[?&]hello=1/.test(location.search), k = 'prosring_hello_' + key, seen = false;
     try { seen = !!localStorage.getItem(k); } catch (_) {}
-    if (seen && !force && key !== 'ring') return;
+    // owner 12-04: show every visit (was first visit only)
     try { localStorage.setItem(k, '1'); } catch (_) {}
     var box = $('hello-pros'); if (!box) return;
     while (box.firstChild) box.firstChild.remove(); box.hidden = false;
