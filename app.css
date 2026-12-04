@@ -422,3 +422,5 @@ button{font:inherit;color:inherit}
 .stage:has(.pro:hover) .orbit,.stage:has(.pro:hover) .pro .counter,.stage:has(.pro:focus-visible) .orbit,.stage:has(.pro:focus-visible) .pro .counter{animation-play-state:paused}
 .stage.paused .pro .counter{animation-play-state:paused}
 }
+/* owner 12-04: no Sign in button for visitors; the avatar shows only once signed in with phone + code */
+.prof-btn:not(.in){display:none!important}
