@@ -371,6 +371,7 @@ button{font:inherit;color:inherit}
 .hello img.on{opacity:.94;transform:none}
 /* ring figure per service: wider (tools, truck, dog) so anchor its right edge beside the ring, never over it */
 .hello img.fig{left:auto;right:calc(50% + var(--S)/2 + 3vh);max-width:calc(50% - var(--S)/2 - 4vh);object-fit:contain;object-position:right bottom}
+.hello img.fig.h-r{right:auto;left:calc(50% + var(--S)/2 + 3vh);object-position:left bottom}
 @media (max-width:1099px){.hello{display:none!important}}
 
 /* welcome under the ring (first visit, fades in/out) */

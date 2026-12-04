@@ -913,6 +913,16 @@
     'Wedding and Event Makeup': 'makeup', 'Wedding Officiant': 'officiant', 'Private Taxi & Transportation Services': 'rides',
     'Specialty Meal Preparation & Dietary Cooking': 'chef', 'Dog Training & Horse Riding Lessons': 'horse'
   };
+  // owner 12-04: rotate the welcome figures; never repeat the ones shown on the last visit
+  var FIGPOOL = ['ac','appliance','architect','babysit','barber','bathroom','care','carpet','chef','clean','computer','concrete','deck','detailing','dj','dog','door','drywall','elec','event','fence','flooring','foundation','garage','gc','grooming','gutter','handyman','heating','horse','inspection','interior','junk','landscape','lighting','locksmith','makeup','mechanic','movers','mower','notary','nurse','officiant','painting','pest','photo','plumber','pool','pressure','rides','roof','tint','tow','trainer','tree','tutor','tv','welding','window'], figUsed = {};
+  try { (JSON.parse(localStorage.getItem('prosring_fig_last') || '[]')).forEach(function (f) { figUsed[f] = 1; }); } catch (_) {}
+  var figNow = [];
+  function pickFig() {
+    var c = FIGPOOL.filter(function (f) { return !figUsed[f]; }); if (!c.length) { figUsed = {}; c = FIGPOOL.slice(); }
+    var f = c[Math.floor(Math.random() * c.length)]; figUsed[f] = 1; figNow.push(f);
+    try { localStorage.setItem('prosring_fig_last', JSON.stringify(figNow.slice(-4))); } catch (_) {}
+    return f;
+  }
   function hello(key) {
     if (window.innerWidth < 1100 || !HELLO[key]) return;
     var force = /[?&]hello=1/.test(location.search), k = 'prosring_hello_' + key, seen = false;
@@ -925,6 +935,7 @@
     HELLO[key].forEach(function (h) {
       var fig = h[0];
       if (key === 'ring' && FIG[st.service]) fig = 'fig-' + FIG[st.service];
+      else if (key !== 'ring') fig = 'fig-' + pickFig();  // owner 12-04: a different person every visit (59 figures)
       var im = document.createElement('img'); im.src = 'img/' + fig + '.webp'; im.alt = ''; im.className = 'h-' + h[1]; if (fig !== h[0]) im.className += ' fig'; box.appendChild(im);
       var on = t, off = t + h[2];
       setTimeout(function () { im.classList.add('on'); }, on);
