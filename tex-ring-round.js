@@ -41,6 +41,7 @@
     '.trc-av:hover,.trc-av.sel{transform:scale(1.35);z-index:5;border-color:#facc15}' +
     '.trc-mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:6px;z-index:4}' +
     '.trc-box{pointer-events:auto;background:#fff;color:#0f172a;border-radius:16px;padding:12px 14px;width:min(300px,96%);box-shadow:0 12px 34px rgba(0,0,0,.35);text-align:left;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif}' +
+    '.trc-box{position:relative}.trc-x{position:absolute;top:6px;right:8px;width:28px;height:28px;border:0;border-radius:50%;background:#f1f5f9;color:#0f172a;font-size:14px;font-weight:900;cursor:pointer;line-height:28px;padding:0}.trc-x:hover{background:#e2e8f0}' +
     '.trc-box.dark{background:rgba(15,23,42,.86);color:#fff;text-align:center}' +
     '.trc-box b.q{display:block;font-size:1.1rem;margin-bottom:8px}.trc-box input{width:100%;font-size:20px;text-align:center;padding:9px;border-radius:10px;border:0;font-weight:800;letter-spacing:2px;box-sizing:border-box}' +
     '.trc-box small{display:block;margin-top:6px;color:#cbd5e1;min-height:1.2em}' +
@@ -131,7 +132,7 @@
     card.addEventListener('mouseleave', function () { st.hold = false; card.classList.remove('trc-hold'); });
     card.addEventListener('touchstart', function () { st.hold = true; card.classList.add('trc-hold'); clearTimeout(st.ht); st.ht = setTimeout(function () { if (!st.sel) { st.hold = false; card.classList.remove('trc-hold'); } }, 2500); }, { passive: true });
   }
-  function closeInfo(card) { var st = card._trc; st.sel = null; card.classList.remove('trc-dim'); card.querySelector('.trc-mid').innerHTML = ''; card.querySelectorAll('.trc-av.sel').forEach(function (x) { x.classList.remove('sel'); }); }
+  function closeInfo(card) { var st = card._trc; st.sel = null; st.hold = false; card.classList.remove('trc-dim', 'trc-hold'); card.querySelector('.trc-mid').innerHTML = ''; card.querySelectorAll('.trc-av.sel').forEach(function (x) { x.classList.remove('sel'); }); }
   var asking = null, seen = new Set();
   function askZip(card) {
     if (asking && asking !== card && document.body.contains(asking)) return;
@@ -198,13 +199,15 @@
     (function f(now) { if (!card.classList.contains('trc-live')) return; var dt = now - last; last = now; if (!st.sel && !st.paused && !st.hold) { st.t += dt * 0.013; place(card); } st.raf = requestAnimationFrame(f); })(last);
   }
   function pick(card, p, a) {
-    var st = card._trc; st.sel = p; card.classList.add('trc-dim'); card.querySelectorAll('.trc-av.sel').forEach(function (x) { x.classList.remove('sel'); }); a.classList.add('sel');
+    document.querySelectorAll('.trc-card').forEach(function (c) { if (c !== card && c._trc && c._trc.sel) closeInfo(c); });
+    var st = card._trc; st.sel = p; st.hold = true; card.classList.add('trc-dim', 'trc-hold'); card.querySelectorAll('.trc-av.sel').forEach(function (x) { x.classList.remove('sel'); }); a.classList.add('sel');
     var mid = card.querySelector('.trc-mid');
-    mid.innerHTML = '<div class="trc-box"><div class="trc-who">' + phHtml(p, card) + '<div><div class="trc-nm">' + esc(p.name) + '</div><div class="trc-mt">' + where(p) + '</div></div></div>' +
+    mid.innerHTML = '<div class="trc-box"><button type="button" class="trc-x" aria-label="Close">✕</button><div class="trc-who">' + phHtml(p, card) + '<div><div class="trc-nm">' + esc(p.name) + '</div><div class="trc-mt">' + where(p) + '</div></div></div>' +
       '<div class="trc-bt"><button class="trc-t" type="button">💬 Text</button><button class="trc-c" type="button">📞 Call</button></div><div class="trc-num" hidden></div><button class="trc-pf" type="button">View full profile</button></div>';
     var box = mid.querySelector('.trc-box');
     box.querySelector('.trc-t').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); contact(card, p, 'text', this, box); });
     box.querySelector('.trc-c').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); contact(card, p, 'call', this, box); });
+    box.querySelector('.trc-x').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closeInfo(card); });
     box.querySelector('.trc-pf').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openSide(card, p); });
   }
   function sideEl() {
@@ -262,6 +265,9 @@
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     document.documentElement.classList.add('trc-on');
     grid.querySelectorAll('.service-card').forEach(setup);
+    // owner 12-03: tap anywhere outside the pro's box (empty space, side of the page) -> the box closes and you stay here
+    document.addEventListener('click', function (e) { if (e.target.closest('.trc-box,.trc-av,.trc-side')) return; grid.querySelectorAll('.trc-card').forEach(function (c) { if (c._trc && c._trc.sel && !c.contains(e.target)) closeInfo(c); }); }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') grid.querySelectorAll('.trc-card').forEach(function (c) { if (c._trc && c._trc.sel) closeInfo(c); }); });
     // owner 12-03: the pros come around every circle on screen by themselves (no need to point first)
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (es) { es.forEach(function (en) { var c = en.target, st = c._trc; if (!st) return; if (en.isIntersecting) { seen.add(c); st.paused = false; go(c); } else { seen.delete(c); st.paused = true; } }); }, { threshold: 0.45 });
