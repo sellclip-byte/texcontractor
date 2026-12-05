@@ -220,11 +220,11 @@
     placeTrades();
     placeDd();
   }
-  // owner 12-04: 59 trade faces, fixed (decoration only), in two rings between the white circle and the colored ring (computers only for now)
+  // owner 12-04: 59 trade faces, fixed (decoration only), in two rings between the white circle and the colored ring (phones: hidden once the real pros show)
   var TRADES = 'ac appliance architect babysit barber bathroom care carpet chef clean computer concrete deck detailing dj dog door drywall elec event fence flooring foundation garage gc grooming gutter handyman heating horse inspection interior junk landscape lighting locksmith makeup mechanic movers mower notary nurse officiant painting pest photo plumber pool pressure rides roof tint tow trainer tree tutor tv welding window'.split(' ');
   function placeTrades() {
     var box = $('trades'); if (!box) return;
-    if (dims.mobile) { box.innerHTML = ''; box.dataset.n = ''; return; }
+    box.classList.toggle('off', dims.mobile && /^(ring|auth|done)$/.test(st.step || '')); // owner 12-04: on phones the faces give their place to the 12 real pros
     if (!box.dataset.n) { var h = ''; TRADES.forEach(function (t) { h += '<i style="background-image:url(img/trades/' + t + '.webp)"></i>'; }); box.innerHTML = h; box.dataset.n = TRADES.length; }
     var band = dims.av * 1.2, r0 = dims.C / 2, G = [{ r: r0 + band * 0.26, n: 26, s: Math.round(band * 0.42) }, { r: r0 + band * 0.66, n: 33, s: Math.round(band * 0.45) }];
     var els = box.children, k = 0;
@@ -239,6 +239,7 @@
   function go(step) {
     ['s-issue', 's-zip', 's-ring', 's-auth', 's-done'].forEach(function (s) { show(s, s === 's-' + step); });
     st.step = step;
+    try { $('trades').classList.toggle('off', dims.mobile && /^(ring|auth|done)$/.test(step)); } catch (_) {}
     if (step !== 'ring') { try { var hb = $('hello-pros'); if (hb) hb.querySelectorAll('img.stay').forEach(function (im) { im.classList.remove('on'); setTimeout(function () { im.remove(); }, 2800); }); } catch (_) {} }
     if (step === 'zip' || step === 'ring') { try { hello(step); } catch (_) {} }
     $('core').classList.toggle('wide', step === 'auth');
