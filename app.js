@@ -227,7 +227,7 @@
     box.classList.toggle('off', dims.mobile && /^(ring|auth|done)$/.test(st.step || '')); // owner 12-04: on phones the faces give their place to the 12 real pros
     if (!box.dataset.n) { // one small sprite (37KB) instead of 59 files; faded in only after it has loaded, so the page opens as fast as before
       box.dataset.n = TRADES.length;
-      var build = function () { var h = ''; TRADES.forEach(function (t, i) { h += '<i style="background-position:' + (i % 8) / 7 * 100 + '% ' + Math.floor(i / 8) / 5 * 100 + '%"></i>'; }); box.innerHTML = h; placeTrades(); var im = new Image(); im.onload = function () { box.classList.add('ready'); }; im.src = 'img/trades-sprite2.webp'; };
+      var build = function () { var h = ''; TRADES.forEach(function (t, i) { h += '<i style="background-position:' + (i % 8) / 7 * 100 + '% ' + Math.floor(i / 8) / 5 * 100 + '%"></i>'; }); box.innerHTML = h; placeTrades(); var im = new Image(); im.onload = function () { box.classList.add('ready'); }; im.src = 'img/trades-sprite3.webp'; };
       if (document.readyState === 'complete') setTimeout(build, 300); else window.addEventListener('load', function () { setTimeout(build, 300); });
       return;
     }

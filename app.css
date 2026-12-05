@@ -431,5 +431,5 @@ button{font:inherit;color:inherit}
 /* owner 12-04: fixed trade faces inside the colored ring; on phones they fade out when the real pros show */
 .trades{width:0;height:0;z-index:3;pointer-events:none;transition:opacity .4s}
 .trades.off{opacity:0}
-.trades i{position:absolute;border-radius:50%;background:#E0E7FF url(img/trades-sprite2.webp) no-repeat;background-size:800% 600%;border:3px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.18);opacity:0;transform:scale(.6);transition:opacity .6s,transform .6s}
+.trades i{position:absolute;border-radius:50%;background:#E0E7FF url(img/trades-sprite3.webp) no-repeat;background-size:800% 600%;border:3px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.18);opacity:0;transform:scale(.6);transition:opacity .6s,transform .6s}
 .trades.ready i{opacity:1;transform:none}
