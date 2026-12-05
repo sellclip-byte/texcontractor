@@ -44,7 +44,7 @@
     'This number is not available right now': 'Este número no está disponible ahora', 'Could not get this number': 'No pudimos obtener este número',
     'Try another pro, or post a request and the closest pros will reach you.': 'Prueba con otro profesional o publica una solicitud y los más cercanos te contactarán.',
     'Post your request': 'Publica tu solicitud', 'How many pros can contact you?': '¿Cuántos profesionales te pueden contactar?', 'How many pros': 'Cuántos profesionales',
-    'What happened?': '¿Qué pasó?', 'What happened? (a few words)': '¿Qué pasó? (pocas palabras)', 'Your phone': 'Tu teléfono', 'How pros reach you': 'Cómo te contactan',
+    'What happened?': '¿Qué pasó?', 'What happened? (a few words)': '¿Qué pasó? (pocas palabras)', "Tell the pro what's wrong": 'Cuéntale al técnico qué pasa', "Tell the pro what's wrong (a few words)": 'Cuéntale al técnico qué pasa (pocas palabras)', 'Your phone': 'Tu teléfono', 'How pros reach you': 'Cómo te contactan',
     'Text or call': 'Mensaje o llamada', 'Enter the code': 'Escribe el código', 'Code': 'Código', 'Post': 'Publicar', 'Confirm & post': 'Confirmar y publicar',
     'Say in a few words what happened.': 'Di en pocas palabras qué pasó.', 'Uploading…': 'Subiendo…', 'Add photo': 'Agregar foto',
     'A photo could not be read. Try a JPG or PNG.': 'No se pudo leer una foto. Prueba JPG o PNG.', 'A photo could not be read.': 'No se pudo leer una foto.',
