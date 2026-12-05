@@ -221,19 +221,20 @@
     placeDd();
   }
   // owner 12-04: 59 trade faces, fixed (decoration only), in two rings between the white circle and the colored ring (phones: hidden once the real pros show)
-  var TRADES = 'ac appliance architect babysit barber bathroom care carpet chef clean computer concrete deck detailing dj dog door drywall elec event fence flooring foundation garage gc grooming gutter handyman heating horse inspection interior junk landscape lighting locksmith makeup mechanic movers mower notary nurse officiant painting pest photo plumber pool pressure rides roof tint tow trainer tree tutor tv welding window'.split(' ');
+  var TRADES = 'plumber ac elec mower roof handyman clean appliance garage pest painting locksmith tree heating landscape movers mechanic pool flooring gutter fence window door carpet concrete junk tow welding tv computer drywall deck bathroom foundation lighting pressure tint detailing interior gc inspection architect'.split(' '); // owner 12-05: fewer, bigger faces (one ring), most-needed trades first
   function placeTrades() {
     var box = $('trades'); if (!box) return;
     box.classList.toggle('off', dims.mobile && /^(ring|auth|done)$/.test(st.step || '')); // owner 12-04: on phones the faces give their place to the 12 real pros
     if (!box.dataset.n) { // one small sprite (37KB) instead of 59 files; faded in only after it has loaded, so the page opens as fast as before
       box.dataset.n = TRADES.length;
-      var build = function () { var h = ''; TRADES.forEach(function (t, i) { h += '<i style="background-position:' + (i % 8) / 7 * 100 + '% ' + Math.floor(i / 8) / 7 * 100 + '%"></i>'; }); box.innerHTML = h; placeTrades(); var im = new Image(); im.onload = function () { box.classList.add('ready'); }; im.src = 'img/trades-sprite.webp'; };
+      var build = function () { var h = ''; TRADES.forEach(function (t, i) { h += '<i style="background-position:' + (i % 8) / 7 * 100 + '% ' + Math.floor(i / 8) / 5 * 100 + '%"></i>'; }); box.innerHTML = h; placeTrades(); var im = new Image(); im.onload = function () { box.classList.add('ready'); }; im.src = 'img/trades-sprite2.webp'; };
       if (document.readyState === 'complete') setTimeout(build, 300); else window.addEventListener('load', function () { setTimeout(build, 300); });
       return;
     }
-    var band = dims.av * 1.2, r0 = dims.C / 2, G = [{ r: r0 + band * 0.26, n: 26, s: Math.round(band * 0.42) }, { r: r0 + band * 0.66, n: 33, s: Math.round(band * 0.45) }];
+    var band = dims.av * 1.2, r0 = dims.C / 2, gs = Math.round(band * 0.86), gr = r0 + band * 0.47, G = [{ r: gr, n: Math.min(TRADES.length, Math.floor(2 * Math.PI * gr / (gs * 1.08))), s: gs }];
     var els = box.children, k = 0;
-    G.forEach(function (g) { for (var i = 0; i < g.n && k < els.length; i++, k++) { var a = -Math.PI / 2 + i * 2 * Math.PI / g.n, e = els[k]; e.style.width = e.style.height = g.s + 'px'; e.style.left = (g.r * Math.cos(a) - g.s / 2) + 'px'; e.style.top = (g.r * Math.sin(a) - g.s / 2) + 'px'; } });
+    for (var j = 0; j < els.length; j++) els[j].style.display = 'none';
+    G.forEach(function (g) { for (var i = 0; i < g.n && k < els.length; i++, k++) { els[k].style.display = ''; var a = -Math.PI / 2 + i * 2 * Math.PI / g.n, e = els[k]; e.style.width = e.style.height = g.s + 'px'; e.style.left = (g.r * Math.cos(a) - g.s / 2) + 'px'; e.style.top = (g.r * Math.sin(a) - g.s / 2) + 'px'; } });
   }
   window.addEventListener('resize', layout);
 
