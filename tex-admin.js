@@ -1,4 +1,6 @@
 (function () {
+  // Owner 12-04: pros' phone numbers never appear in public text; strip them from the description on save.
+  const noPhones = (v) => String(v == null ? '' : v).replace(/(\+?1[\s.\-]*)?\(?\d{3}\)?[\s.\-]*\d{3}[\s.\-]*\d{4}\b/g, '').replace(/[ \t]{2,}/g, ' ').trim();
   const SUPABASE_URL = 'https://rryehtaskbjnfbodymjj.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_10LgFmHximAplWyQXKNopw_2peqDb7r';
   const BUCKET = 'texcontractor-media';
@@ -119,7 +121,7 @@
         city: data.city.trim(),
         state: data.state.trim().toUpperCase(),
         service: data.service,
-        about: data.about.trim(),
+        about: noPhones(data.about),
         speaks_spanish: data.speaksSpanish === 'yes',
         work_type: data.workRes === 'yes' && data.workCom === 'yes' ? 'both' : data.workRes === 'yes' ? 'residential' : data.workCom === 'yes' ? 'commercial' : null,
         contact_methods: ['text'].concat(data.contactCall === 'yes' ? ['call'] : []).concat(data.contactChat === 'yes' ? ['chat'] : []),
@@ -437,7 +439,7 @@
     if (!response.ok) { const b = await readBody(response); throw new Error(b?.message || 'Upload failed.'); }
     return path;
   };
-  const myMediaUpdate = (id, { profile = null, work = null, about = null } = {}) => rpc('texcontractor_my_media_update', { p_id: id, p_profile: profile, p_work: work, p_about: about });
+  const myMediaUpdate = (id, { profile = null, work = null, about = null } = {}) => rpc('texcontractor_my_media_update', { p_id: id, p_profile: profile, p_work: work, p_about: about == null ? null : noPhones(about) });
   // Upload one compressed image (data URL) into the signed-in owner's own folder; returns its storage path.
   const uploadMyPhoto = async (listingId, dataUrl, kind) => {
     const user = await TexAuth.getUser();

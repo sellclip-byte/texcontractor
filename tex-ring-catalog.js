@@ -216,7 +216,7 @@
         var d = (await r.json())[0] || {}, tags = [], y = String(d.years || '').trim();
         if (/^[1-9]\d?\+?$/.test(y)) tags.push(y + ' years'); if (d.insured) tags.push('Insured'); if (d.licensed) tags.push('Licensed'); if (d.background_check) tags.push('Background check'); if (d.speaks_spanish) tags.push('Habla español');
         if (tags.length) more += '<div class="tags">' + tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>';
-        if (d.about) more += '<p>' + esc(d.about) + '</p>';
+        if (d.about) more += '<p>' + esc(String(d.about).replace(/(\+?1[\s.\-]*)?\(?\d{3}\)?[\s.\-]*\d{3}[\s.\-]*\d{4}\b/g, '')) + '</p>';
         var w = Array.isArray(d.work_photo_paths) ? d.work_photo_paths : [];
         if (w.length) more += '<b>Work photos</b><div class="gal">' + w.slice(0, 6).map(function (x) { return '<img loading="lazy" alt="Work photo" src="' + esc(media(x)) + '">'; }).join('') + '</div>';
       } else more = '<div class="tags"><span>Local provider</span></div>';

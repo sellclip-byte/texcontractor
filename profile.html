@@ -145,7 +145,7 @@
         rating:'Text directly — no middleman',
         location:[row.city, row.state].filter(Boolean).join(', '),
         id:row.id, ownerId:row.owner_id,
-        about:(row.about||'').trim(),
+        about:(row.about||'').replace(/(\+?1[\s.\-]*)?\(?\d{3}\)?[\s.\-]*\d{3}[\s.\-]*\d{4}\b/g,'').replace(/[ \t]{2,}/g,' ').trim(),
         profilePhoto:mediaUrl(row.profile_photo_path),
         // owner 11-28: listings we added (admin owner) show only what the pro entered himself — no admin photos/years
         generic:row.owner_id==='6d83440a-820a-4309-b666-cba8e24a8290' && !!row.city && String(row.display_name||'').toLowerCase().startsWith(String(row.city).toLowerCase()+' '),
@@ -166,7 +166,7 @@
       const r=await fetch(SUPABASE_URL+'/rest/v1/texcontractor_approved_imported_directory?'+q,{headers:{apikey:SUPABASE_KEY,...(directoryToken ? {Authorization: `Bearer ${directoryToken}`} : {})}});
       if(!r.ok)throw Error('Profile unavailable');
       const e=(await r.json())[0];if(!e)return null;
-      return {id:e.id,state:e.state,name:e.business_name,initials:String(e.business_name||'B').split(' ').slice(0,2).map(x=>x[0]).join('').toUpperCase(),ratingLabel:'Profile',rating:'Local provider',location:[e.city,e.state].filter(Boolean).join(', '),service:e.service,about:String(e.about||'').replace(/https?:[^ ]+|www[.][^ ]+/gi,'').trim(),years:null,work:[],profilePhoto:'',imported:true,spanish:!!e.speaks_spanish};
+      return {id:e.id,state:e.state,name:e.business_name,initials:String(e.business_name||'B').split(' ').slice(0,2).map(x=>x[0]).join('').toUpperCase(),ratingLabel:'Profile',rating:'Local provider',location:[e.city,e.state].filter(Boolean).join(', '),service:e.service,about:String(e.about||'').replace(/https?:[^ ]+|www[.][^ ]+/gi,'').replace(/(\+?1[\s.\-]*)?\(?\d{3}\)?[\s.\-]*\d{3}[\s.\-]*\d{4}\b/g,'').trim(),years:null,work:[],profilePhoto:'',imported:true,spanish:!!e.speaks_spanish};
     }
     const renderProfile = async () => {
       directoryToken = await TexAuth.getAccessToken();
