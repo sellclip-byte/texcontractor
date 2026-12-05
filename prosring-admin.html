@@ -41,7 +41,7 @@ a.ph{color:var(--b2);font-weight:800;text-decoration:none;direction:ltr;unicode-
 </div></div>
 <main>
 <p class="sub">مخفي، للأدمن بس. العملاء اللي سجّلوا أو دخلوا من ProsRing، طلباتهم، وشو عملوا على الموقع.</p>
-<div class="bar" id="bar"><button data-d="1">اليوم</button><button data-d="7" aria-pressed="true">7 أيام</button><button data-d="30">30 يوم</button><button data-d="365">الكل</button></div>
+<div class="bar" id="bar"><button data-d="1" aria-pressed="true">اليوم</button><button data-d="7">7 أيام</button><button data-d="30">30 يوم</button><button data-d="365">الكل</button></div>
 <p id="msg" class="sub">جاري التحميل…</p>
 <div class="cards" id="cards"></div>
 <section><h2>🔻 خطوات الزوار (عدد الأشخاص)</h2><div class="funnel" id="funnel"></div></section>
@@ -77,7 +77,7 @@ async function load(days){
   tbl('srcs',['المصدر','زوار'],(d.by_src||[]).map(x=>[esc(x.src),x.visitors]));
   tbl('recent',['الوقت','الحركة','الخدمة','المكان','تفاصيل','جهاز','مصدر'],(d.recent||[]).map(x=>[dt(x.ts),'<span class="ev-'+esc(x.ev)+'">'+(EV[x.ev]||esc(x.ev))+'</span>',esc(x.service||''),esc([x.city,x.state].filter(Boolean).join(', ')),esc(x.detail||''),x.device==='mobile'?'📱':'💻',esc(x.src||'')]));
 }
-let cur=7;
+let cur=1; // owner 12-04: default = today (last 24h)
 document.getElementById('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.d;document.querySelectorAll('#bar button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));load(cur)});
 load(cur);setInterval(()=>load(cur),60000);
 </script>
