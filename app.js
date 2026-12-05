@@ -212,7 +212,10 @@
     var S = Math.min(w, h, 860);
     var C = mobile ? Math.max(250, Math.min(300, Math.round(S * 0.72))) : Math.max(280, Math.min(330, Math.round(S * 0.44)));
     var av = mobile ? 50 : (S < 640 ? 48 : 56);
-    dims = { S: S, C: C, av: av, mobile: mobile };
+    var later = typeof st !== 'undefined' && st && /^(ring|auth|done)$/.test(st.step || '');
+    var band = (mobile || later) ? av * 1.2 : Math.max(av * 1.2, Math.min(140, Math.round((S * 0.76 - C) / 2))); // owner 12-05: wider colored ring on computers so the technicians with their tools are big
+    dims = { S: S, C: C, av: av, band: band, mobile: mobile };
+    document.documentElement.style.setProperty('--band', band + 'px');
     document.documentElement.style.setProperty('--S', S + 'px');
     document.documentElement.style.setProperty('--C', C + 'px');
     document.documentElement.style.setProperty('--av', av + 'px');
@@ -224,17 +227,18 @@
   var TRADES = 'plumber ac elec mower roof handyman clean appliance garage pest painting locksmith tree heating landscape movers mechanic pool flooring gutter fence window door carpet concrete junk tow welding tv computer drywall deck bathroom foundation lighting pressure tint detailing interior gc inspection architect'.split(' '); // owner 12-05: fewer, bigger faces (one ring), most-needed trades first
   function placeTrades() {
     var box = $('trades'); if (!box) return;
-    box.classList.toggle('off', dims.mobile && /^(ring|auth|done)$/.test(st.step || '')); // owner 12-04: on phones the faces give their place to the 12 real pros
+    box.classList.toggle('off', /^(ring|auth|done)$/.test(st.step || '')); // owner 12-05: once the real pros show, the decoration gives them the space (computers too) // owner 12-04: on phones the faces give their place to the 12 real pros
     if (!box.dataset.n) { // one small sprite (37KB) instead of 59 files; faded in only after it has loaded, so the page opens as fast as before
       box.dataset.n = TRADES.length;
-      var build = function () { var h = ''; TRADES.forEach(function (t, i) { h += '<i style="background-position:' + (i % 8) / 7 * 100 + '% ' + Math.floor(i / 8) / 5 * 100 + '%"></i>'; }); box.innerHTML = h; placeTrades(); var im = new Image(); im.onload = function () { box.classList.add('ready'); }; im.src = 'img/trades-sprite3.webp'; };
+      var build = function () { var h = ''; TRADES.forEach(function (t, i) { var cutRows = dims.mobile ? 5 : 2; if (!dims.mobile && i >= 24) return; h += '<i style="background-position:' + (i % 8) / 7 * 100 + '% ' + Math.floor(i / 8) / cutRows * 100 + '%"></i>'; }); box.innerHTML = h; placeTrades(); var im = new Image(); im.onload = function () { box.classList.add('ready'); }; im.src = dims.mobile ? 'img/trades-sprite3.webp' : 'img/trades-sprite4.webp'; };
       if (document.readyState === 'complete') setTimeout(build, 300); else window.addEventListener('load', function () { setTimeout(build, 300); });
       return;
     }
-    var band = dims.av * 1.2, r0 = dims.C / 2, gs = Math.round(band * 0.86), gr = r0 + band * 0.47, G = [{ r: gr, n: Math.min(TRADES.length, Math.floor(2 * Math.PI * gr / (gs * 1.08))), s: gs }];
+    var band = dims.band, r0 = dims.C / 2, cut = !dims.mobile, gs = Math.round(band * (cut ? 0.9 : 0.86)), gw = cut ? Math.round(gs * 0.8) : gs, gr = r0 + band * (cut ? 0.5 : 0.47), G = [{ r: gr, n: Math.min(TRADES.length, Math.floor(2 * Math.PI * gr / (cut ? gw * 0.92 : gs * 1.08))), s: gs, w: gw }];
+    box.classList.toggle('cut', cut); // owner 12-05: computers = whole technician with his tools (no circle), standing around the ring
     var els = box.children, k = 0;
     for (var j = 0; j < els.length; j++) els[j].style.display = 'none';
-    G.forEach(function (g) { for (var i = 0; i < g.n && k < els.length; i++, k++) { els[k].style.display = ''; var a = -Math.PI / 2 + i * 2 * Math.PI / g.n, e = els[k]; e.style.width = e.style.height = g.s + 'px'; e.style.left = (g.r * Math.cos(a) - g.s / 2) + 'px'; e.style.top = (g.r * Math.sin(a) - g.s / 2) + 'px'; } });
+    G.forEach(function (g) { for (var i = 0; i < g.n && k < els.length; i++, k++) { els[k].style.display = ''; var a = -Math.PI / 2 + i * 2 * Math.PI / g.n, e = els[k]; e.style.width = g.w + 'px'; e.style.height = g.s + 'px'; e.style.left = (g.r * Math.cos(a) - g.w / 2) + 'px'; e.style.top = (g.r * Math.sin(a) - g.s / 2) + 'px'; } });
   }
   window.addEventListener('resize', layout);
 
@@ -245,7 +249,8 @@
   function go(step) {
     ['s-issue', 's-zip', 's-ring', 's-auth', 's-done'].forEach(function (s) { show(s, s === 's-' + step); });
     st.step = step;
-    try { $('trades').classList.toggle('off', dims.mobile && /^(ring|auth|done)$/.test(step)); } catch (_) {}
+    try { $('trades').classList.toggle('off', /^(ring|auth|done)$/.test(step)); } catch (_) {}
+    try { if (!dims.mobile) layout(); } catch (_) {}
     if (step !== 'ring') { try { var hb = $('hello-pros'); if (hb) hb.querySelectorAll('img.stay').forEach(function (im) { im.classList.remove('on'); setTimeout(function () { im.remove(); }, 2800); }); } catch (_) {} }
     if (step === 'zip' || step === 'ring') { try { hello(step); } catch (_) {} }
     $('core').classList.toggle('wide', step === 'auth');
@@ -466,7 +471,7 @@
   function fitRings(N) {
     var S = dims.S, C = dims.C, gap = dims.mobile ? 4 : 14, edge = S / 2 - 2, minAv = dims.mobile ? 40 : 40, best = null;
     for (var av = dims.av; av >= minAv; av -= 2) {
-      var rings = [], r = C / 2 + (dims.mobile ? 0 : dims.av * 1.2) + gap + av / 2, cap = 0; // owner 12-04: on computers the real pros orbit OUTSIDE the colored ring; the fixed trade faces fill the inside
+      var rings = [], r = C / 2 + (dims.mobile ? 0 : dims.band) + gap + av / 2, cap = 0; // owner 12-04: on computers the real pros orbit OUTSIDE the colored ring; the fixed trade faces fill the inside
       while (r + av / 2 <= edge || !rings.length) { var c = Math.max(4, Math.floor(2 * Math.PI * r / (av + 6))); rings.push({ r: r, c: c }); cap += c; r += av + 8; if (rings.length > 4) break; }
       best = { av: av, rings: rings, cap: cap };
       if (cap >= N) break;

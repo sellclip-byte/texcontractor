@@ -19,7 +19,7 @@ button{font:inherit;color:inherit}
 .stage>*{position:absolute;left:50%;top:50%}
 .halo{border-radius:50%;transform:translate(-50%,-50%);animation:breathe 5s ease-in-out infinite;pointer-events:none}
 .h1{width:calc(var(--S)*1.02);height:calc(var(--S)*1.02);background:radial-gradient(circle,rgba(29,78,216,.10) 0%,rgba(29,78,216,.05) 50%,rgba(29,78,216,0) 70%)}
-.h2{width:calc(var(--C) + var(--av)*2.4);height:calc(var(--C) + var(--av)*2.4);border:1.5px solid rgba(29,78,216,.12);animation-delay:1.2s}
+.h2{width:calc(var(--C) + var(--band,calc(var(--av)*1.2))*2);height:calc(var(--C) + var(--band,calc(var(--av)*1.2))*2);border:1.5px solid rgba(29,78,216,.12);animation-delay:1.2s}
 @keyframes breathe{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.85}50%{transform:translate(-50%,-50%) scale(1.035);opacity:1}}
 
 .core{width:var(--C);height:var(--C);margin:calc(var(--C)/-2) 0 0 calc(var(--C)/-2);border-radius:50%;background:#fff;box-shadow:0 20px 60px rgba(15,23,42,.12);display:flex;align-items:center;justify-content:center;text-align:center;z-index:5;transition:transform .35s ease,opacity .35s}
@@ -158,7 +158,7 @@ button{font:inherit;color:inherit}
 .h2{border:0!important;background:conic-gradient(from 0deg,#1D4ED8,#38BDF8,#22C55E,#1D4ED8,#6366F1,#1D4ED8);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:ringspin 14s linear infinite,hue 6s ease-in-out infinite!important;opacity:.95}
 @keyframes ringspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 @keyframes hue{0%,100%{filter:hue-rotate(0deg) saturate(1)}50%{filter:hue-rotate(-35deg) saturate(1.3)}}
-.h2{transform:translate(-50%,-50%)}
+.h2{transform:translate(-50%,-50%);transition:width .5s ease,height .5s ease}
 .core{border:1.5px solid rgba(29,78,216,.22);box-shadow:0 20px 60px rgba(15,23,42,.12)}
 .q,.big,.sel-name,.proc-msg{color:#0B1220}
 .hint,.lbl,.area{color:#1F2937;font-weight:600}
@@ -365,7 +365,7 @@ button{font:inherit;color:inherit}
 
 /* first visit only: a pro on the left, then a cleaner on the right, full height beside the ring, then gone */
 .hello{position:fixed;left:0;right:0;top:150px;bottom:44px;pointer-events:none;z-index:2}
-.hello img{position:absolute;bottom:0;height:100%;max-height:calc(100vh - 194px);width:auto;opacity:0;transform:translateY(14px) scale(.985);transition:opacity 2.6s ease-in-out,transform 2.6s ease-out}
+.hello img{position:absolute;bottom:0;height:72%;max-height:calc((100vh - 194px)*.72);width:auto;opacity:0;transform:translateY(14px) scale(.985);transition:opacity 2.6s ease-in-out,transform 2.6s ease-out}
 .hello .h-l{left:max(1.5vw,calc(50% - var(--S)/2 - 34vh))}
 .hello .h-r{right:max(2vw,calc(50% - var(--S)/2 - 34vh))}
 .hello img.on{opacity:.94;transform:none}
@@ -375,7 +375,7 @@ button{font:inherit;color:inherit}
 @media (max-width:1099px){.hello{display:none!important}}
 
 /* welcome under the ring (first visit, fades in/out) */
-.welcome{transform:translateX(-50%);margin-top:calc((var(--C) + var(--av)*2.4)/2 + 18px);text-align:center;white-space:nowrap;pointer-events:none;opacity:0;z-index:4;display:none}
+.welcome{transform:translateX(-50%);margin-top:calc((var(--C) + var(--band,calc(var(--av)*1.2))*2)/2 + 18px);text-align:center;white-space:nowrap;pointer-events:none;opacity:0;z-index:4;display:none}
 .welcome.show{display:block;animation:wlc 11s ease-in-out forwards}
 .welcome b{display:block;font-size:26px;font-weight:900;color:#0F172A;letter-spacing:-.01em}
 .welcome b span{background:linear-gradient(90deg,#1D4ED8,#16A34A);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -433,3 +433,4 @@ button{font:inherit;color:inherit}
 .trades.off{opacity:0}
 .trades i{position:absolute;border-radius:50%;background:#E0E7FF url(img/trades-sprite3.webp) no-repeat;background-size:800% 600%;border:3px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.18);opacity:0;transform:scale(.6);transition:opacity .6s,transform .6s}
 .trades.ready i{opacity:1;transform:none}
+.trades.cut i{border-radius:0;border:0;box-shadow:none;background:url(img/trades-sprite4.webp) no-repeat;background-size:800% 300%;filter:drop-shadow(0 3px 4px rgba(15,23,42,.18))}
