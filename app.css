@@ -427,3 +427,8 @@ button{font:inherit;color:inherit}
 
 /* owner 12-04: no Sign out in the profile panel; small footer link instead */
 #prof-out-btn{display:none!important}.foot .foot-out{opacity:.65;font-size:.92em}
+
+/* owner 12-04: fixed trade faces inside the colored ring (computers only) */
+.trades{width:0;height:0;z-index:3;pointer-events:none}
+.trades i{position:absolute;border-radius:50%;background:#E0E7FF center/cover no-repeat;border:2px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.18)}
+@media (max-width:640px){.trades{display:none}}

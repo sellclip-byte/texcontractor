@@ -217,7 +217,18 @@
     document.documentElement.style.setProperty('--C', C + 'px');
     document.documentElement.style.setProperty('--av', av + 'px');
     if (ring.list.length) placePros(false);
+    placeTrades();
     placeDd();
+  }
+  // owner 12-04: 59 trade faces, fixed (decoration only), in two rings between the white circle and the colored ring (computers only for now)
+  var TRADES = 'ac appliance architect babysit barber bathroom care carpet chef clean computer concrete deck detailing dj dog door drywall elec event fence flooring foundation garage gc grooming gutter handyman heating horse inspection interior junk landscape lighting locksmith makeup mechanic movers mower notary nurse officiant painting pest photo plumber pool pressure rides roof tint tow trainer tree tutor tv welding window'.split(' ');
+  function placeTrades() {
+    var box = $('trades'); if (!box) return;
+    if (dims.mobile) { box.innerHTML = ''; box.dataset.n = ''; return; }
+    if (!box.dataset.n) { var h = ''; TRADES.forEach(function (t) { h += '<i style="background-image:url(img/trades/' + t + '.webp)"></i>'; }); box.innerHTML = h; box.dataset.n = TRADES.length; }
+    var band = dims.av * 1.2, r0 = dims.C / 2, G = [{ r: r0 + band * 0.26, n: 26, s: Math.round(band * 0.42) }, { r: r0 + band * 0.66, n: 33, s: Math.round(band * 0.45) }];
+    var els = box.children, k = 0;
+    G.forEach(function (g) { for (var i = 0; i < g.n && k < els.length; i++, k++) { var a = -Math.PI / 2 + i * 2 * Math.PI / g.n, e = els[k]; e.style.width = e.style.height = g.s + 'px'; e.style.left = (g.r * Math.cos(a) - g.s / 2) + 'px'; e.style.top = (g.r * Math.sin(a) - g.s / 2) + 'px'; } });
   }
   window.addEventListener('resize', layout);
 
@@ -448,7 +459,7 @@
   function fitRings(N) {
     var S = dims.S, C = dims.C, gap = dims.mobile ? 4 : 14, edge = S / 2 - 2, minAv = dims.mobile ? 40 : 40, best = null;
     for (var av = dims.av; av >= minAv; av -= 2) {
-      var rings = [], r = C / 2 + gap + av / 2, cap = 0;
+      var rings = [], r = C / 2 + (dims.mobile ? 0 : dims.av * 1.2) + gap + av / 2, cap = 0; // owner 12-04: on computers the real pros orbit OUTSIDE the colored ring; the fixed trade faces fill the inside
       while (r + av / 2 <= edge || !rings.length) { var c = Math.max(4, Math.floor(2 * Math.PI * r / (av + 6))); rings.push({ r: r, c: c }); cap += c; r += av + 8; if (rings.length > 4) break; }
       best = { av: av, rings: rings, cap: cap };
       if (cap >= N) break;
