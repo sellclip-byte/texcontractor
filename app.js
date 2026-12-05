@@ -225,7 +225,12 @@
   function placeTrades() {
     var box = $('trades'); if (!box) return;
     box.classList.toggle('off', dims.mobile && /^(ring|auth|done)$/.test(st.step || '')); // owner 12-04: on phones the faces give their place to the 12 real pros
-    if (!box.dataset.n) { var h = ''; TRADES.forEach(function (t) { h += '<i style="background-image:url(img/trades/' + t + '.webp)"></i>'; }); box.innerHTML = h; box.dataset.n = TRADES.length; }
+    if (!box.dataset.n) { // one small sprite (37KB) instead of 59 files; faded in only after it has loaded, so the page opens as fast as before
+      box.dataset.n = TRADES.length;
+      var build = function () { var h = ''; TRADES.forEach(function (t, i) { h += '<i style="background-position:' + (i % 8) / 7 * 100 + '% ' + Math.floor(i / 8) / 7 * 100 + '%"></i>'; }); box.innerHTML = h; placeTrades(); var im = new Image(); im.onload = function () { box.classList.add('ready'); }; im.src = 'img/trades-sprite.webp'; };
+      if (document.readyState === 'complete') setTimeout(build, 300); else window.addEventListener('load', function () { setTimeout(build, 300); });
+      return;
+    }
     var band = dims.av * 1.2, r0 = dims.C / 2, G = [{ r: r0 + band * 0.26, n: 26, s: Math.round(band * 0.42) }, { r: r0 + band * 0.66, n: 33, s: Math.round(band * 0.45) }];
     var els = box.children, k = 0;
     G.forEach(function (g) { for (var i = 0; i < g.n && k < els.length; i++, k++) { var a = -Math.PI / 2 + i * 2 * Math.PI / g.n, e = els[k]; e.style.width = e.style.height = g.s + 'px'; e.style.left = (g.r * Math.cos(a) - g.s / 2) + 'px'; e.style.top = (g.r * Math.sin(a) - g.s / 2) + 'px'; } });
