@@ -33,6 +33,25 @@
     h1 { margin:0; max-width:980px; font-size:clamp(2rem,4.2vw,3.15rem); line-height:1.08; letter-spacing:-.045em; }
     .intro { max-width:760px; margin:15px 0 26px; color:var(--muted); font-size:1.06rem; }
     .notice { display:flex; gap:10px; align-items:center; padding:13px 18px; border:1px solid #f0c34e; border-radius:14px; background:#fff0b8; color:#2b2108; font-weight:700; }
+    /* owner 12-06: Independent / Companies switch (design A: gold top line, navy badge with gold text, blue buttons) */
+    .tc-type[hidden]{display:none}.tc-type{display:flex;margin:18px 0 6px;background:#e2e8f0;border-radius:14px;padding:4px;max-width:520px}
+    .tc-type button{flex:1;border:0;background:transparent;border-radius:11px;padding:12px 6px;font:800 15px system-ui,sans-serif;color:#475569;cursor:pointer}
+    .tc-type button[aria-pressed=true]{background:#fff;color:#0f172a;box-shadow:0 1px 4px rgba(15,23,42,.14)}
+    .provider.is-hidden{display:none!important}
+    .provider.is-company{border-top:4px solid #edb72d!important}
+    .provider.is-company .provider-status{color:#ffdc58;background:#0f172a;display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;letter-spacing:.04em;font-size:.72rem}
+    .provider.is-company .provider-status::before{display:none}
+    .provider.is-company .avatar,.provider.is-company .avatar img{border-radius:12px!important}
+    .provider.is-company .avatar img{object-fit:contain!important;background:#fff}
+    .provider.is-company .avatar{box-shadow:none!important;animation:none!important;outline:0!important;filter:none!important}
+    .provider.is-company .avatar::before,.provider.is-company .avatar::after{display:none!important}
+    .provider.is-company .avatar.tc-co-ini{background:#0f172a!important;color:#ffdc58!important;display:flex!important;align-items:center;justify-content:center;font:900 22px system-ui,sans-serif!important;letter-spacing:.02em}
+    .provider.is-company .provider-contact-icon{background:#1d4ed8!important;border-color:#1d4ed8!important;color:#fff!important}
+    .provider.is-company .profile-button{border-color:#1d4ed8!important;color:#1d4ed8!important;background:#fff!important}
+    .provider.is-company .text-button{background:#1d4ed8!important}
+    .tc-co-addr{margin:3px 0 0;color:#475569;font-size:.86rem}
+    .tc-co-empty{padding:22px;border:1px dashed #cbd5e1;border-radius:16px;background:#fff;text-align:center;color:#334155}
+    .tc-co-empty strong{display:block;color:#0f172a;font-size:1.05rem;margin-bottom:6px}
     .results-heading { display:flex; align-items:end; justify-content:space-between; gap:16px; margin-top:34px; }
     .results-heading h2 { margin:0; font-size:1.55rem; letter-spacing:-.04em; }
     .results-heading p { margin:5px 0 0; color:var(--muted); }
@@ -157,6 +176,8 @@
     <section aria-labelledby="contractors-heading">
       <div class="results-heading"><div><h2 id="contractors-heading">Contractors in your state</h2><p id="results-scope">Showing matching contractors in your state. Your city appears first; contact providers to confirm travel availability and fees.</p></div></div>
       <div class="share-card-callout"><div><strong>Know someone who needs reliable local help?</strong><span>Share the TexContractor card with any person.</span></div><a class="share-card-button" href="share-card.html">↗ Share This Card</a></div>
+      <div class="tc-type" id="tc-type" hidden role="group" aria-label="Show independent pros or companies"><button type="button" data-type="independent" aria-pressed="true">🔧 Independent pros</button><button type="button" data-type="company" aria-pressed="false">🏢 Companies</button></div>
+      <div class="tc-co-empty" id="tc-co-empty" hidden><strong>No companies listed here yet</strong>Companies for this service will show here. Meanwhile, see the independent pros near you.</div>
       <div class="providers" id="providers">
         <div class="empty-state" id="empty-state">
           <h3>No published contractor profiles yet</h3>
@@ -213,6 +234,20 @@
       return phone;
     };
     const providers = document.getElementById('providers');
+    // owner 12-06: customer picks Independent pros or Companies; the list shows only that kind
+    let texType = (() => { try { const q = new URLSearchParams(location.search).get('type'); return q === 'company' ? 'company' : 'independent'; } catch (_) { return 'independent'; } })();
+    window.texApplyType = () => {
+      document.querySelectorAll('#tc-type button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.type === texType)));
+      let shown = 0;
+      [...providers.querySelectorAll('.provider')].forEach(c => { const on = (c.dataset.type || 'independent') === texType; c.classList.toggle('is-hidden', !on); if (on) shown++; });
+      const empty = document.getElementById('tc-co-empty'); if (empty) empty.hidden = !(texType === 'company' && shown === 0);
+      // until companies are listed for this search, keep the page as it was (no empty tab)
+      const anyCo = !!providers.querySelector('.provider[data-type=company]'); const sw = document.getElementById('tc-type'); if (sw) sw.hidden = !anyCo && texType !== 'company';
+      const h = document.getElementById('contractors-heading'); if (h && (anyCo || texType === 'company')) h.textContent = texType === 'company' ? 'Companies in your state' : 'Independent pros in your state';
+      
+      try { const u = new URL(location.href); if (texType === 'company') u.searchParams.set('type', 'company'); else u.searchParams.delete('type'); history.replaceState(null, '', u); } catch (_) {}
+    };
+    document.getElementById('tc-type')?.addEventListener('click', e => { const b = e.target.closest('button[data-type]'); if (!b) return; texType = b.dataset.type; texApplyType(); try { window.texVisit && texVisit(texType === 'company' ? 'type_company' : 'type_independent'); } catch (_) {} });
     const emptyState = document.getElementById('empty-state');
     const blockedKey = 'texcontractor-blocked-providers';
     const blockedProviders = new Set(JSON.parse(localStorage.getItem(blockedKey) || '[]').map(String));
@@ -282,8 +317,8 @@
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="18" fill="${bg}"/><circle cx="48" cy="48" r="33" fill="#fff" opacity=".65"/><text x="48" y="64" text-anchor="middle" font-size="47" font-family="Arial, sans-serif" fill="${ink}">${symbol}</text></svg>`;
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     };
-    const contactIcons = (displayName, loadPhone, textButton, serviceId, methods) => {
-      methods = Array.isArray(methods) && methods.length ? methods : ['text', 'call', 'chat'];
+    const contactIcons = (displayName, loadPhone, textButton, serviceId, methods, isCompany) => {
+      methods = Array.isArray(methods) && methods.length ? methods : (isCompany ? ['call'] : ['text', 'call', 'chat']);
       const group = document.createElement('div');
       group.className = 'provider-contact-icons';
       const call = document.createElement('button');
@@ -311,8 +346,8 @@
       text.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/><path d="M8 11h8M8 14h5"/></svg><span>Text</span>';
       text.addEventListener('click', () => textButton.click());
       // 11-11 owner: each pro chooses Call / Chat in their listing (Text is always on)
-      if (methods.includes('call')) group.append(call);
-      group.append(text);
+      if (methods.includes('call') || isCompany) group.append(call);
+      if (!isCompany || methods.includes('text')) group.append(text); // owner 12-06: companies = call; text only if they list it
       if (serviceId && window.TexChat && methods.includes('chat')) group.append(TexChat.button(serviceId, displayName));
       return group;
     };
@@ -337,6 +372,14 @@
       trade.className = 'provider-trade';
       trade.textContent = provider.service;
       main.append(status, name, rating, trade);
+      const isCo = provider.account_type === 'company';
+      card.dataset.type = isCo ? 'company' : 'independent';
+      if (isCo) {
+        card.classList.add('is-company');
+        status.textContent = '🏢 COMPANY';
+        if (!provider.profile_photo_path) { const ini = String(provider.display_name || '').replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(w => w && !/^(co|llc|inc|the|and|of)$/i.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '🏢'; avatar.replaceChildren(); avatar.removeAttribute('style'); avatar.className = 'avatar tc-co-ini'; avatar.textContent = ini; }
+        if (provider.company_address) { const ad = document.createElement('p'); ad.className = 'tc-co-addr'; ad.textContent = '📍 ' + provider.company_address; main.append(ad); }
+      }
       { const pb = window.texPriceBadge && texPriceBadge(provider); if (pb) main.append(pb); }
       if (texAvailableNow(provider.avail_from, provider.avail_to)) main.append(availBadge(provider.avail_from, provider.avail_to));
       if (provider.speaks_spanish) main.append(habloBadge());
@@ -374,8 +417,9 @@
       profileButton.href = `profile.html?${profileParams.toString()}`;
       const identity = document.createElement('div');
       identity.className = 'provider-identity';
-      identity.append(avatar, contactIcons(provider.display_name, () => getContractorPhone(provider.id, provider.display_name), textButton, provider.id, provider.contact_methods));
+      identity.append(avatar, contactIcons(provider.display_name, () => getContractorPhone(provider.id, provider.display_name), textButton, provider.id, provider.contact_methods, provider.account_type === 'company'));
       actions.append(profileButton, textButton);
+      if (provider.account_type === 'company') { if (!(provider.contact_methods || []).includes('text')) textButton.remove(); else { textButton.textContent = 'Text this company'; textButton.addEventListener('click', () => setTimeout(() => { if (textButton.textContent === 'Text this contractor') textButton.textContent = 'Text this company'; }, 50)); } }
       const reportButton = document.createElement('button');
       reportButton.className = 'report-button';
       reportButton.type = 'button';
@@ -415,7 +459,7 @@
     const habloBadge=()=>{const s=document.createElement('span');s.className='hablo';s.setAttribute('lang','es');s.title='This provider speaks Spanish';s.innerHTML='<svg class="mxf" viewBox="0 0 30 20" width="27" height="18" aria-hidden="true"><rect width="10" height="20" fill="#006847"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce1126"/><circle cx="15" cy="10" r="3.2" fill="#8c5a2b"/><circle cx="15" cy="10" r="1.6" fill="#3f7d3a"/></svg><b>Hablo</b> <em>español</em>';return s;};
     async function loadProviders() {
       try {
-        const query = new URLSearchParams({ select: 'id,display_name,years,city,state,service,about,profile_photo_path,work_photo_paths,created_at,speaks_spanish,avail_from,avail_to,insured,licensed,background_check,price_type,price_amount,work_type,contact_methods', is_published: 'eq.true', order: 'created_at.desc,id.asc' });
+        const query = new URLSearchParams({ select: 'id,display_name,years,city,state,service,about,profile_photo_path,work_photo_paths,created_at,speaks_spanish,avail_from,avail_to,insured,licensed,background_check,price_type,price_amount,work_type,contact_methods,account_type,company_address', is_published: 'eq.true', order: 'created_at.desc,id.asc' });
         if (service !== 'Local service') query.set('service', `eq.${service}`);
         if (state) query.set('state', `ilike.${state}`);
         // The public submissions endpoint must not prevent approved imports from loading.
@@ -445,7 +489,7 @@
             imported.sort((a,b)=>locationScore(b)-locationScore(a) || String(a.city || '').localeCompare(String(b.city || '')));
             for (const entry of imported) {
               if (blockedProviders.has(String(entry.id))) continue;
-              const card=document.createElement('article');card.className='provider';
+              const card=document.createElement('article');card.className='provider';card.dataset.type='independent';
               const avatar=document.createElement('div');avatar.className='avatar '+['a','b','c','d','e','f','g','h','i','j','k','l','m'][providers.children.length%13];
               TexStateAvatar.apply(avatar, {name:entry.business_name, state:entry.state, service:entry.service, key:'i'+entry.id});
               const main=document.createElement('div');main.className='provider-main';
@@ -530,6 +574,7 @@
           return aCity.localeCompare(bCity);
         });
         providers.replaceChildren(...allCards);
+        window.texApplyType && texApplyType();
         const scope = document.getElementById('results-scope');
         if (scope) scope.textContent = city
           ? `Showing ${allCards.length} matching contractors in ${state}. ${city} listings appear first; other cities are ordered by available Census 2025 straight-line city distances (otherwise alphabetically). Confirm travel availability and fees directly.`
@@ -595,7 +640,7 @@
     startLocationSearch();
   </script>
   <script src="tex-chat.js?v=20261121dock"></script>
-  <script src="tex-language.js?v=20261129nomid"></script>
+  <script src="tex-language.js?v=20261206co"></script>
   <script src="tex-side-ads.js?v=20261118noframe"></script>
   <script src="tex-page-ticker.js?v=8" defer></script><script src="tex-dupnames.js?v=2" defer></script>
 <script>
