@@ -578,3 +578,11 @@ body.pgrid .chip:active{background:linear-gradient(135deg,#CFE1FF,#CDEFDB)}
 /* welcome voice: small speaker button while it plays (tap = stop) */
 .voice-x{position:fixed;right:14px;bottom:70px;z-index:60;width:40px;height:40px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #0F172A,0 6px 16px rgba(15,23,42,.2);background:linear-gradient(135deg,#1E3A8A,#15803D);color:#fff;font-size:18px;line-height:1;cursor:pointer}
 .voice-x[hidden]{display:none}
+/* owner 12-05 22:25: in the ring, bigger 'More pros' / 'Closer pros' buttons; 'Post a request' in our pill colours, set apart */
+#ring-pick .ring-nav{gap:8px;justify-content:center;margin:10px 0 0;flex-wrap:nowrap}
+#ring-pick #ring-more{min-width:150px;height:48px;padding:0 22px;font-size:16px;font-weight:800;border-radius:999px}
+#ring-pick #ring-back{height:48px;padding:0 16px;font-size:15px;font-weight:800;border-radius:999px;background:#fff;color:#0F172A;border:2px solid #0F172A;box-shadow:none}
+#ring-pick [data-open-req]{display:inline-flex;align-items:center;justify-content:center;margin-top:20px;height:44px;min-width:190px;padding:0 20px;border-radius:999px;border:2px solid #fff!important;box-shadow:0 0 0 2px #0F172A,0 6px 16px rgba(15,23,42,.18);background:linear-gradient(90deg,#1E3A8A,#15803D)!important;color:#fff!important;font-weight:800;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+@media (max-width:640px){#ring-pick #ring-more{min-width:128px;height:44px;font-size:15px;padding:0 16px}#ring-pick #ring-back{height:44px;font-size:14px;padding:0 12px}#ring-pick [data-open-req]{margin-top:16px;min-width:170px;height:42px;font-size:14px}}
+#ring-pick #ring-back,#ring-pick #ring-more{white-space:nowrap}@media (max-width:640px){#ring-pick .ring-nav{gap:6px}#ring-pick #ring-back{font-size:13.5px;padding:0 10px}#ring-pick #ring-more{min-width:0;padding:0 14px}}
+#ring-pick #ring-back{background:#1D4ED8;color:#fff;border:2px solid #1D4ED8;box-shadow:0 6px 16px rgba(29,78,216,.25)}
