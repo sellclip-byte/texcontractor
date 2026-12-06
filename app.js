@@ -1217,13 +1217,14 @@
   // owner 12-03: small 'Add to your phone' link in the footer (no pop-ups)
   (function () {
     var link = $('a2hs'), sheet = $('a2hs-sheet'), deferred = null; if (!link || !sheet) return;
+    document.body.appendChild(sheet); // owner 12-05 21:13: the sheet sat inside the footer, so the 'Not sure who to pick?' box covered it
     var pill = $('a2hs-pill'); if (pill) pill.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); link.click(); });
     addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     link.addEventListener('click', function (e) {
       e.preventDefault(); track('pr_a2hs_open', { ios: ios ? 1 : 0 });
       if (deferred) { deferred.prompt(); deferred.userChoice.then(function (c) { track('pr_a2hs_' + (c && c.outcome || 'x')); deferred = null; }); return; }
-      $('a2hs-ios').hidden = !ios; $('a2hs-and').hidden = ios; sheet.hidden = false;
+      try { hideNudge(); } catch (_) {} $('a2hs-ios').hidden = !ios; $('a2hs-and').hidden = ios; sheet.hidden = false;
     });
     sheet.addEventListener('click', function (e) { if (e.target === sheet || e.target.closest('.a2hs-x')) sheet.hidden = true; });
     if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('/sw.js'); } catch (_) {} }
