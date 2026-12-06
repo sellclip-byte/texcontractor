@@ -133,7 +133,7 @@
     let directoryToken = '';
     const loadProfile = async () => {
       if (!key) return null;
-      const query = new URLSearchParams({ select:'id,owner_id,display_name,years,city,state,service,about,profile_photo_path,work_photo_paths,speaks_spanish,avail_from,avail_to,insured,licensed,license_number,has_proof,background_check,price_type,price_amount,work_type,contact_methods', id:`eq.${key}`, is_published:'eq.true', limit:'1' });
+      const query = new URLSearchParams({ select:'id,owner_id,display_name,years,city,state,service,about,profile_photo_path,work_photo_paths,speaks_spanish,avail_from,avail_to,insured,licensed,license_number,has_proof,background_check,price_type,price_amount,work_type,contact_methods,account_type,company_address,company_text', id:`eq.${key}`, is_published:'eq.true', limit:'1' });
       const response = await fetch(`${SUPABASE_URL}/rest/v1/texcontractor_public_services?${query.toString()}`, { headers:{ apikey:SUPABASE_KEY, ...(directoryToken ? {Authorization: `Bearer ${directoryToken}`} : {}) } });
       if (!response.ok) throw new Error('Profile could not be loaded.');
       const row = (await response.json())[0];
@@ -157,6 +157,7 @@
         contact_methods:(window.texContactMethods = Array.isArray(row.contact_methods) ? row.contact_methods : null, (function(m){ if (m && !m.includes('chat')) { var cb=document.getElementById('chat-profile-button'); if (cb) cb.hidden=true; } })(window.texContactMethods), window.texContactMethods),
         insured:!!row.insured, licensed:!!row.licensed, background_check:!!row.background_check, license_number:row.license_number||'', has_proof:!!row.has_proof,
         price_type:row.price_type||null, price_amount:row.price_amount||null,
+        company:row.account_type==='company', companyAddress:row.company_address||'', companyText:!!row.company_text,
         availFrom:row.avail_from, availTo:row.avail_to
       } : null;
     };
@@ -198,7 +199,7 @@
       else if (d) d.remove(); } catch (_) {} }; onl(); setInterval(onl, 120000); }
     /* owner 11-12: $10 coupon button only on DFW Mobile Lawnmower's own profile */
     if (profile.id === 'f3339b5e-447d-4ec0-a6cb-b5d792f63f6d' && !document.getElementById('dfw-coupon')) { const ar = document.querySelector('.action-row'); if (ar) { const cb = document.createElement('a'); cb.id = 'dfw-coupon'; cb.className = 'action'; cb.href = 'coupon.html?utm_source=profile_coupon'; cb.textContent = '🎟️ Show your $10 coupon'; cb.style.cssText = 'background:linear-gradient(110deg,#ba7c0c,#edb72d 45%,#ffdc58);color:#1b1404;font-weight:900;border:0;text-align:center;text-decoration:none'; ar.prepend(cb); } }
-    const texCardGo = async () => { try { if (window.TexBusinessCard && (params.get('contractor') || params.get('imported')) && profile.id && !document.getElementById('pro-card')) {
+    const texCardGo = async () => { try { if (window.TexBusinessCard && !profile.company && (params.get('contractor') || params.get('imported')) && profile.id && !document.getElementById('pro-card')) {
       const imp = !!params.get('imported');
       // Owner 11-14: every pro who has not signed up himself (directory + admin-owned listings) gets the same plain card
       // (initials, 'Find me on TexContractor'). Once he signs up and adds his photo, his card shows the photo + 'Proud member'.
@@ -235,6 +236,14 @@ const availBadge=(from,to)=>{const s=document.createElement('span');s.className=
       document.getElementById('contractor-name').insertAdjacentElement('afterend',box);
     }
     TexStateAvatar.apply(document.getElementById('avatar'), {name:profile.name, state:profile.state, photoUrl:profile.profilePhoto, service:profile.service, key:(profile.imported?'i':'s')+profile.id});
+    if (profile.company && !document.getElementById('co-style')) { // owner 12-06: company profile (design A: navy + gold, call-only unless they list text)
+      const st=document.createElement('style');st.id='co-style';st.textContent='.co-badge{display:inline-flex;gap:4px;align-items:center;background:#0f172a;color:#ffdc58;font:800 12px system-ui,sans-serif;letter-spacing:.04em;padding:4px 10px;border-radius:6px}.profile-head{border-top:4px solid #edb72d;padding-top:14px}#avatar.co-ini{background:#0f172a!important;color:#ffdc58!important;border-radius:14px!important;display:flex;align-items:center;justify-content:center;font:900 30px system-ui,sans-serif;box-shadow:none!important}#avatar.co-ini img{display:none!important}.co-call{background:#1d4ed8!important;color:#fff!important;border-color:#1d4ed8!important}';document.head.append(st);
+      const av=document.getElementById('avatar'); if (!profile.profilePhoto) { const ini=String(profile.name||'').replace(/[^A-Za-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!/^(co|llc|inc|the|and|of)$/i.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'🏢'; av.replaceChildren(); av.removeAttribute('style'); av.className='avatar co-ini'; av.textContent=ini; }
+      const v=document.querySelector('.verified'); if (v) v.innerHTML='<span class="co-badge">🏢 COMPANY</span>';
+      const cr=document.querySelector('.crumb'); if (cr && cr.lastChild) cr.lastChild.textContent=' · Company profile';
+      const h=[...document.querySelectorAll('.panel h2')].find(x=>x.textContent==='About this contractor'); if (h) h.textContent='About this company';
+      if (profile.companyAddress) { const dl=document.querySelector('.facts'); const f=document.createElement('div'); f.className='fact'; f.innerHTML='<dt>Address</dt><dd></dd>'; f.querySelector('dd').textContent=profile.companyAddress; dl.append(f); }
+    }
     document.getElementById('rating-label').textContent = profile.ratingLabel || 'Rating';
     document.getElementById('rating').textContent = profile.rating;
     document.getElementById('location').textContent = profile.location || '';
@@ -285,6 +294,20 @@ const availBadge=(from,to)=>{const s=document.createElement('span');s.className=
         window.alert(error.message);
       }
     });
+    if (profile.company && !profile.companyText) { // companies: call only
+      const call = textLink.cloneNode(false); call.textContent = '📞 Call this company'; call.classList.add('co-call'); textLink.replaceWith(call); call.id = 'text-link';
+      call.addEventListener('click', async (event) => {
+        event.preventDefault();
+        try {
+          let token = await TexAuth.getAccessToken();
+          if (!token) { if (!(await TexQuickSignup.require({ name: profile.name || '' }))) return; token = await TexAuth.getAccessToken(); if (!token) return; }
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_contractor_phone`, { method:'POST', headers:{ apikey:SUPABASE_KEY, Authorization:`Bearer ${token}`, 'Content-Type':'application/json' }, body:JSON.stringify({p_service_id:profile.id}) });
+          const rows = r.ok ? await r.json() : null; const phone = String(rows?.[0]?.phone || '').replace(/[^\d+]/g, '');
+          if (!phone) throw new Error('The company phone number is not available yet.');
+          window.TexContactTracking?.record('call'); window.location.href = 'tel:' + phone;
+        } catch (error) { window.alert(error.message); }
+      });
+    }
     document.getElementById('gallery-text-link').addEventListener('click', (event) => {
       event.preventDefault();
       document.getElementById('text-link').click();

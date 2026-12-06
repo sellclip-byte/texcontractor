@@ -243,6 +243,7 @@
       const empty = document.getElementById('tc-co-empty'); if (empty) empty.hidden = !(texType === 'company' && shown === 0);
       // until companies are listed for this search, keep the page as it was (no empty tab)
       const anyCo = !!providers.querySelector('.provider[data-type=company]'); const sw = document.getElementById('tc-type'); if (sw) sw.hidden = !anyCo && texType !== 'company';
+      { const sc = document.getElementById('results-scope'); if (sc && anyCo) sc.textContent = sc.textContent.replace(/Showing \d+ matching (contractors|companies|independent pros)/, 'Showing ' + shown + ' matching ' + (texType === 'company' ? 'companies' : 'independent pros')); }
       const h = document.getElementById('contractors-heading'); if (h && (anyCo || texType === 'company')) h.textContent = texType === 'company' ? 'Companies in your state' : 'Independent pros in your state';
       
       try { const u = new URL(location.href); if (texType === 'company') u.searchParams.set('type', 'company'); else u.searchParams.delete('type'); history.replaceState(null, '', u); } catch (_) {}
