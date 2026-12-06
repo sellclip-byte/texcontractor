@@ -1002,6 +1002,7 @@
     $('rq-hint').textContent = n ? 'Homeowners posted a job. Point at one to see where. Tap to read.' : (RQ.zip ? 'No open requests near ' + RQ.zip.city + ' right now. Post yours free, pros near you will see it.' : 'Pros near you are waiting. Post your request free.');
   }
   function rqOpen(q) {
+    if (!$('req').hidden) closeReq(); // owner 12-05: a click on a request while the post form is open shows that request
     RQ.sel = q; stage.classList.add('paused');
     RQ.list.forEach(function (x) { if (x.el) { x.el.classList.toggle('on', x === q); x.el.classList.toggle('dim', x !== q); } });
     $('rq-chip').textContent = rqLabel(q) + (rqZip(q) ? ' ' + rqZip(q) : '');
