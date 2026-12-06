@@ -175,9 +175,9 @@
     @media(max-width:700px){.cj{grid-template-columns:minmax(0,1fr);padding:12px}.cj-t1{font-size:1.02rem}.cj-row{justify-content:flex-start}}
     </style>
     <section aria-labelledby="contractors-heading">
+      <div class="tc-type" id="tc-type" role="group" aria-label="Show independent pros or companies"><button type="button" data-type="independent" aria-pressed="true">🔧 Independent pros</button><button type="button" data-type="company" aria-pressed="false">🏢 Companies</button></div>
       <div class="results-heading"><div><h2 id="contractors-heading">Contractors in your state</h2><p id="results-scope">Showing matching contractors in your state. Your city appears first; contact providers to confirm travel availability and fees.</p></div></div>
       <div class="share-card-callout"><div><strong>Know someone who needs reliable local help?</strong><span>Share the TexContractor card with any person.</span></div><a class="share-card-button" href="share-card.html">↗ Share This Card</a></div>
-      <div class="tc-type" id="tc-type" hidden role="group" aria-label="Show independent pros or companies"><button type="button" data-type="independent" aria-pressed="true">🔧 Independent pros</button><button type="button" data-type="company" aria-pressed="false">🏢 Companies</button></div>
       <div class="tc-co-empty" id="tc-co-empty" hidden><strong>No companies listed here yet</strong>Companies for this service will show here. Meanwhile, see the independent pros near you.</div>
       <div class="providers" id="providers">
         <div class="empty-state" id="empty-state">
@@ -242,8 +242,8 @@
       let shown = 0;
       [...providers.querySelectorAll('.provider')].forEach(c => { const on = (c.dataset.type || 'independent') === texType; c.classList.toggle('is-hidden', !on); if (on) shown++; });
       const empty = document.getElementById('tc-co-empty'); if (empty) empty.hidden = !(texType === 'company' && shown === 0);
-      // until companies are listed for this search, keep the page as it was (no empty tab)
-      const anyCo = !!providers.querySelector('.provider[data-type=company]'); const sw = document.getElementById('tc-type'); if (sw) sw.hidden = !anyCo && texType !== 'company';
+      // owner 12-06 15:05: the two choices are always shown at the top of every catalog
+      const anyCo = true;
       { const sc = document.getElementById('results-scope'); if (sc && anyCo) sc.textContent = sc.textContent.replace(/Showing \d+ matching (contractors|companies|independent pros)/, 'Showing ' + shown + ' matching ' + (texType === 'company' ? 'companies' : 'independent pros')); }
       const h = document.getElementById('contractors-heading'); if (h && (anyCo || texType === 'company')) h.textContent = texType === 'company' ? 'Companies in your state' : 'Independent pros in your state';
       
