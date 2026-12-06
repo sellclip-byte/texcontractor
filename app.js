@@ -355,7 +355,7 @@
   function openDd() {
     var list = matches($('issue').value);
     var dd = $('dd');
-    dd.innerHTML = list.length ? list.map(function (s, i) { return '<button type="button" class="opt" role="option" data-svc="' + esc(s[0]) + '" id="opt' + i + '">' + esc(s[1]) + '</button>'; }).join('')
+    dd.innerHTML = list.length ? list.map(function (s, i) { var k = SERVICES.indexOf(s); return '<button type="button" class="opt" role="option" data-svc="' + esc(s[0]) + '" id="opt' + i + '"><i class="oi">' + (ICON[k] || '🛠️') + '</i><span>' + esc(String(s[1]).split(' / ')[0]) + '</span></button>'; }).join('')
       : '<p class="hint" style="padding:12px">No match. Try another word, like “leak” or “AC”.</p>';
     dd.hidden = false; ddIndex = -1; $('issue').setAttribute('aria-expanded', 'true'); placeDd();
   }
@@ -363,11 +363,11 @@
   function placeDd() {
     var dd = $('dd'); if (dd.hidden) return;
     var r = document.querySelector('.combo').getBoundingClientRect();
-    var w = Math.min(320, window.innerWidth - 32);
+    var w = Math.min(380, window.innerWidth - 32); // owner 12-06: card list like the phone
     dd.style.position = 'fixed'; dd.style.transform = 'none';
     dd.style.left = Math.max(16, Math.min(window.innerWidth - w - 16, r.left + r.width / 2 - w / 2)) + 'px';
     dd.style.top = (r.bottom + 6) + 'px';
-    dd.style.maxHeight = Math.max(160, Math.min(320, window.innerHeight - r.bottom - 60)) + 'px';
+    dd.style.maxHeight = Math.max(200, Math.min(460, window.innerHeight - r.bottom - 64)) + 'px';
   }
   function pickService(svc) {
     st.service = svc; $('issue').value = LABEL[svc] || svc; closeDd();
