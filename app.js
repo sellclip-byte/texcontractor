@@ -757,7 +757,8 @@
 
   // ---------- nudge ----------
   // owner 12-02: on phones the 'Not sure who to pick?' box comes quickly and stays at the bottom (I'll pick only makes it smaller)
-  function showNudge() { if (st.step === 'ring' && !st.sel && $('req').hidden) { var n = $('nudge'); if (n.hidden) { show('nudge', true); track('pr_nudge'); n.classList.remove('flash'); setTimeout(function () { if (!n.hidden) { n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); } }, 2000); } } }
+  // owner 12-05 21:58: 'Not sure who to pick?' shows ONE time per visitor, then hides itself (Post a request stays inside the circle)
+  function showNudge() { if (st.step === 'ring' && !st.sel && $('req').hidden) { var n = $('nudge'); if (n.hidden) { if (+(load('prosring_nudge_n') || 0) >= 1) return; store('prosring_nudge_n', '1'); clearTimeout(st.nudgeHide); st.nudgeHide = setTimeout(hideNudge, 9000); show('nudge', true); track('pr_nudge'); n.classList.remove('flash'); setTimeout(function () { if (!n.hidden) { n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); } }, 2000); } } }
   function hideNudge() { clearTimeout(st.nudgeTimer); show('nudge', false); }
   $('nudge-x').addEventListener('click', function () { if (isPhone) $('nudge').classList.add('mini'); else hideNudge(); track('pr_nudge_pick'); });
 
