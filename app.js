@@ -1141,7 +1141,7 @@
   // owner 12-05 21:46: a soft welcome voice ('Welcome to ProsRing, with two clicks. Enjoy it.') on the visitor's first tap, once per visitor; tap the speaker to stop
   (function () {
     var KEYW = 'prosring_welcome_voice2'; try { if (/[?&]voice=1\b/.test(location.search)) localStorage.removeItem(KEYW); } catch (_) {} try { if (localStorage.getItem(KEYW) || /[?&]novoice\b/.test(location.search)) return; } catch (_) { return; }
-    var au = new Audio('img/welcome.mp3?v=2'); au.preload = 'auto'; au.volume = 0.45; var done = false;
+    var au = new Audio('img/welcome.mp3?v=3'); au.preload = 'auto'; au.volume = 0.7; var done = false;
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'voice-x'; btn.setAttribute('aria-label', 'Stop the welcome voice'); btn.textContent = '🔊'; btn.hidden = true; document.body.appendChild(btn);
     function stop() { try { au.pause(); } catch (_) {} btn.hidden = true; }
     btn.addEventListener('click', function (e) { e.stopPropagation(); stop(); });
