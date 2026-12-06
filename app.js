@@ -1146,8 +1146,11 @@
     function stop() { try { au.pause(); } catch (_) {} btn.hidden = true; }
     btn.addEventListener('click', function (e) { e.stopPropagation(); stop(); });
     au.addEventListener('ended', function () { btn.hidden = true; });
-    function go1() { if (done) return; done = true; ['click', 'touchend', 'keydown'].forEach(function (t) { removeEventListener(t, go1, true); }); try { localStorage.setItem(KEYW, '1'); } catch (_) {}
-      var p = au.play(); if (p && p.then) p.then(function () { btn.hidden = false; }).catch(function () {}); }
+    var tries = 0;
+    function go1() { if (done) return; tries++;
+      var p; try { p = au.play(); } catch (er) { p = Promise.reject(er); }
+      Promise.resolve(p).then(function () { done = true; btn.hidden = false; ['click', 'touchend', 'keydown'].forEach(function (t) { removeEventListener(t, go1, true); }); try { localStorage.setItem(KEYW, '1'); } catch (_) {} logErr('voice ok'); })
+        .catch(function (er) { logErr('voice fail ' + (er && (er.name + ' ' + er.message)).slice(0, 80) + ' try' + tries); if (tries >= 3) { done = true; } }); }
     ['click', 'touchend', 'keydown'].forEach(function (t) { addEventListener(t, go1, true); });
   })();
   rqCount(); if (/[?&]requests\b/.test(location.search)) setTimeout(function () { enterRequests(false); }, 0);
