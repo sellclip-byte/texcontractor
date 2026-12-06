@@ -83,7 +83,7 @@
   function digits(s) { return String(s || '').replace(/\D/g, ''); }
   function e164(s) { var d = digits(s); if (d.length === 10) return '+1' + d; if (d.length === 11 && d[0] === '1') return '+' + d; return ''; }
   function fmtPhone(s) { var d = digits(s); if (d.length === 11 && d[0] === '1') d = d.slice(1); return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : String(s || ''); }
-  function show(id, on) { $(id).hidden = !on; }
+  function show(id, on) { var e = $(id); if (!e) { try { logErr('missing #' + id); } catch (_) {} return; } e.hidden = !on; }
   // events → our own ProsRing log (admin page). Silent if it fails.
   var SID = (function () { try { var v = sessionStorage.getItem('pr_sid'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('pr_sid', v); } return v; } catch (_) { return 'x' + Date.now(); } })();
   var SRC = (function () { try { var q = new URLSearchParams(location.search), s = q.get('utm_source') || q.get('src') || ''; if (!s && document.referrer) { var h = new URL(document.referrer).hostname.replace(/^www\./, ''); if (h && h !== location.hostname) s = h; } return s.slice(0, 60); } catch (_) { return ''; } })();
