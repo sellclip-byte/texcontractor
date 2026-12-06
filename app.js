@@ -615,10 +615,13 @@
   }
   // owner 12-05: a click on the empty space outside closes the pro card and the ring turns again
   document.addEventListener('click', function (e) {
-    if (!st.sel || st.step !== 'ring') return;
+    if (st.step !== 'ring') return;
     var t = e.target; if (!t || !t.closest) return;
-    if (t.closest('#ring-sel, .pro, button, a, input, select, textarea, label, [role=dialog], .modal, .sheet, header, footer, .top, .pills')) return;
-    unselect();
+    if (t.closest('#ring-sel, .pro, button, a, input, select, textarea, label, [role=dialog], .modal, .sheet, header, footer, .top, .pills, .req, .proc, #prof')) return;
+    if (st.sel) { unselect(); return; }
+    // owner 12-05 20:23: no pro open -> a click on the empty page goes back to the catalog
+    if (t.closest('#core')) return;
+    var b = document.querySelector('#s-ring [data-back="issue"]'); if (b) b.click();
   });
   function unselect() {
     st.sel = null; stage.classList.remove('paused');
