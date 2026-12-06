@@ -234,7 +234,7 @@
       if (document.readyState === 'complete') setTimeout(build, 300); else window.addEventListener('load', function () { setTimeout(build, 300); });
       return;
     }
-    var band = dims.band, r0 = dims.C / 2, cut = !dims.mobile, gs = Math.round(band * (cut ? 0.9 : 0.86)), gw = cut ? Math.round(gs * 0.8) : gs, gr = r0 + band * (cut ? 0.5 : 0.47), G = [{ r: gr, n: Math.min(TRADES.length, Math.floor(2 * Math.PI * gr / (cut ? gw * 0.92 : gs * 1.08))), s: gs, w: gw }];
+    var band = dims.band, r0 = dims.C / 2, cut = !dims.mobile, gs = Math.round(band * (cut ? 0.9 : 0.86)), gw = cut ? Math.round(gs * 0.8) : gs, gr = r0 + band * (cut ? 0.5 : 0.47), G = [{ r: gr, n: Math.min(TRADES.length, Math.floor(2 * Math.PI * gr / (cut ? gs * 1.06 : gs * 1.08))), s: gs, w: gw }];
     box.classList.toggle('cut', cut); // owner 12-05: computers = whole technician with his tools (no circle), standing around the ring
     var els = box.children, k = 0;
     for (var j = 0; j < els.length; j++) els[j].style.display = 'none';
