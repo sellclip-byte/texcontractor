@@ -615,7 +615,7 @@
   function smsBody(p) {
     // owner 12-05 18:29: brand first, no TexContractor, short; the customer adds the details
     var svc = String(LABEL[p.service] || p.service); if (!/^[A-Z]{2}/.test(svc)) svc = svc.charAt(0).toLowerCase() + svc.slice(1);
-    return 'ProsRing.com\nHi, I\'m looking for ' + svc + ' service and need an estimate.';
+    return 'https://prosring.com\nHi, I\'m looking for ' + svc + ' service and need an estimate.';
   }
   async function contact(how) {
     var p = st.sel; if (!p) return;
