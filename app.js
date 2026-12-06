@@ -255,6 +255,7 @@
     if (step !== 'ring') { try { var hb = $('hello-pros'); if (hb) hb.querySelectorAll('img.stay').forEach(function (im) { im.classList.remove('on'); setTimeout(function () { im.remove(); }, 2800); }); } catch (_) {} }
     if (step === 'zip' || step === 'ring') { try { hello(step); } catch (_) {} }
     $('core').classList.toggle('wide', step === 'auth');
+    $('core').classList.remove('rqbig');
     if (step !== 'ring') hideNudge();
     show('orbit-wrap', step === 'ring' || step === 'auth' || step === 'done');
     if (step === 'issue') closeDd();
@@ -603,6 +604,7 @@
     $('ring-sel').classList.toggle('rich', !!(p.photo || ab || (p.work && p.work.length)));
     show('ring-pick', false); show('ring-none', false); show('ring-sel', true);
     if (st.step !== 'ring') go('ring');
+    $('core').classList.add('rqbig'); // owner 12-05: the pro card fills the whole ring while it is open
     track('pr_pick', { tier: p.tier });
   }
   function shortAbout(a) {
@@ -621,7 +623,7 @@
   function unselect() {
     st.sel = null; stage.classList.remove('paused');
     ring.list.forEach(function (q) { if (q.el) q.el.classList.remove('on', 'dim'); });
-    show('ring-sel', false); show('ring-pick', true);
+    show('ring-sel', false); show('ring-pick', true); $('core').classList.remove('rqbig');
     if (isPhone) setTimeout(showNudge, 400);
   }
   $('sel-x').addEventListener('click', unselect);

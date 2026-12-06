@@ -486,3 +486,12 @@ body.rq-mode .welcome{display:none}
 #s-rq .rq-num a{font:900 28px/1.1 Inter,sans-serif;color:#1D4ED8;text-decoration:none}
 #s-rq .sel-note.warn{font-size:14px;color:#9A3412;background:#FFF7ED;border:1px solid #FDBA74;border-radius:12px;padding:8px 12px;max-width:320px}
 @media (max-width:640px){.core.rqbig{--R:min(380px,calc(100vw - 8px))}#s-rq .rq-num a{font-size:22px}}
+
+/* owner 12-05 19:57: the open pro card uses the whole ring */
+.core.rqbig #s-ring{width:calc(var(--R)*.78)}
+.core.rqbig #ring-sel .sel-av{width:110px;height:110px}
+.core.rqbig #ring-sel.rich .sel-name{font-size:27px}
+.core.rqbig #ring-sel .sel-about{font-size:16px;max-width:380px}
+.core.rqbig #ring-sel .sel-ph img{width:78px;height:78px}
+.core.rqbig #ring-sel .btn.cta-t,.core.rqbig #ring-sel .btn.cta-c{height:54px;padding:0 26px;font-size:18px}
+@media (max-width:640px){.core.rqbig #ring-sel .sel-av{width:80px;height:80px}.core.rqbig #ring-sel.rich .sel-name{font-size:21px}.core.rqbig #ring-sel .sel-about{font-size:14px}.core.rqbig #ring-sel .sel-ph img{width:58px;height:58px}}
