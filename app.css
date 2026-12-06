@@ -566,3 +566,8 @@ body.pgrid #s-issue .q{display:none}
 /* owner 12-05 21:06: buttons get a very light blue-to-green fill (our ring colours) so they stand out from the panel */
 body.pgrid .chip{background:linear-gradient(135deg,#E8F1FF 0%,#EAF7FF 45%,#E6F8EE 100%);border-color:#1E3A8A}
 body.pgrid .chip:active{background:linear-gradient(135deg,#CFE1FF,#CDEFDB)}
+
+/* owner 12-05 21:10: 'Add to home screen' pill in the empty space above the ring (phones, ring step only) */
+.a2hs-pill{position:fixed;left:50%;transform:translateX(-50%);z-index:30;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 16px;border-radius:999px;border:2px solid #fff;box-shadow:0 0 0 2px #0F172A,0 6px 16px rgba(15,23,42,.18);background:linear-gradient(90deg,rgba(30,58,138,.95),rgba(21,128,61,.9));color:#fff;font:800 13px Inter,sans-serif;text-decoration:none;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.a2hs-pill svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2}
+.a2hs-pill[hidden]{display:none}

@@ -258,6 +258,9 @@
     $('core').classList.remove('rqbig');
     // owner 12-05 20:56: phone step 1 = a full panel of service buttons (no ring); from the ZIP step on, the ring comes back
     var pg = isPhone && step === 'issue'; document.body.classList.toggle('pgrid', pg);
+    // owner 12-05 21:10: on phones, while the pros show, a small pill in the empty space above offers 'Add to home screen'
+    try { var inApp = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone; var ap = $('a2hs-pill');
+      if (isPhone && step === 'ring' && !inApp) { var nb2 = document.querySelector('.tnav').getBoundingClientRect().bottom; ap.style.top = Math.round(nb2 + 10) + 'px'; ap.hidden = false; } else ap.hidden = true; } catch (_) {}
     if (pg) { try { var nvb = document.querySelector('.tnav').getBoundingClientRect().bottom; document.documentElement.style.setProperty('--pgtop', Math.round(nvb + 10) + 'px'); } catch (_) {} }
     if (step !== 'ring') hideNudge();
     show('orbit-wrap', step === 'ring' || step === 'auth' || step === 'done');
@@ -1214,6 +1217,7 @@
   // owner 12-03: small 'Add to your phone' link in the footer (no pop-ups)
   (function () {
     var link = $('a2hs'), sheet = $('a2hs-sheet'), deferred = null; if (!link || !sheet) return;
+    var pill = $('a2hs-pill'); if (pill) pill.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); link.click(); });
     addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     link.addEventListener('click', function (e) {
