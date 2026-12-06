@@ -1155,7 +1155,7 @@ addEventListener('load',function(){setTimeout(place,50);setTimeout(place,1500)})
 <div class="cl-ex-box cl-pros"><div id="pros-ticker" data-variant="tile"></div></div><script>/* phones: show the new pros right above the services list (the left column drops to the bottom there) */
 document.addEventListener('DOMContentLoaded',function(){try{return;/* owner 11-11: new-pros strip now goes to the bottom on phones */var b=document.querySelector('.cl-pros'),h=document.querySelector('.catalog-head');if(b&&h&&h.parentNode){h.parentNode.insertBefore(b,h);b.classList.add('cl-pros-top')}}catch(e){}});</script>
     <aside class="cl-side" aria-label="Quick links">
-      <a class="cl-side-post pro-list-btn" href="start.html?src=side_btn"><span aria-hidden="true">🛠️</span> Pros: list your service FREE</a>
+      <a class="cl-side-post pro-list-btn" href="start.html?src=side_btn" hidden style="display:none!important"><!-- owner 12-06: hidden, the pro banner is at the top --><span aria-hidden="true">🛠️</span> Pros: list your service FREE</a>
       <a class="cl-side-post cl-side-req" href="requests.html?post=1"><span aria-hidden="true">&#128203;</span> Post a request</a>
       <form class="cl-side-search" id="cl-side-search" role="search">
         <span aria-hidden="true">&#128269;</span><input id="cl-side-q" type="search" placeholder="Search services" aria-label="Search services">
