@@ -133,7 +133,7 @@
     let directoryToken = '';
     const loadProfile = async () => {
       if (!key) return null;
-      const query = new URLSearchParams({ select:'id,owner_id,display_name,years,city,state,service,about,profile_photo_path,work_photo_paths,speaks_spanish,avail_from,avail_to,insured,licensed,license_number,has_proof,background_check,price_type,price_amount,work_type,contact_methods,account_type,company_address,company_text', id:`eq.${key}`, is_published:'eq.true', limit:'1' });
+      const query = new URLSearchParams({ select:'id,owner_id,display_name,years,city,state,service,about,profile_photo_path,work_photo_paths,speaks_spanish,avail_from,avail_to,insured,licensed,license_number,has_proof,background_check,price_type,price_amount,work_type,contact_methods,account_type,company_address,company_text,company_phone', id:`eq.${key}`, is_published:'eq.true', limit:'1' });
       const response = await fetch(`${SUPABASE_URL}/rest/v1/texcontractor_public_services?${query.toString()}`, { headers:{ apikey:SUPABASE_KEY, ...(directoryToken ? {Authorization: `Bearer ${directoryToken}`} : {}) } });
       if (!response.ok) throw new Error('Profile could not be loaded.');
       const row = (await response.json())[0];
@@ -157,7 +157,7 @@
         contact_methods:(window.texContactMethods = Array.isArray(row.contact_methods) ? row.contact_methods : null, (function(m){ if (m && !m.includes('chat')) { var cb=document.getElementById('chat-profile-button'); if (cb) cb.hidden=true; } })(window.texContactMethods), window.texContactMethods),
         insured:!!row.insured, licensed:!!row.licensed, background_check:!!row.background_check, license_number:row.license_number||'', has_proof:!!row.has_proof,
         price_type:row.price_type||null, price_amount:row.price_amount||null,
-        company:row.account_type==='company', companyAddress:row.company_address||'', companyText:!!row.company_text,
+        company:row.account_type==='company', companyAddress:row.company_address||'', companyText:!!row.company_text, companyPhone:String(row.company_phone||'').replace(/\D/g,'').slice(-10),
         availFrom:row.avail_from, availTo:row.avail_to
       } : null;
     };
@@ -242,6 +242,7 @@ const availBadge=(from,to)=>{const s=document.createElement('span');s.className=
       const v=document.querySelector('.verified'); if (v) v.innerHTML='<span class="co-badge">🏢 COMPANY</span>';
       const cr=document.querySelector('.crumb'); if (cr && cr.lastChild) cr.lastChild.textContent=' · Company profile';
       const h=[...document.querySelectorAll('.panel h2')].find(x=>x.textContent==='About this contractor'); if (h) h.textContent='About this company';
+      if (profile.companyPhone) { const dl=document.querySelector('.facts'); const ph=profile.companyPhone; const f=document.createElement('div'); f.className='fact'; f.innerHTML='<dt>Phone</dt><dd><a></a></dd>'; const a=f.querySelector('a'); a.href='tel:+1'+ph; a.textContent='('+ph.slice(0,3)+') '+ph.slice(3,6)+'-'+ph.slice(6); a.style.cssText='color:#1d4ed8;font-weight:800;text-decoration:none'; dl.append(f); }
       if (profile.companyAddress) { const dl=document.querySelector('.facts'); const f=document.createElement('div'); f.className='fact'; f.innerHTML='<dt>Address</dt><dd></dd>'; f.querySelector('dd').textContent=profile.companyAddress; dl.append(f); }
     }
     document.getElementById('rating-label').textContent = profile.ratingLabel || 'Rating';
@@ -299,6 +300,7 @@ const availBadge=(from,to)=>{const s=document.createElement('span');s.className=
       call.addEventListener('click', async (event) => {
         event.preventDefault();
         try {
+          if (profile.companyPhone) { window.TexContactTracking?.record('call'); window.location.href = 'tel:+1' + profile.companyPhone; return; }
           let token = await TexAuth.getAccessToken();
           if (!token) { if (!(await TexQuickSignup.require({ name: profile.name || '' }))) return; token = await TexAuth.getAccessToken(); if (!token) return; }
           const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_contractor_phone`, { method:'POST', headers:{ apikey:SUPABASE_KEY, Authorization:`Bearer ${token}`, 'Content-Type':'application/json' }, body:JSON.stringify({p_service_id:profile.id}) });

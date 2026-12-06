@@ -49,6 +49,7 @@
     .provider.is-company .provider-contact-icon{background:#1d4ed8!important;border-color:#1d4ed8!important;color:#fff!important}
     .provider.is-company .profile-button{border-color:#1d4ed8!important;color:#1d4ed8!important;background:#fff!important}
     .provider.is-company .text-button{background:#1d4ed8!important}
+    .tc-co-phone{display:inline-block;margin:4px 0 0;color:#1d4ed8;font-weight:800;font-size:1rem;text-decoration:none}
     .tc-co-addr{margin:3px 0 0;color:#475569;font-size:.86rem}
     .tc-co-empty{padding:22px;border:1px dashed #cbd5e1;border-radius:16px;background:#fff;text-align:center;color:#334155}
     .tc-co-empty strong{display:block;color:#0f172a;font-size:1.05rem;margin-bottom:6px}
@@ -379,6 +380,7 @@
         card.classList.add('is-company');
         status.textContent = '🏢 COMPANY';
         if (!provider.profile_photo_path) { const ini = String(provider.display_name || '').replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(w => w && !/^(co|llc|inc|the|and|of)$/i.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '🏢'; avatar.replaceChildren(); avatar.removeAttribute('style'); avatar.className = 'avatar tc-co-ini'; avatar.textContent = ini; }
+        if (provider.company_phone) { const ph = String(provider.company_phone).replace(/\D/g, '').slice(-10); const fp = ph.length === 10 ? '(' + ph.slice(0,3) + ') ' + ph.slice(3,6) + '-' + ph.slice(6) : ph; const pl = document.createElement('a'); pl.className = 'tc-co-phone'; pl.href = 'tel:+1' + ph; pl.textContent = '📞 ' + fp; pl.addEventListener('click', () => { try { window.TexContactTracking?.record('call'); } catch (_) {} }); main.append(pl); }
         if (provider.company_address) { const ad = document.createElement('p'); ad.className = 'tc-co-addr'; ad.textContent = '📍 ' + provider.company_address; main.append(ad); }
       }
       { const pb = window.texPriceBadge && texPriceBadge(provider); if (pb) main.append(pb); }
@@ -418,7 +420,7 @@
       profileButton.href = `profile.html?${profileParams.toString()}`;
       const identity = document.createElement('div');
       identity.className = 'provider-identity';
-      identity.append(avatar, contactIcons(provider.display_name, () => getContractorPhone(provider.id, provider.display_name), textButton, provider.id, provider.contact_methods, provider.account_type === 'company', !!provider.company_text));
+      identity.append(avatar, contactIcons(provider.display_name, provider.company_phone ? (async () => String(provider.company_phone)) : () => getContractorPhone(provider.id, provider.display_name), textButton, provider.id, provider.contact_methods, provider.account_type === 'company', !!provider.company_text));
       actions.append(profileButton, textButton);
       if (provider.account_type === 'company') { if (!provider.company_text) textButton.remove(); else { textButton.textContent = 'Text this company'; textButton.addEventListener('click', () => setTimeout(() => { if (textButton.textContent === 'Text this contractor') textButton.textContent = 'Text this company'; }, 50)); } }
       const reportButton = document.createElement('button');
@@ -460,7 +462,7 @@
     const habloBadge=()=>{const s=document.createElement('span');s.className='hablo';s.setAttribute('lang','es');s.title='This provider speaks Spanish';s.innerHTML='<svg class="mxf" viewBox="0 0 30 20" width="27" height="18" aria-hidden="true"><rect width="10" height="20" fill="#006847"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce1126"/><circle cx="15" cy="10" r="3.2" fill="#8c5a2b"/><circle cx="15" cy="10" r="1.6" fill="#3f7d3a"/></svg><b>Hablo</b> <em>español</em>';return s;};
     async function loadProviders() {
       try {
-        const query = new URLSearchParams({ select: 'id,display_name,years,city,state,service,about,profile_photo_path,work_photo_paths,created_at,speaks_spanish,avail_from,avail_to,insured,licensed,background_check,price_type,price_amount,work_type,contact_methods,account_type,company_address,company_text', is_published: 'eq.true', order: 'created_at.desc,id.asc' });
+        const query = new URLSearchParams({ select: 'id,display_name,years,city,state,service,about,profile_photo_path,work_photo_paths,created_at,speaks_spanish,avail_from,avail_to,insured,licensed,background_check,price_type,price_amount,work_type,contact_methods,account_type,company_address,company_text,company_phone', is_published: 'eq.true', order: 'created_at.desc,id.asc' });
         if (service !== 'Local service') query.set('service', `eq.${service}`);
         if (state) query.set('state', `ilike.${state}`);
         // The public submissions endpoint must not prevent approved imports from loading.
