@@ -510,3 +510,6 @@ body.rq-mode .welcome{display:none}
 .core.rqbig{background:#EEF3FB!important;border-color:transparent!important;box-shadow:none!important}
 body.rq-mode .req-in{background:#EEF3FB;border-color:transparent;box-shadow:none}
 .core.rqbig .rq-zip input,.core.rqbig #s-rq .rq-home,.core.rqbig #rq-back{background:#fff}
+
+#req .pref.off{opacity:.35;pointer-events:none}
+#req .agree.land{justify-content:center;font-weight:700}

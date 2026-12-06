@@ -750,7 +750,16 @@
   });
   function pickIn(sel, attr, val) { document.querySelectorAll(sel).forEach(function (b) { var on = b.dataset[attr] === String(val); b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }); }
   document.querySelectorAll('[data-cnt]').forEach(function (b) { b.addEventListener('click', function () { st.cnt = +b.dataset.cnt; pickIn('[data-cnt]', 'cnt', st.cnt); }); });
-  document.querySelectorAll('[data-pref]').forEach(function (b) { b.addEventListener('click', function () { st.pref = b.dataset.pref; pickIn('[data-pref]', 'pref', st.pref); }); });
+  document.querySelectorAll('[data-pref]').forEach(function (b) { b.addEventListener('click', function () { if ($('req-land').checked) return; st.pref = b.dataset.pref; pickIn('[data-pref]', 'pref', st.pref); }); });
+  // owner 12-05 20:19: a landline is the customer's own choice -> call only; a landline gets no text code, so he signs in with email
+  function landSync() {
+    var on = $('req-land').checked;
+    if (on) { st.pref = 'call'; pickIn('[data-pref]', 'pref', 'call'); }
+    document.querySelectorAll('[data-pref]').forEach(function (b) { b.classList.toggle('off', on && b.dataset.pref !== 'call'); });
+    show('req-email', on && !(session && session.access_token));
+  }
+  $('req-land').addEventListener('change', landSync);
+  var REQ_DRAFT = 'prosring_req_draft';
   function openReq() {
     hideNudge(); closeProf(); setTimeout(function () { hintFor('req'); }, 50);
     var needWhere = st.step === 'rq' || !st.service || !st.zip || !st.city;
@@ -759,7 +768,7 @@
     $('req-sub').textContent = needWhere ? 'Pros near you will see it.' : (LABEL[st.service] || st.service) + ' · ' + st.city + ', ' + st.state;
     $('req-phone').value = fmtPhone(myPhone() || load('prosring_phone') || '');
     show('req-fields', true); show('req-code', false); $('req-msg').textContent = ''; $('req-go').textContent = 'Post';
-    renderSlots(); show('req', true); $('core').classList.add('away'); show('orbit-wrap', false);
+    renderSlots(); show('req', true); $('core').classList.add('away'); show('orbit-wrap', false); landSync();
     track('pr_req_open');
   }
   function closeReq() { hintT.forEach(clearTimeout); hideHint(); show('req', false); $('core').classList.remove('away'); show('orbit-wrap', st.step !== 'rq' && ring.list.length > 0); if (st.step === 'rq') show('rq-wrap', RQ.shown.length > 0); }
@@ -793,7 +802,8 @@
     var codeStep = !$('req-code').hidden;
     if (!codeStep) {
       reqPhone = e164($('req-phone').value);
-      if (!reqPhone) { msg.textContent = 'Enter your 10-digit mobile number.'; $('req-phone').focus(); return; }
+      var land = $('req-land').checked;
+      if (!reqPhone) { msg.textContent = land ? 'Enter your 10-digit phone number.' : 'Enter your 10-digit mobile number.'; $('req-phone').focus(); return; }
       if ($('note').value.trim().length < 3) { msg.textContent = 'Say in a few words what happened.'; $('note').focus(); return; }
       if (!$('req-where').hidden) {
         var svc0 = $('req-svc').value, z0 = digits($('req-zip').value).slice(0, 5);
@@ -804,6 +814,24 @@
         st.service = svc0; st.zip = z0; st.city = v0.city; st.state = v0.state; st.lat = v0.lat; st.lng = v0.lng; store('prosring_zip', z0);
       }
       if (!agreed('req-agree', 'req-agree-l', msg)) return;
+      if (land) {
+        st.pref = 'call';
+        if (!(await token())) {
+          var em = $('req-email').value.trim();
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { show('req-email', true); msg.textContent = 'A landline cannot get a text code. Enter your email and we send you a sign-in link.'; $('req-email').focus(); return; }
+          btn.disabled = true;
+          try {
+            store(REQ_DRAFT, { at: Date.now(), service: st.service, zip: st.zip, city: st.city, state: st.state, lat: st.lat, lng: st.lng, note: $('note').value, phone: $('req-phone').value, cnt: st.cnt, fromRq: st.step === 'rq' });
+            await sendEmailLink(em);
+            msg.className = 'msg good'; msg.textContent = 'Check your email and tap the link. Your request will be ready to post.';
+          } catch (err2) { msg.textContent = err2.message; }
+          finally { btn.disabled = false; }
+          return;
+        }
+        btn.disabled = true;
+        try { await postRequest(); } catch (err3) { msg.textContent = err3.message; } finally { btn.disabled = false; }
+        return;
+      }
     }
     btn.disabled = true;
     try {
@@ -1188,6 +1216,16 @@
   (async function () {
     if (!(await captureLinkSession())) return;
     var r = load(RESUME_KEY, true); store(RESUME_KEY, null);
+    var d = load(REQ_DRAFT, true); store(REQ_DRAFT, null);
+    if (d && Date.now() - d.at < 3600e3) { // landline customer came back from the email link: his request form is ready
+      st.service = d.service; st.zip = d.zip; st.city = d.city; st.state = d.state; st.lat = d.lat; st.lng = d.lng; st.cnt = d.cnt || st.cnt;
+      if (d.fromRq) { try { enterRequests(false); } catch (_) {} }
+      openReq();
+      $('note').value = d.note || ''; $('req-phone').value = d.phone || ''; $('req-land').checked = true; $('req-agree').checked = true; landSync();
+      try { pickIn('[data-cnt]', 'cnt', st.cnt); } catch (_) {}
+      $('req-msg').className = 'msg good'; $('req-msg').textContent = 'You are signed in. Tap Post to send your request.';
+      return;
+    }
     if (r && r.service && Date.now() - r.at < 3600e3) {
       if (r.zip) $('zip').value = r.zip;
       pickService(r.service); await checkZip();
