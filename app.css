@@ -563,3 +563,6 @@ body.pgrid .pg-sub{display:block;margin:4px 0 12px;text-align:center;font:900 19
 body.pgrid .pg-sub b{background:linear-gradient(90deg,#1D4ED8,#22C55E);-webkit-background-clip:text;background-clip:text;color:transparent}
 body.pgrid #s-issue .q{display:none}
 @media (max-width:380px){body.pgrid .pg-title{font-size:27px}body.pgrid .pg-sub{font-size:17px;margin-bottom:10px}}
+/* owner 12-05 21:06: buttons get a very light blue-to-green fill (our ring colours) so they stand out from the panel */
+body.pgrid .chip{background:linear-gradient(135deg,#E8F1FF 0%,#EAF7FF 45%,#E6F8EE 100%);border-color:#1E3A8A}
+body.pgrid .chip:active{background:linear-gradient(135deg,#CFE1FF,#CDEFDB)}
