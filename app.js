@@ -568,7 +568,7 @@
         avEl.style.animationDelay = (i * 0.21) + 's';
         try { TexStateAvatar.apply(avEl, { name: p.name, state: p.state, photoUrl: p.photo, service: p.service, key: p.kind + p.id }); } catch (_) {}
         c.appendChild(avEl);
-        if (p.tier === 0) { var bd = document.createElement('i'); bd.className = 'badge'; bd.title = 'Signed up on TexContractor'; bd.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>'; c.appendChild(bd); }
+        if (p.tier === 0) { var bd = document.createElement('i'); bd.className = 'badge'; bd.title = 'Signed up on ProsRing'; bd.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>'; c.appendChild(bd); }
         b.appendChild(c);
         b.addEventListener('click', function () { selectPro(p); });
         orbit.appendChild(b); p.el = b;
@@ -613,10 +613,9 @@
     return digits(await rpc('texcontractor_imported_phone', { p_id: p.id }, true));
   }
   function smsBody(p) {
-    var person = p.kind === 's' && p.tier === 0;
-    var who = person ? String(p.name).trim().split(/\s+/)[0] : p.name;
-    // owner 12-03: same one-tap wording as TexContractor, no emoji, nothing to fill in
-    return 'Hi ' + who + ',\nI saw your ' + (LABEL[p.service] || p.service) + ' service on ProsRing (TexContractor).\n\nI have a project' + (st.zip ? ' in ' + st.zip : '') + ' and would like an estimate.\nIf you\'re interested, text me back or call me. Thanks!';
+    // owner 12-05 18:29: brand first, no TexContractor, short; the customer adds the details
+    var svc = String(LABEL[p.service] || p.service).toLowerCase();
+    return 'ProsRing.com\nHi, I\'m looking for ' + svc + ' and need an estimate.';
   }
   async function contact(how) {
     var p = st.sel; if (!p) return;
