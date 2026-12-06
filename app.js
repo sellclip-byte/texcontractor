@@ -840,6 +840,8 @@
       var land = $('req-land').checked;
       if (!reqPhone) { msg.textContent = land ? 'Enter your 10-digit phone number.' : 'Enter your 10-digit mobile number.'; $('req-phone').focus(); return; }
       if ($('note').value.trim().length < 3) { msg.textContent = 'Say in a few words what happened.'; $('note').focus(); return; }
+      if (st.photos.length < 3) { msg.textContent = 'Add at least 3 photos of the job, so pros can see it.'; try { $('slots').scrollIntoView({ block: 'center' }); } catch (_) {} return; }
+      if (askVal() === 'budget' && !digits(($('req-budget') || {}).value || '')) { msg.textContent = 'Enter your budget, or pick Send me prices.'; $('req-budget').focus(); return; }
       if (!$('req-where').hidden) {
         var svc0 = $('req-svc').value, z0 = digits($('req-zip').value).slice(0, 5);
         if (!svc0) { msg.textContent = 'Pick what you need.'; $('req-svc').focus(); return; }
