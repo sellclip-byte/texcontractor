@@ -247,7 +247,8 @@
   var ring = { list: [], all: [], page: 0, states: [], token: 0 };
 
   function go(step) {
-    ['s-issue', 's-zip', 's-ring', 's-auth', 's-done'].forEach(function (s) { show(s, s === 's-' + step); });
+    ['s-issue', 's-zip', 's-ring', 's-auth', 's-done', 's-rq'].forEach(function (s) { show(s, s === 's-' + step); });
+    if (step !== 'rq') { try { show('rq-wrap', false); document.body.classList.remove('rq-mode'); } catch (_) {} }
     st.step = step;
     try { $('trades').classList.toggle('off', /^(ring|auth|done)$/.test(step)); } catch (_) {}
     try { if (!dims.mobile) layout(); } catch (_) {}
@@ -747,13 +748,16 @@
   document.querySelectorAll('[data-pref]').forEach(function (b) { b.addEventListener('click', function () { st.pref = b.dataset.pref; pickIn('[data-pref]', 'pref', st.pref); }); });
   function openReq() {
     hideNudge(); closeProf(); setTimeout(function () { hintFor('req'); }, 50);
-    $('req-sub').textContent = (LABEL[st.service] || st.service) + ' · ' + st.city + ', ' + st.state;
+    var needWhere = st.step === 'rq' || !st.service || !st.zip || !st.city;
+    show('req-where', needWhere);
+    if (needWhere) { var rs = $('req-svc'); if (rs.options.length < 2) SERVICES.slice().sort(function (a, b) { return a[1].localeCompare(b[1]); }).forEach(function (x) { var o = document.createElement('option'); o.value = x[0]; o.textContent = x[1]; rs.appendChild(o); }); if (st.service) rs.value = st.service; $('req-zip').value = $('rq-zip').value || load('prosring_zip') || ''; }
+    $('req-sub').textContent = needWhere ? 'Pros near you will see it.' : (LABEL[st.service] || st.service) + ' · ' + st.city + ', ' + st.state;
     $('req-phone').value = fmtPhone(myPhone() || load('prosring_phone') || '');
     show('req-fields', true); show('req-code', false); $('req-msg').textContent = ''; $('req-go').textContent = 'Post';
     renderSlots(); show('req', true); $('core').classList.add('away'); show('orbit-wrap', false);
     track('pr_req_open');
   }
-  function closeReq() { hintT.forEach(clearTimeout); hideHint(); show('req', false); $('core').classList.remove('away'); show('orbit-wrap', ring.list.length > 0); }
+  function closeReq() { hintT.forEach(clearTimeout); hideHint(); show('req', false); $('core').classList.remove('away'); show('orbit-wrap', st.step !== 'rq' && ring.list.length > 0); if (st.step === 'rq') show('rq-wrap', RQ.shown.length > 0); }
   document.querySelectorAll('[data-open-req]').forEach(function (b) { b.addEventListener('click', openReq); });
   $('req-x').addEventListener('click', closeReq);
 
@@ -786,6 +790,14 @@
       reqPhone = e164($('req-phone').value);
       if (!reqPhone) { msg.textContent = 'Enter your 10-digit mobile number.'; $('req-phone').focus(); return; }
       if ($('note').value.trim().length < 3) { msg.textContent = 'Say in a few words what happened.'; $('note').focus(); return; }
+      if (!$('req-where').hidden) {
+        var svc0 = $('req-svc').value, z0 = digits($('req-zip').value).slice(0, 5);
+        if (!svc0) { msg.textContent = 'Pick what you need.'; $('req-svc').focus(); return; }
+        if (z0.length < 5) { msg.textContent = 'Enter your ZIP code.'; $('req-zip').focus(); return; }
+        var v0 = null; try { v0 = await zipLookup(z0); } catch (_) {}
+        if (!v0) { msg.textContent = 'We could not find this ZIP code.'; $('req-zip').focus(); return; }
+        st.service = svc0; st.zip = z0; st.city = v0.city; st.state = v0.state; st.lat = v0.lat; st.lng = v0.lng; store('prosring_zip', z0);
+      }
       if (!agreed('req-agree', 'req-agree-l', msg)) return;
     }
     btn.disabled = true;
@@ -827,7 +839,7 @@
   var proc = { ok: false, timers: [] };
   function startProc() {
     proc.ok = false; proc.timers.forEach(clearTimeout); proc.timers = [];
-    $('core').classList.add('away'); show('orbit-wrap', false); show('proc', true); $('proc').classList.remove('done');
+    $('core').classList.add('away'); show('orbit-wrap', false); show('rq-wrap', false); show('proc', true); $('proc').classList.remove('done');
     var msgs = ['It’s going through…', 'Processing your request inside the system…', 'Matching the ' + st.cnt + ' closest pros…', 'When a pro ' + (st.pref === 'call' ? 'calls' : st.pref === 'text' ? 'texts' : 'texts or calls') + ' you, please pick up your phone.', 'Done. Your request is in the system.', 'Thank you! Let us know when a pro reaches you, so the system stops sending you reminders.'];
     var el = $('proc-msg'), bar = $('proc-bar'); bar.style.width = '0';
     var k = 0;
@@ -845,6 +857,7 @@
   }
   function endProc() {
     show('proc', false); $('core').classList.remove('away'); clearRing(); stage.classList.remove('paused');
+    if (st.reqFromRq) { st.reqFromRq = false; $('issue').value = ''; st.service = ''; enterRequests(false); return; }
     $('issue').value = ''; st.service = ''; go('issue');
   }
   // if the post fails, show it inside the processing circle
@@ -937,7 +950,112 @@
 
   // ---------- start ----------
   var savedZip = load('prosring_zip'); if (savedZip) { $('zip').value = savedZip; }
+
+  // ---------- requests (owner 12-05): same circle, open requests orbit outside, pros contact as the customer chose ----------
+  var RQ = { list: [], shown: [], sel: null, zip: null };
+  var RQ_BUCKET_URL = SB + '/storage/v1/object/public/' + REQ_BUCKET + '/';
+  function rqPhoto(p) { return p ? RQ_BUCKET_URL + String(p).split('/').map(encodeURIComponent).join('/') : ''; }
+  function rqZip(r) { var m = String(r.body || '').match(/ZIP:\s*(\d{5})/); return m ? m[1] : ''; }
+  function rqBody(r) { return String(r.body || '').replace(/\n*\s*ZIP:\s*\d{5}.*$/s, '').replace(/\s*·\s*via ProsRing\s*$/i, '').trim(); }
+  async function rqCount() {
+    try { var n = await api('/rest/v1/rpc/texcontractor_requests_open_count', { method: 'POST', headers: authHeaders(), body: '{}' }); n = +(Array.isArray(n) ? n[0] : n) || 0; $('pb-req').classList.toggle('live', n > 0); return n; } catch (_) { return 0; }
+  }
+  async function rqLoad() {
+    var t = ''; try { t = await token(); } catch (_) {}
+    var rows = []; try { rows = await api('/rest/v1/rpc/texcontractor_requests_list', { method: 'POST', headers: authHeaders(t), body: JSON.stringify({ p_limit: 60, p_offset: 0 }) }) || []; } catch (_) { rows = []; }
+    RQ.list = rows; return rows;
+  }
+  function rqLabel(r) { return (LABEL[r.service] || r.service) + ' · ' + r.city + ', ' + r.state; }
+  function rqPlace() {
+    var wrap = $('rq-orbit'); wrap.innerHTML = '';
+    var list = RQ.shown, n = list.length; if (!n) { show('rq-wrap', false); return; }
+    var S = dims.S, sz = dims.mobile ? 50 : 66, r = dims.C / 2 + (dims.mobile ? 0 : dims.band) + 16 + sz / 2;
+    if (r + sz / 2 > S / 2) r = S / 2 - sz / 2 - 2;
+    list.forEach(function (q, i) {
+      var a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(n, 1) + (n === 1 ? Math.PI / 5 : 0);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pro rqb';
+      b.style.setProperty('--sz', sz + 'px'); b.style.left = (S / 2 + r * Math.cos(a)) + 'px'; b.style.top = (S / 2 + r * Math.sin(a)) + 'px';
+      b.style.animationDelay = (0.1 + i * 0.06) + 's';
+      var c = document.createElement('span'); c.className = 'counter';
+      var im = document.createElement('img'); im.alt = ''; var ph = (Array.isArray(q.photo_paths) && q.photo_paths[0]) ? rqPhoto(q.photo_paths[0]) : '';
+      im.src = ph || ('img/fig-' + (FIG[q.service] || 'handyman') + '.webp'); if (!ph) im.className = 'fig';
+      c.appendChild(im);
+      var tip = document.createElement('em'); tip.className = 'rq-tip'; tip.textContent = rqLabel(q) + (rqZip(q) ? ' ' + rqZip(q) : ''); c.appendChild(tip);
+      b.appendChild(c); b.setAttribute('aria-label', 'Request: ' + rqLabel(q));
+      b.addEventListener('click', function (e) { e.stopPropagation(); rqOpen(q); });
+      wrap.appendChild(b); q.el = b;
+    });
+    show('rq-wrap', true);
+  }
+  function rqFilter() {
+    var z = RQ.zip;
+    if (!z) { RQ.shown = RQ.list.slice(); return; }
+    RQ.shown = RQ.list.filter(function (q) { var g = geoCache[(q.state + '|' + q.city).toLowerCase()]; if (!g || !g.length) return q.state === z.state; return Math.min.apply(null, g.map(function (p) { return miles(z.lat, z.lng, p[0], p[1]); })) <= 75; });
+  }
+  function rqHome() {
+    RQ.sel = null; show('rq-one', false); show('rq-home', true); stage.classList.remove('paused');
+    RQ.list.forEach(function (q) { if (q.el) q.el.classList.remove('on', 'dim'); });
+    var n = RQ.shown.length;
+    $('rq-count').textContent = n ? n + ' open' : ''; show('rq-count', n > 0);
+    $('rq-hint').textContent = n ? 'Homeowners posted a job. Point at one to see where. Tap to read.' : (RQ.zip ? 'No open requests near ' + RQ.zip.city + ' right now. Post yours free, pros near you will see it.' : 'Pros near you are waiting. Post your request free.');
+  }
+  function rqOpen(q) {
+    RQ.sel = q; stage.classList.add('paused');
+    RQ.list.forEach(function (x) { if (x.el) { x.el.classList.toggle('on', x === q); x.el.classList.toggle('dim', x !== q); } });
+    $('rq-chip').textContent = rqLabel(q) + (rqZip(q) ? ' ' + rqZip(q) : '');
+    $('rq-title').textContent = q.title || (LABEL[q.service] || q.service);
+    var body = rqBody(q); $('rq-body').textContent = body && body !== q.title ? body : ''; $('rq-body').hidden = !$('rq-body').textContent;
+    var ph = $('rq-ph'); ph.innerHTML = '';
+    (Array.isArray(q.photo_paths) ? q.photo_paths : []).slice(0, 4).forEach(function (p) { var im = document.createElement('img'); im.src = rqPhoto(p); im.alt = 'Photo'; im.addEventListener('click', function (e) { e.stopPropagation(); var on = im.classList.contains('zoom'); ph.querySelectorAll('img').forEach(function (x) { x.classList.remove('zoom'); }); if (!on) im.classList.add('zoom'); }); ph.appendChild(im); });
+    ph.hidden = !ph.children.length;
+    show('rq-text', !!q.contact_text); show('rq-call', !!q.contact_call);
+    $('rq-note').textContent = q.contact_text && q.contact_call ? 'The customer asked for a text or a call. Pros confirm their phone once.' : q.contact_call ? 'The customer asked for a call. Pros confirm their phone once.' : 'The customer asked for a text. Pros confirm their phone once.';
+    show('rq-home', false); show('rq-one', true);
+  }
+  async function rqContact(how) {
+    var q = RQ.sel; if (!q) return; var note = $('rq-note');
+    var t = ''; try { t = await token(); } catch (_) {}
+    if (!t) { note.innerHTML = 'Only pros listed on ProsRing can contact customers. <a href="/join?from=request">Get in the ring</a> (free), then come back.'; return; }
+    var row = null; try { row = await rpc('texcontractor_request_get', { p_request_id: q.id }, true); row = Array.isArray(row) ? row[0] : row; } catch (_) {}
+    var ph = row && row.phone ? digits(row.phone) : '';
+    if (!ph) { note.innerHTML = 'Only pros listed on ProsRing can contact customers. <a href="/join?from=request">Add yourself free</a> with this phone, then come back.'; return; }
+    if (ph.length === 11 && ph[0] === '1') ph = ph.slice(1);
+    var msg = 'Hi, I saw your request on ProsRing: ' + (q.title || LABEL[q.service] || q.service) + '. I can help. When is a good time?';
+    if (how === 'call') location.href = 'tel:+1' + ph;
+    else location.href = 'sms:+1' + ph + (/(iPhone|iPad|iPod)/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(msg);
+    note.textContent = (how === 'call' ? 'Calling ' : 'Text ') + fmtPhone(ph) + (isPhone ? '' : ' from your phone.');
+  }
+  $('rq-text').addEventListener('click', function (e) { e.stopPropagation(); rqContact('text'); });
+  $('rq-call').addEventListener('click', function (e) { e.stopPropagation(); rqContact('call'); });
+  $('rq-back').addEventListener('click', function (e) { e.stopPropagation(); rqHome(); });
+  document.addEventListener('click', function (e) { if (st.step !== 'rq' || !RQ.sel) return; var t = e.target; if (!t || !t.closest || t.closest('#rq-one, .rqb, button, a, input, select, textarea, header, footer, .tnav')) return; rqHome(); });
+  async function rqNear() {
+    var z = digits($('rq-zip').value).slice(0, 5); $('rq-zip').value = z; var area = $('rq-area');
+    if (z.length < 5) { RQ.zip = null; area.textContent = ''; rqFilter(); rqPlace(); rqHome(); return; }
+    var v = null; try { v = await zipLookup(z); } catch (_) {}
+    if (!v) { area.className = 'area bad'; area.textContent = 'We could not find this ZIP code.'; return; }
+    area.className = 'area'; area.textContent = '📍 ' + v.city + ', ' + v.state; store('prosring_zip', z);
+    RQ.zip = v; await Promise.race([Promise.all(RQ.list.map(function (q) { return cityGeo(q.city, q.state); })), sleep(2500)]);
+    rqFilter(); rqPlace(); rqHome();
+  }
+  $('rq-near').addEventListener('click', rqNear);
+  $('rq-zip').addEventListener('keydown', function (e) { if (e.key === 'Enter') rqNear(); });
+  $('rq-post').addEventListener('click', function (e) { e.stopPropagation(); st.reqFromRq = true; openReq(); });
+  async function enterRequests(push) {
+    try { clearRing(); } catch (_) {}
+    show('orbit-wrap', false); document.body.classList.add('rq-mode');
+    if (push) { try { history.pushState({ rq: 1 }, '', '/?requests'); } catch (_) {} }
+    go('rq'); rqHome(); $('rq-hint').textContent = 'Loading requests…';
+    var sz = load('prosring_zip'); if (sz && !$('rq-zip').value) $('rq-zip').value = sz;
+    await rqLoad(); RQ.zip = null; rqFilter(); rqPlace(); rqHome(); rqCount();
+    track('pr_view');
+  }
+  $('pb-req').addEventListener('click', function (e) { e.preventDefault(); enterRequests(true); });
+  window.addEventListener('popstate', function () { if (/[?&]requests/.test(location.search)) enterRequests(false); else if (st.step === 'rq') { go('issue'); } });
+  window.addEventListener('resize', function () { if (st.step === 'rq') setTimeout(rqPlace, 120); });
+
   layout(); renderProfile(); go('issue');
+  rqCount(); if (/[?&]requests\b/.test(location.search)) setTimeout(function () { enterRequests(false); }, 0);
   (function () { var done = false, evs = isPhone ? ['pointerdown', 'scroll', 'keydown', 'touchstart'] : ['pointermove', 'pointerdown', 'keydown', 'wheel'];
     function fire() { if (done) return; done = true; evs.forEach(function (e) { removeEventListener(e, fire, true); }); track('pr_view'); }
     evs.forEach(function (e) { addEventListener(e, fire, true); }); })();
