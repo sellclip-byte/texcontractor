@@ -356,7 +356,10 @@
     $('zip-issue').textContent = LABEL[svc] || svc;
     track('pr_issue', { service: svc });
     go('zip');
-    if (/^\d{5}$/.test($('zip').value)) checkZip();
+    if (/^\d{5}$/.test($('zip').value)) {
+      var quick = st.quick; st.quick = false;
+      checkZip().then(function () { if (quick && !$('show-btn').disabled) $('show-btn').click(); });
+    }
   }
   $('issue').addEventListener('focus', openDd);
   $('issue').addEventListener('input', openDd);
@@ -401,7 +404,7 @@
   $('zip').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !$('show-btn').disabled) $('show-btn').click(); });
   $('show-btn').addEventListener('click', function () { track('pr_zip', { service: st.service, state: st.state }); startRing(); });
   document.querySelectorAll('[data-back]').forEach(function (b) {
-    b.addEventListener('click', function () { clearRing(); if (b.dataset.back === 'issue') { $('issue').value = ''; go('issue'); } else go('zip'); });
+    b.addEventListener('click', function () { clearRing(); if (b.dataset.back === 'issue') { st.quick = !!b.dataset.quick; $('issue').value = ''; go('issue'); } else go('zip'); });
   });
 
   // ---------- 3. ring of real pros ----------
@@ -436,7 +439,7 @@
   var NEIGHBORS = {AL:'FL GA MS TN',AZ:'CA NV UT NM CO',AR:'LA MS TN MO OK TX',CA:'OR NV AZ',CO:'WY NE KS OK NM AZ UT',CT:'NY MA RI',DE:'MD PA NJ',DC:'MD VA',FL:'AL GA',GA:'FL AL TN NC SC',ID:'WA OR NV UT WY MT',IL:'WI IA MO KY IN',IN:'IL MI OH KY',IA:'MN WI IL MO NE SD',KS:'NE MO OK CO',KY:'IL IN OH WV VA TN MO',LA:'TX AR MS',ME:'NH',MD:'VA WV PA DE DC',MA:'RI CT NY VT NH',MI:'WI IN OH',MN:'ND SD IA WI',MS:'LA AR TN AL',MO:'IA IL KY TN AR OK KS NE',MT:'ID WY SD ND',NE:'SD IA MO KS CO WY',NV:'CA OR ID UT AZ',NH:'ME MA VT',NJ:'NY PA DE',NM:'AZ UT CO OK TX',NY:'PA NJ CT MA VT',NC:'VA TN GA SC',ND:'MN SD MT',OH:'PA WV KY IN MI',OK:'KS MO AR TX NM CO',OR:'WA ID NV CA',PA:'NY NJ DE MD WV OH',RI:'CT MA',SC:'NC GA',SD:'ND MN IA NE WY MT',TN:'KY VA NC GA AL MS AR MO',TX:'NM OK AR LA',UT:'ID WY CO NM AZ NV',VT:'NY NH MA',VA:'MD DC WV KY TN NC',WA:'ID OR',WV:'OH PA MD VA KY',WI:'MN IA IL MI',WY:'MT SD NE CO UT ID'};
   async function loadPros(state) {
     var svc = st.service;
-    var a = fetchAll('texcontractor_public_services', { select: 'id,owner_id,display_name,years,city,state,service,profile_photo_path,speaks_spanish,avail_from,avail_to', is_published: 'eq.true', service: 'eq.' + svc, state: 'ilike.' + state, order: 'created_at.desc' }).catch(function () { return []; });
+    var a = fetchAll('texcontractor_public_services', { select: 'id,owner_id,display_name,years,city,state,service,about,profile_photo_path,work_photo_paths,speaks_spanish,avail_from,avail_to', is_published: 'eq.true', service: 'eq.' + svc, state: 'ilike.' + state, order: 'created_at.desc' }).catch(function () { return []; });
     var b = fetchAll('texcontractor_approved_imported_directory', { select: 'id,business_name,city,state,service,speaks_spanish', service: 'eq.' + svc, state: 'ilike.' + state, order: 'id.asc' }).catch(function () { return []; });
     var res = await Promise.all([a, b]);
     var blocked = new Set((load('texcontractor-blocked-providers', true) || []).map(String));
@@ -444,7 +447,7 @@
     res[0].forEach(function (p) {
       if (blocked.has(String(p.id))) return;
       var imported = IMPORT_OWNERS.some(function (o) { return String(p.owner_id || '').indexOf(o) === 0; });
-      pros.push({ kind: 's', id: p.id, name: p.display_name || 'Local pro', city: p.city || '', state: p.state || state, service: p.service, photo: mediaUrl(p.profile_photo_path), tier: imported ? 1 : 0, es: !!p.speaks_spanish, af: p.avail_from, at: p.avail_to });
+      pros.push({ kind: 's', id: p.id, name: p.display_name || 'Local pro', city: p.city || '', state: p.state || state, service: p.service, photo: mediaUrl(p.profile_photo_path), tier: imported ? 1 : 0, es: !!p.speaks_spanish, af: p.avail_from, at: p.avail_to, about: p.about || '', work: (Array.isArray(p.work_photo_paths) ? p.work_photo_paths : []).slice(0, 4).map(mediaUrl) });
     });
     res[1].forEach(function (p) {
       if (blocked.has(String(p.id))) return;
@@ -590,10 +593,30 @@
     stage.classList.add('paused');
     $('sel-name').textContent = p.name;
     $('sel-sub').textContent = (LABEL[p.service] || p.service) + ' · ' + p.city + (p.mi < 200 ? ' · ' + (p.mi < 1.5 ? 'about 1 mi' : Math.round(p.mi) + ' mi') : '') + (p.es ? ' · Habla español' : '');
+    // owner 12-05: bigger card inside the circle: photo, short about, up to 4 work photos (hover / tap to zoom)
+    var av = $('sel-av'); if (p.photo) { av.src = p.photo; av.hidden = false; } else { av.removeAttribute('src'); av.hidden = true; }
+    var ab = shortAbout(p.about); $('sel-about').textContent = ab; $('sel-about').hidden = !ab;
+    var ph = $('sel-ph'); ph.innerHTML = '';
+    (p.work || []).forEach(function (u) { var im = document.createElement('img'); im.src = u; im.alt = 'Work photo'; im.loading = 'lazy'; im.addEventListener('click', function (e) { e.stopPropagation(); var on = im.classList.contains('zoom'); ph.querySelectorAll('img').forEach(function (x) { x.classList.remove('zoom'); }); if (!on) im.classList.add('zoom'); }); ph.appendChild(im); });
+    ph.hidden = !(p.work && p.work.length);
+    $('ring-sel').classList.toggle('rich', !!(p.photo || ab || (p.work && p.work.length)));
     show('ring-pick', false); show('ring-none', false); show('ring-sel', true);
     if (st.step !== 'ring') go('ring');
     track('pr_pick', { tier: p.tier });
   }
+  function shortAbout(a) {
+    a = String(a || '').replace(/\s+/g, ' ').trim();
+    if (!a || /^Contact .{1,80} directly for /i.test(a)) return '';
+    if (a.length <= 90) return a;
+    var cut = a.slice(0, 90); var sp = cut.lastIndexOf(' '); return (sp > 50 ? cut.slice(0, sp) : cut).replace(/[,.;:\-]+$/, '') + '…';
+  }
+  // owner 12-05: a click on the empty space outside closes the pro card and the ring turns again
+  document.addEventListener('click', function (e) {
+    if (!st.sel || st.step !== 'ring') return;
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest('#ring-sel, .pro, button, a, input, select, textarea, label, [role=dialog], .modal, .sheet, header, footer, .top, .pills')) return;
+    unselect();
+  });
   function unselect() {
     st.sel = null; stage.classList.remove('paused');
     ring.list.forEach(function (q) { if (q.el) q.el.classList.remove('on', 'dim'); });
@@ -992,7 +1015,7 @@
   // owner 12-03: the ring figure invites pros (desktop) — short, our own words
   function ringJoin(box, im) {
     var a = document.createElement('a'); a.className = 'ring-join'; a.target = '_blank'; a.rel = 'noopener';
-    a.href = 'https://texcontractor.com/join.html?utm_source=prosring&utm_medium=ring_fig';
+    a.href = '/join?from=ring_fig';
     a.textContent = "There's a spot in the ring for you \u2192";
     a.addEventListener('click', function () { track('pr_join_fig', { service: st.service }); });
     box.appendChild(a);

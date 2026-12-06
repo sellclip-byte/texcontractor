@@ -434,3 +434,14 @@ button{font:inherit;color:inherit}
 .trades i{position:absolute;border-radius:50%;background:#E0E7FF url(img/trades-sprite3.webp) no-repeat;background-size:800% 600%;border:3px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.18);opacity:0;transform:scale(.6);transition:opacity .6s,transform .6s}
 .trades.ready i{opacity:1;transform:none}
 .trades.cut i{border-radius:0;border:0;box-shadow:none;background:url(img/trades-sprite4.webp) no-repeat;background-size:800% 300%;filter:drop-shadow(0 3px 4px rgba(15,23,42,.18))}
+
+/* owner 12-05: richer pro card inside the circle */
+#ring-sel .sel-av{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #22C55E;display:block;margin:0 auto 6px;background:#E0E7FF}
+#ring-sel.rich .sel-name{font-size:23px;line-height:1.15;white-space:normal}
+#ring-sel .sel-about{font-size:14.5px;line-height:1.38;color:#334155;max-width:290px;margin:4px auto 8px;text-align:center}
+#ring-sel .sel-ph{display:flex;gap:8px;justify-content:center;margin:4px 0 10px;position:relative;z-index:5}
+#ring-sel .sel-ph img{width:62px;height:62px;border-radius:10px;object-fit:cover;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:zoom-in;transition:transform .18s ease,box-shadow .18s ease;position:relative;background:#E2E8F0}
+#ring-sel .sel-ph img.zoom{transform:scale(3.2);z-index:60;box-shadow:0 12px 34px rgba(0,0,0,.38);border-radius:6px}
+@media (hover:hover){#ring-sel .sel-ph img:hover{transform:scale(3.2);z-index:60;box-shadow:0 12px 34px rgba(0,0,0,.38);border-radius:6px}}
+#ring-sel.rich .sel-note{display:none}
+@media (max-width:640px){#ring-sel .sel-av{width:58px;height:58px;margin-bottom:3px}#ring-sel.rich .sel-name{font-size:17px}#ring-sel .sel-about{font-size:12px;max-width:210px;margin:2px auto 5px}#ring-sel .sel-ph{gap:5px;margin:2px 0 6px}#ring-sel .sel-ph img{width:40px;height:40px;border-radius:7px}#ring-sel .sel-ph img.zoom{transform:scale(3.6)}}

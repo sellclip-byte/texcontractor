@@ -24,7 +24,7 @@
     'Roof leak after storm': 'Gotera después de la tormenta', 'Outlet not working': 'El enchufe no funciona', 'Fridge not cold': 'El refri no enfría',
     // page
     'Sign in': 'Entrar', 'My profile': 'Mi perfil', 'What do you need help with?': '¿Con qué necesitas ayuda?', 'Show all services': 'Ver todos los servicios',
-    'Type it or pick from the list': 'Escríbelo o elige de la lista', 'Welcome to': 'Bienvenido a', 'Local pros around you. Free for all.': 'Profesionales locales cerca de ti. Gratis para todos.', 'Type your problem…': 'Escribe tu problema…', 'change': 'cambiar',
+    'Type it or pick from the list': 'Escríbelo o elige de la lista', 'Welcome to': 'Bienvenido a', 'Local pros around you. Free for all.': 'Profesionales locales cerca de ti. Gratis para todos.', 'Type your problem…': 'Escribe tu problema…', 'change': 'cambiar', '‹ Change': '‹ Cambiar', 'Work photo': 'Foto de trabajo',
     'Add your ZIP code': 'Escribe tu código postal', 'Show me the pros around': 'Muéstrame los profesionales cerca', 'We could not find this ZIP code.': 'No encontramos este código postal.',
     'No pros listed here yet': 'Todavía no hay profesionales aquí', 'Post your request — we send it to the closest pros.': 'Publica tu solicitud y la enviamos a los profesionales más cercanos.',
     'Post a request': 'Publicar solicitud', 'Finding pros…': 'Buscando profesionales…', 'Tap a pro to text or call': 'Toca un profesional para escribirle o llamarle',
