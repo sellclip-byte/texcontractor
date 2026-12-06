@@ -497,3 +497,11 @@ body.rq-mode .welcome{display:none}
 .core.rqbig #ring-sel .btn.cta-t,.core.rqbig #ring-sel .btn.cta-c{height:54px;padding:0 26px;font-size:18px}
 @media (max-width:640px){.core.rqbig #ring-sel .sel-av{width:80px;height:80px}.core.rqbig #ring-sel.rich .sel-name{font-size:21px}.core.rqbig #ring-sel .sel-about{font-size:14px}.core.rqbig #ring-sel .sel-ph img{width:58px;height:58px}}
 @media (min-width:641px){body.rq-mode .req{--R:calc(var(--C) + var(--band)*2 - 16px)}}
+/* owner 12-05 20:06: no loud green on Requests (green = pros / Call). Pill matches its neighbours with only a light green tint + a small live dot */
+.pb-req.live{background-image:linear-gradient(90deg,rgba(20,83,45,.88),rgba(30,64,175,.78)),url(img/stores-aisle.jpg)!important;box-shadow:0 0 0 2px #0F172A,0 6px 16px rgba(15,23,42,.18)!important}
+.pb-req.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#86EFAC;margin-right:7px;box-shadow:0 0 0 2px rgba(255,255,255,.55);animation:rqdot 1.8s ease-in-out infinite}
+@keyframes rqdot{50%{opacity:.35}}
+#s-rq .rq-count{color:#1E3A8A}
+#s-rq .rq-postbtn{background:#0F172A;color:#fff;font-size:16px;height:48px;padding:0 24px}
+#s-rq .rq-home,#s-rq #rq-back{display:inline-flex;align-items:center;justify-content:center;margin-top:10px;height:38px;padding:0 18px;border:2px solid #1E3A8A;border-radius:999px;background:#fff;color:#1E3A8A;font:800 15px Inter,sans-serif;text-decoration:none;cursor:pointer}
+#s-rq .rq-home:hover,#s-rq #rq-back:hover{background:#EFF6FF}
