@@ -94,6 +94,8 @@
   addEventListener('error', function (e) { logErr((e.message || 'error') + ' @' + (e.lineno || '?') + ':' + (e.colno || '?') + ' ' + navigator.userAgent.slice(0, 90)); });
   addEventListener('unhandledrejection', function (e) { var r = e.reason; logErr('promise ' + (r && (r.message || r)) ); });
   addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+  // an old copy of the page kept by the phone + today's script = missing parts: load a fresh copy once
+  (function () { try { if (!document.getElementById('chips') || !document.getElementById('pb-req')) { logErr('stale html ' + navigator.userAgent.slice(0, 80)); if (!sessionStorage.getItem('pr_fresh')) { sessionStorage.setItem('pr_fresh', '1'); location.replace(location.pathname + '?fresh=' + Date.now() + (location.search ? '&' + location.search.slice(1) : '') + location.hash); } } } catch (_) {} })();
   setTimeout(function () { if (!window.__prReady) logErr('not ready after 6s ' + navigator.userAgent.slice(0, 90)); }, 6000);
   var EV = { pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted' };
   function track(name, data) {
