@@ -1138,6 +1138,18 @@
 
   layout(); renderProfile(); go('issue');
   window.__prReady = 1;
+  // owner 12-05 21:46: a soft welcome voice ('Welcome to ProsRing, with two clicks. Enjoy it.') on the visitor's first tap, once per visitor; tap the speaker to stop
+  (function () {
+    var KEYW = 'prosring_welcome_voice'; try { if (localStorage.getItem(KEYW) || /[?&]novoice\b/.test(location.search)) return; } catch (_) { return; }
+    var au = new Audio('img/welcome.mp3'); au.preload = 'auto'; au.volume = 0.8; var done = false;
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'voice-x'; btn.setAttribute('aria-label', 'Stop the welcome voice'); btn.textContent = '🔊'; btn.hidden = true; document.body.appendChild(btn);
+    function stop() { try { au.pause(); } catch (_) {} btn.hidden = true; }
+    btn.addEventListener('click', function (e) { e.stopPropagation(); stop(); });
+    au.addEventListener('ended', function () { btn.hidden = true; });
+    function go1() { if (done) return; done = true; ['click', 'touchend', 'keydown'].forEach(function (t) { removeEventListener(t, go1, true); }); try { localStorage.setItem(KEYW, '1'); } catch (_) {}
+      var p = au.play(); if (p && p.then) p.then(function () { btn.hidden = false; }).catch(function () {}); }
+    ['click', 'touchend', 'keydown'].forEach(function (t) { addEventListener(t, go1, true); });
+  })();
   rqCount(); if (/[?&]requests\b/.test(location.search)) setTimeout(function () { enterRequests(false); }, 0);
   (function () { var done = false, evs = isPhone ? ['pointerdown', 'scroll', 'keydown', 'touchstart'] : ['pointermove', 'pointerdown', 'keydown', 'wheel'];
     function fire() { if (done) return; done = true; evs.forEach(function (e) { removeEventListener(e, fire, true); }); track('pr_view'); }
