@@ -591,3 +591,8 @@ body.pgrid .chip:active{background:linear-gradient(135deg,#CFE1FF,#CDEFDB)}
 #ring-pick .ring-nav button:not([hidden]){flex:1 1 0;min-width:0;height:50px!important;font-size:16px!important}
 #ring-pick [data-open-req]{min-width:240px!important;height:50px!important;margin-top:26px!important;font-size:16px!important}
 @media (max-width:640px){#ring-pick .ring-nav{width:min(220px,100%)}#ring-pick [data-open-req]{min-width:220px!important;margin-top:22px!important}#ring-pick #ring-back{font-size:14px!important}}
+/* owner 12-05 22:32: Requests page buttons big and clear, same family as the ring buttons */
+#s-rq .rq-postbtn{display:inline-flex;align-items:center;justify-content:center;width:min(240px,100%);height:50px;margin-top:14px;border-radius:999px;border:2px solid #fff;box-shadow:0 0 0 2px #0F172A,0 6px 16px rgba(15,23,42,.18);background:linear-gradient(90deg,#1E3A8A,#15803D);color:#fff;font:800 16px Inter,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+#s-rq .rq-home,#s-rq #rq-back{display:inline-flex;align-items:center;justify-content:center;width:min(240px,100%);height:50px;margin-top:18px;border-radius:999px;border:2px solid #1D4ED8!important;background:#1D4ED8!important;color:#fff!important;font:800 16px Inter,sans-serif;text-decoration:none;box-shadow:0 6px 16px rgba(29,78,216,.25)}
+@media (max-width:640px){#s-rq .rq-postbtn,#s-rq .rq-home,#s-rq #rq-back{width:min(220px,100%);height:48px;font-size:15px}}
+@media (max-width:640px){#s-rq .rq-postbtn,#s-rq .rq-home,#s-rq #rq-back{width:min(200px,100%);height:44px;font-size:15px}#s-rq .rq-postbtn{margin-top:8px}#s-rq .rq-home,#s-rq #rq-back{margin-top:12px}}
