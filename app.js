@@ -1008,14 +1008,21 @@
     var ph = $('rq-ph'); ph.innerHTML = '';
     (Array.isArray(q.photo_paths) ? q.photo_paths : []).slice(0, 4).forEach(function (p) { var im = document.createElement('img'); im.src = rqPhoto(p); im.alt = 'Photo'; im.addEventListener('click', function (e) { e.stopPropagation(); var on = im.classList.contains('zoom'); ph.querySelectorAll('img').forEach(function (x) { x.classList.remove('zoom'); }); if (!on) im.classList.add('zoom'); }); ph.appendChild(im); });
     ph.hidden = !ph.children.length;
-    show('rq-text', !!q.contact_text); show('rq-call', !!q.contact_call);
-    $('rq-note').textContent = q.contact_text && q.contact_call ? 'The customer asked for a text or a call. Pros confirm their phone once.' : q.contact_call ? 'The customer asked for a call. Pros confirm their phone once.' : 'The customer asked for a text. Pros confirm their phone once.';
+    var chatOnly = !q.contact_text && !q.contact_call;
+    show('rq-text', !!q.contact_text || chatOnly); show('rq-call', !!q.contact_call);
+    $('rq-text').querySelector('span:last-child').textContent = chatOnly ? 'I can help' : 'Text';
+    $('rq-note').textContent = chatOnly ? 'Send the customer a short offer. They get your name and number.' : q.contact_text && q.contact_call ? 'The customer asked for a text or a call. Pros confirm their phone once.' : q.contact_call ? 'The customer asked for a call. Pros confirm their phone once.' : 'The customer asked for a text. Pros confirm their phone once.';
     show('rq-home', false); show('rq-one', true);
   }
   async function rqContact(how) {
     var q = RQ.sel; if (!q) return; var note = $('rq-note');
     var t = ''; try { t = await token(); } catch (_) {}
     if (!t) { note.innerHTML = 'Only pros listed on ProsRing can contact customers. <a href="/join?from=request">Get in the ring</a> (free), then come back.'; return; }
+    if (!q.contact_text && !q.contact_call) {
+      try { await rpc('texcontractor_request_offer', { p_request_id: q.id, p_message: 'Hi, I saw your request on ProsRing (' + (q.title || LABEL[q.service] || q.service) + '). I can help. Reply here or text me.' }, true); note.textContent = 'Sent. The customer gets your offer with your name and number.'; }
+      catch (e) { var m = String(e.message || ''); note.innerHTML = /Only technicians|listing/i.test(m) ? 'Only pros listed for this service in this state can send an offer. <a href="/join?from=request">Add yourself free</a>.' : m.replace(/</g, '&lt;'); }
+      return;
+    }
     var row = null; try { row = await rpc('texcontractor_request_get', { p_request_id: q.id }, true); row = Array.isArray(row) ? row[0] : row; } catch (_) {}
     var ph = row && row.phone ? digits(row.phone) : '';
     if (!ph) { note.innerHTML = 'Only pros listed on ProsRing can contact customers. <a href="/join?from=request">Add yourself free</a> with this phone, then come back.'; return; }
