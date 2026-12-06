@@ -638,7 +638,7 @@
     go('done');
     if (!phone) { $('done-title').textContent = 'Could not get this number'; $('done-num').textContent = ''; $('done-text').textContent = err || ''; show('done-copy', false); return; }
     $('done-title').textContent = (how === 'call' ? 'Call ' : 'Text ') + p.name;
-    var n = $('done-num'); n.textContent = fmtPhone(phone); n.href = (how === 'call' ? 'tel:' : 'sms:') + phone;
+    var n = $('done-num'); n.textContent = fmtPhone(phone); n.href = how === 'call' ? 'tel:' + phone : 'sms:' + phone + (/(iPhone|iPad|iPod)/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(smsBody(p)); // owner 12-05: the pro must see the customer came from ProsRing
     $('done-text').textContent = isPhone ? (how === 'call' ? 'Your phone is calling the pro.' : 'Your text app opened with a ready message.') : (how === 'call' ? 'Call this number from your phone.' : 'Text this number from your phone. Copy the ready message below.');
     show('done-copy', !isPhone && how === 'text');
     $('done-copy').onclick = function () { var t = this; try { navigator.clipboard.writeText(smsBody(p)).then(function () { t.textContent = 'Copied ✓'; }); } catch (_) {} };
