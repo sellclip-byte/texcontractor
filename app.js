@@ -256,6 +256,9 @@
     if (step === 'zip' || step === 'ring') { try { hello(step); } catch (_) {} }
     $('core').classList.toggle('wide', step === 'auth');
     $('core').classList.remove('rqbig');
+    // owner 12-05 20:56: phone step 1 = a full panel of service buttons (no ring); from the ZIP step on, the ring comes back
+    var pg = isPhone && step === 'issue'; document.body.classList.toggle('pgrid', pg);
+    if (pg) { try { var nvb = document.querySelector('.tnav').getBoundingClientRect().bottom; document.documentElement.style.setProperty('--pgtop', Math.round(nvb + 10) + 'px'); } catch (_) {} }
     if (step !== 'ring') hideNudge();
     show('orbit-wrap', step === 'ring' || step === 'auth' || step === 'done');
     if (step === 'issue') closeDd();
@@ -268,6 +271,7 @@
   function hintFor(step) {
     hintT.forEach(clearTimeout); hintT = []; hideHint();
     var t = HINTS[step]; if (!t || (hintSeen[step] || 0) >= 2) return;
+    if (isPhone && step === 'issue') return;
     var showIt = function () { if (curHintStep() !== step) return; hintSeen[step] = (hintSeen[step] || 0) + 1; if (ARC[step]) { showArc(ARC[step], step); return; } $('bubble-t').innerHTML = t; var b = $('bubble'); placeBubble(b, step); b.hidden = false; b.classList.remove('out'); void b.offsetWidth; b.classList.add('in'); hintT.push(setTimeout(hideHint, 5200)); };
     hintT.push(setTimeout(showIt, 900));
     if ((hintSeen[step] || 0) === 0 && step !== 'req') hintT.push(setTimeout(showIt, 14000));
@@ -373,13 +377,14 @@
       b.addEventListener('click', function () { pickService(x[0]); }); box.appendChild(b);
     });
     var pos = function () { var max = box.scrollHeight - box.clientHeight; $('ch-up').disabled = box.scrollTop < 4; $('ch-dn').disabled = box.scrollTop > max - 4;
-      var rowH = box.firstChild ? box.firstChild.offsetHeight + 8 : 48, first = Math.round(box.scrollTop / rowH) * 2 + 1; $('ch-pos').textContent = first + '–' + Math.min(SERVICES.length, first + 5) + ' of ' + SERVICES.length; };
+      var rowH = box.firstChild ? box.firstChild.offsetHeight + 8 : 48, rows = Math.max(1, Math.floor((box.clientHeight + 8) / rowH)), first = Math.round(box.scrollTop / rowH) * 2 + 1; $('ch-pos').textContent = first + '–' + Math.min(SERVICES.length, first + rows * 2 - 1) + ' of ' + SERVICES.length; };
+    window.addEventListener('resize', function () { setTimeout(pos, 100); });
     box.addEventListener('scroll', pos, { passive: true });
     $('ch-up').addEventListener('click', function () { box.scrollBy({ top: -box.clientHeight, behavior: 'smooth' }); });
     $('ch-dn').addEventListener('click', function () { box.scrollBy({ top: box.clientHeight, behavior: 'smooth' }); });
     setTimeout(pos, 50);
   }
-  if (isPhone) { document.body.classList.add('chips-on'); show('chips', true); buildChips(); try { document.querySelector('#s-issue .q').textContent = 'What do you need?'; } catch (_) {} }
+  if (isPhone) { document.body.classList.add('chips-on'); show('chips', true); buildChips(); try { document.querySelector('#s-issue .q').textContent = 'What do you need?'; } catch (_) {} if (st.step === 'issue') go('issue'); }
   $('issue').addEventListener('focus', openDd);
   $('issue').addEventListener('input', openDd);
   $('dd-btn').addEventListener('click', function () { if ($('dd').hidden) { $('issue').focus(); openDd(); } else closeDd(); });
