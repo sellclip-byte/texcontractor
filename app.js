@@ -17,7 +17,7 @@
     ['Plumbing Drain Repair', 'Clogged drain', 'drain clog clogged sewer plumber backed slow'],
     ['Electrical and Wiring Repair', 'Electrical', 'electrician wiring outlet breaker power lights light switch sparks panel'],
     ['Handyman', 'Handyman', 'fix repair odd jobs'],
-    ['Roof Repair or Maintenance', 'Roof repair', 'roofer roofing roof leak shingles storm hail'],
+    ['Roof Repair or Maintenance', 'Roofing / roof repair', 'roofer roofing roof leak shingles storm hail'],
     ['Garage Door Repair', 'Garage door', 'garage opener spring stuck door wont open'],
     ['Appliance Repair or Maintenance', 'Appliance repair', 'washer dryer fridge refrigerator dishwasher oven stove microwave freezer ice cold'],
     ['Lawn Mower, Water Pump & Outdoor Equipment Repair', 'Lawn mower repair', 'mower lawnmower small engine pump equipment start blade'],
