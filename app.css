@@ -553,3 +553,13 @@ body.pgrid .pg-foot{display:block;margin:6px 0 0;text-align:center;font:600 11.5
 body.pgrid .pg-foot a{color:#64748B}
 body.pgrid .pg-foot a.add{color:#15803D;font-weight:800;font-size:13px}
 @media (max-width:380px){body.pgrid .pg-title{font-size:21px;white-space:nowrap}body.pgrid .chip{font-size:13.5px;padding:0 6px 0 8px;gap:6px;height:54px}body.pgrid .chip i{font-size:18px}body.pgrid #core{left:8px!important;right:8px!important;padding:12px 9px 8px!important}}
+
+/* owner 12-05 21:01: phone panel opens with 'Welcome to ProsRing' in our colours; no repeated question */
+.pg-sub{display:none}
+body.pgrid .pg-title{color:#0F172A;font-size:30px;letter-spacing:-.8px}
+body.pgrid .pg-title small{display:block;font:800 15px/1.2 Inter,sans-serif;color:#64748B;letter-spacing:0;margin-bottom:1px}
+body.pgrid .pg-title span{color:#1D4ED8}
+body.pgrid .pg-sub{display:block;margin:4px 0 12px;text-align:center;font:900 19px/1.1 Inter,sans-serif;color:#1E3A8A}
+body.pgrid .pg-sub b{background:linear-gradient(90deg,#1D4ED8,#22C55E);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.pgrid #s-issue .q{display:none}
+@media (max-width:380px){body.pgrid .pg-title{font-size:27px}body.pgrid .pg-sub{font-size:17px;margin-bottom:10px}}
