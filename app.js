@@ -993,7 +993,7 @@
     RQ.shown = RQ.list.filter(function (q) { var g = geoCache[(q.state + '|' + q.city).toLowerCase()]; if (!g || !g.length) return q.state === z.state; return Math.min.apply(null, g.map(function (p) { return miles(z.lat, z.lng, p[0], p[1]); })) <= 75; });
   }
   function rqHome() {
-    RQ.sel = null; show('rq-one', false); show('rq-home', true); stage.classList.remove('paused');
+    RQ.sel = null; show('rq-one', false); show('rq-home', true); stage.classList.remove('paused'); $('core').classList.remove('rqbig');
     RQ.list.forEach(function (q) { if (q.el) q.el.classList.remove('on', 'dim'); });
     var n = RQ.shown.length;
     $('rq-count').textContent = n ? n + ' open' : ''; show('rq-count', n > 0);
@@ -1012,11 +1012,13 @@
     show('rq-text', !!q.contact_text || chatOnly); show('rq-call', !!q.contact_call);
     $('rq-text').querySelector('span:last-child').textContent = chatOnly ? 'I can help' : 'Text';
     $('rq-note').textContent = chatOnly ? 'Send the customer a short offer. They get your name and number.' : q.contact_text && q.contact_call ? 'The customer asked for a text or a call. Pros confirm their phone once.' : q.contact_call ? 'The customer asked for a call. Pros confirm their phone once.' : 'The customer asked for a text. Pros confirm their phone once.';
-    show('rq-home', false); show('rq-one', true);
+    show('rq-num', false); $('rq-note').classList.remove('warn');
+    $('core').classList.add('rqbig'); show('rq-home', false); show('rq-one', true);
   }
   async function rqContact(how) {
     var q = RQ.sel; if (!q) return; var note = $('rq-note');
     var t = ''; try { t = await token(); } catch (_) {}
+    note.classList.add('warn');
     if (!t) { note.innerHTML = 'Only pros listed on ProsRing can contact customers. <a href="/join?from=request">Get in the ring</a> (free), then come back.'; return; }
     if (!q.contact_text && !q.contact_call) {
       try { await rpc('texcontractor_request_offer', { p_request_id: q.id, p_message: 'Hi, I saw your request on ProsRing (' + (q.title || LABEL[q.service] || q.service) + '). I can help. Reply here or text me.' }, true); note.textContent = 'Sent. The customer gets your offer with your name and number.'; }
@@ -1028,9 +1030,14 @@
     if (!ph) { note.innerHTML = 'Only pros listed on ProsRing can contact customers. <a href="/join?from=request">Add yourself free</a> with this phone, then come back.'; return; }
     if (ph.length === 11 && ph[0] === '1') ph = ph.slice(1);
     var msg = 'Hi, I saw your request on ProsRing: ' + (q.title || LABEL[q.service] || q.service) + '. I can help. When is a good time?';
-    if (how === 'call') location.href = 'tel:+1' + ph;
-    else location.href = 'sms:+1' + ph + (/(iPhone|iPad|iPod)/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(msg);
-    note.textContent = (how === 'call' ? 'Calling ' : 'Text ') + fmtPhone(ph) + (isPhone ? '' : ' from your phone.');
+    note.classList.remove('warn');
+    var link = how === 'call' ? 'tel:+1' + ph : 'sms:+1' + ph + (/(iPhone|iPad|iPod)/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(msg);
+    // owner 12-05: on a computer show the number big (and the ready message to copy); on a phone open the text / call app
+    var n = $('rq-num'); n.innerHTML = ''; var a = document.createElement('a'); a.href = link; a.textContent = (how === 'call' ? '📞 ' : '📱 ') + fmtPhone(ph); n.appendChild(a);
+    if (how === 'text') { var cp = document.createElement('button'); cp.type = 'button'; cp.className = 'link'; cp.textContent = 'Copy message'; cp.onclick = function (e) { e.stopPropagation(); try { navigator.clipboard.writeText(msg).then(function () { cp.textContent = 'Copied ✓'; }); } catch (_) {} }; n.appendChild(cp); }
+    show('rq-num', true);
+    note.textContent = isPhone ? (how === 'call' ? 'Your phone is calling the customer.' : 'Your text app opened with a ready message.') : (how === 'call' ? 'Call this number from your phone.' : 'Text this number from your phone. Copy the ready message.');
+    if (isPhone) location.href = link;
   }
   $('rq-text').addEventListener('click', function (e) { e.stopPropagation(); rqContact('text'); });
   $('rq-call').addEventListener('click', function (e) { e.stopPropagation(); rqContact('call'); });
