@@ -513,3 +513,24 @@ body.rq-mode .req-in{background:#EEF3FB;border-color:transparent;box-shadow:none
 
 #req .pref.off{opacity:.35;pointer-events:none}
 #req .agree.land{justify-content:center;font-weight:700}
+
+/* owner 12-05 20:52: phone = big service buttons that scroll inside the circle (no keyboard, no drop-down) */
+body.chips-on #s-issue .combo,body.chips-on #s-issue .hint{display:none}
+.chips{width:min(250px,calc(var(--C)*.82));margin:6px auto 0}
+.chips-in{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:148px;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px;overscroll-behavior:contain}
+.chips-in::-webkit-scrollbar{display:none}
+.chip{scroll-snap-align:start;height:44px;border-radius:999px;border:2px solid #1E3A8A;background:#fff;color:#0F172A;font:800 14px/1 Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 6px;white-space:nowrap;overflow:hidden}
+.chip i{font-style:normal;font-size:15px}
+.chip span{overflow:hidden;text-overflow:ellipsis}
+.chip:active{background:#EFF6FF}
+.chips-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px}
+.chips-nav button{width:30px;height:24px;border:0;border-radius:8px;background:#EFF6FF;color:#1E3A8A;font-size:11px}
+.chips-nav button:disabled{opacity:.3}
+.chips-nav span{font:700 11px Inter,sans-serif;color:#64748B;min-width:70px;text-align:center}
+.chip{font-size:13px;white-space:normal;line-height:1.05;text-align:left;justify-content:flex-start;padding:0 8px 0 10px}
+.chip span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.chip i{flex:none}
+.chips{width:min(290px,calc(var(--C)*.9))}
+.chips-in{gap:7px 6px}
+.chip{font-size:12.5px;letter-spacing:-.2px;padding:0 6px 0 8px;gap:4px}
+.chip i{font-size:13px}

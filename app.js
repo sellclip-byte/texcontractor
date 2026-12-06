@@ -363,6 +363,23 @@
       checkZip().then(function () { if (quick && !$('show-btn').disabled) $('show-btn').click(); });
     }
   }
+  // owner 12-05 20:52: on phones no typing and no drop-down: big service buttons you flick up/down inside the circle
+  var ICON = ['❄️','🔥','🚰','🪠','⚡','🔧','🏠','🚪','🧺','🚜','🌿','🌳','🧹','🧽','🐜','🎨','🧱','🪵','🚧','🏗️','🏚️','🛁','🪑','👷','🚪','🪟','🔑','🌧️','💦','🏊','🗑️','🚚','💪','🪛','📺','💡','🔥','🔩','🚗','🛞','🕶️','🛋️','💻','🔍','🙋','🛋️','📐','✍️','💈','🐕','🦮','🍼','📚','🏋️','🧓','📷','🎧','🎉','💄','💍','🚕','🍲','🐎'];
+  function buildChips() {
+    var box = $('chips-in'); if (!box || box.childElementCount) return;
+    SERVICES.forEach(function (x, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.setAttribute('role', 'listitem');
+      b.innerHTML = '<i>' + (ICON[i] || '🛠️') + '</i><span></span>'; b.lastChild.textContent = String(x[1]).split(' / ')[0];
+      b.addEventListener('click', function () { pickService(x[0]); }); box.appendChild(b);
+    });
+    var pos = function () { var max = box.scrollHeight - box.clientHeight; $('ch-up').disabled = box.scrollTop < 4; $('ch-dn').disabled = box.scrollTop > max - 4;
+      var rowH = box.firstChild ? box.firstChild.offsetHeight + 8 : 48, first = Math.round(box.scrollTop / rowH) * 2 + 1; $('ch-pos').textContent = first + '–' + Math.min(SERVICES.length, first + 5) + ' of ' + SERVICES.length; };
+    box.addEventListener('scroll', pos, { passive: true });
+    $('ch-up').addEventListener('click', function () { box.scrollBy({ top: -box.clientHeight, behavior: 'smooth' }); });
+    $('ch-dn').addEventListener('click', function () { box.scrollBy({ top: box.clientHeight, behavior: 'smooth' }); });
+    setTimeout(pos, 50);
+  }
+  if (isPhone) { document.body.classList.add('chips-on'); show('chips', true); buildChips(); try { document.querySelector('#s-issue .q').textContent = 'What do you need?'; } catch (_) {} }
   $('issue').addEventListener('focus', openDd);
   $('issue').addEventListener('input', openDd);
   $('dd-btn').addEventListener('click', function () { if ($('dd').hidden) { $('issue').focus(); openDd(); } else closeDd(); });
