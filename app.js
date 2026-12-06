@@ -88,6 +88,13 @@
   var SID = (function () { try { var v = sessionStorage.getItem('pr_sid'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('pr_sid', v); } return v; } catch (_) { return 'x' + Date.now(); } })();
   var SRC = (function () { try { var q = new URLSearchParams(location.search), s = q.get('utm_source') || q.get('src') || ''; if (!s && document.referrer) { var h = new URL(document.referrer).hostname.replace(/^www\./, ''); if (h && h !== location.hostname) s = h; } return s.slice(0, 60); } catch (_) { return ''; } })();
   var DEVICE = isPhone ? 'mobile' : 'desktop';
+  // owner 12-05 21:16: some phones showed an empty page. Report any script error to our log, and never show a frozen 'back' page
+  var errSent = 0;
+  function logErr(m) { if (errSent++ > 2) return; try { fetch(SB + '/rest/v1/rpc/prosring_log', { method: 'POST', keepalive: true, headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_sid: SID, p_ev: 'view', p_service: null, p_state: null, p_city: null, p_detail: ('jserr ' + m).slice(0, 240), p_device: DEVICE, p_src: SRC || null }) }).catch(function () {}); } catch (_) {} }
+  addEventListener('error', function (e) { logErr((e.message || 'error') + ' @' + (e.lineno || '?') + ':' + (e.colno || '?') + ' ' + navigator.userAgent.slice(0, 90)); });
+  addEventListener('unhandledrejection', function (e) { var r = e.reason; logErr('promise ' + (r && (r.message || r)) ); });
+  addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+  setTimeout(function () { if (!window.__prReady) logErr('not ready after 6s ' + navigator.userAgent.slice(0, 90)); }, 6000);
   var EV = { pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted' };
   function track(name, data) {
     try { if (window.gtag) gtag('event', name, data || {}); } catch (_) {}
@@ -1128,6 +1135,7 @@
   window.addEventListener('resize', function () { if (st.step === 'rq') setTimeout(rqPlace, 120); });
 
   layout(); renderProfile(); go('issue');
+  window.__prReady = 1;
   rqCount(); if (/[?&]requests\b/.test(location.search)) setTimeout(function () { enterRequests(false); }, 0);
   (function () { var done = false, evs = isPhone ? ['pointerdown', 'scroll', 'keydown', 'touchstart'] : ['pointermove', 'pointerdown', 'keydown', 'wheel'];
     function fire() { if (done) return; done = true; evs.forEach(function (e) { removeEventListener(e, fire, true); }); track('pr_view'); }
