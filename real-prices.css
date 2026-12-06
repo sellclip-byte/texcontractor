@@ -28,3 +28,4 @@ body.rp{overflow:auto}
  .cmp{grid-template-columns:1fr}.big{font-size:38px}.save{font-size:19px}
  .btn{flex:1 1 100%;justify-content:center}
 }
+@media (max-width:900px){.hero{padding-top:56px!important}}
