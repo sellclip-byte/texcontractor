@@ -505,3 +505,4 @@ body.rq-mode .welcome{display:none}
 #s-rq .rq-postbtn{background:#0F172A;color:#fff;font-size:16px;height:48px;padding:0 24px}
 #s-rq .rq-home,#s-rq #rq-back{display:inline-flex;align-items:center;justify-content:center;margin-top:10px;height:38px;padding:0 18px;border:2px solid #1E3A8A;border-radius:999px;background:#fff;color:#1E3A8A;font:800 15px Inter,sans-serif;text-decoration:none;cursor:pointer}
 #s-rq .rq-home:hover,#s-rq #rq-back:hover{background:#EFF6FF}
+.rqb .counter{border-color:#1E3A8A}
