@@ -586,3 +586,8 @@ body.pgrid .chip:active{background:linear-gradient(135deg,#CFE1FF,#CDEFDB)}
 @media (max-width:640px){#ring-pick #ring-more{min-width:128px;height:44px;font-size:15px;padding:0 16px}#ring-pick #ring-back{height:44px;font-size:14px;padding:0 12px}#ring-pick [data-open-req]{margin-top:16px;min-width:170px;height:42px;font-size:14px}}
 #ring-pick #ring-back,#ring-pick #ring-more{white-space:nowrap}@media (max-width:640px){#ring-pick .ring-nav{gap:6px}#ring-pick #ring-back{font-size:13.5px;padding:0 10px}#ring-pick #ring-more{min-width:0;padding:0 14px}}
 #ring-pick #ring-back{background:#1D4ED8;color:#fff;border:2px solid #1D4ED8;box-shadow:0 6px 16px rgba(29,78,216,.25)}
+/* owner 12-05 22:31: More pros as big as Post a request (big fingers); the two kept apart */
+#ring-pick .ring-nav{width:min(240px,100%);margin-left:auto;margin-right:auto}
+#ring-pick .ring-nav button:not([hidden]){flex:1 1 0;min-width:0;height:50px!important;font-size:16px!important}
+#ring-pick [data-open-req]{min-width:240px!important;height:50px!important;margin-top:26px!important;font-size:16px!important}
+@media (max-width:640px){#ring-pick .ring-nav{width:min(220px,100%)}#ring-pick [data-open-req]{min-width:220px!important;margin-top:22px!important}#ring-pick #ring-back{font-size:14px!important}}
