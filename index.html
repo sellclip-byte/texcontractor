@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=75">
+<link rel="stylesheet" href="app.css?v=76">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"ProsRing","url":"https://prosring.com/","description":"ProsRing is a free home-services platform that connects homeowners with thousands of local pros in 2 clicks: pick the job, add your ZIP, and text or call the pros around you directly — or post one request and let the closest pros reach you."},{"@type":"Organization","name":"ProsRing","description":"ProsRing is a free home-services platform that connects homeowners with thousands of local pros in 2 clicks: pick the job, add your ZIP, and text or call the pros around you directly — or post one request and let the closest pros reach you.","url":"https://prosring.com/","logo":"https://prosring.com/icon-512.png","image":"https://prosring.com/img/prosring-og.jpg","email":"support@prosring.com","telephone":"+1-817-344-0807","contactPoint":{"@type":"ContactPoint","telephone":"+1-817-344-0807","contactType":"customer support","areaServed":"US","availableLanguage":["English","Spanish"]}}]}</script>
 </head>
 <body>
@@ -186,10 +186,19 @@
           <button type="button" class="pill on" data-cnt="5" role="radio" aria-checked="true">5</button>
           <button type="button" class="pill" data-cnt="10" role="radio">10</button>
         </div>
+        <p class="lbl">Add 4–6 photos of the job</p>
         <div id="slots" class="slots"></div>
         <input id="photo-in" type="file" accept="image/*" multiple hidden>
         <label for="note" class="sr">Tell the pro what's wrong</label>
         <input id="note" class="field" maxlength="300" placeholder="Tell the pro what's wrong (a few words)">
+        <p class="lbl">What do you want from the pros?</p>
+        <div id="ask" class="ask" role="radiogroup" aria-label="What do you want from the pros">
+          <label class="ask-o on"><input type="radio" name="ask" value="budget" checked><span>My budget</span></label>
+          <label class="ask-o"><input type="radio" name="ask" value="estimate"><span>Send me prices</span></label>
+          <label class="ask-o"><input type="radio" name="ask" value="talk"><span>Just talk</span></label>
+        </div>
+        <div id="ask-bud" class="ask-b"><span>My budget $</span><input id="req-budget" inputmode="numeric" maxlength="7" placeholder="e.g. 500" aria-label="Your budget in dollars"></div>
+        <p id="ask-hint" class="ask-h" hidden></p>
         <label for="req-phone" class="sr">Your phone</label>
         <input id="req-phone" class="field" inputmode="tel" autocomplete="tel-national" placeholder="Your phone">
         <label class="agree land" id="req-land-l"><input type="checkbox" id="req-land"> <span>This is a landline (pros will call only)</span></label>
@@ -290,7 +299,7 @@
 <script src="tex-state-avatar.js?v=1"></script>
 <script src="i18n.js?v=7"></script>
 <script src="qr.js?v=1"></script>
-<script src="app.js?v=83"></script>
+<script src="app.js?v=84"></script>
 <script src="rate.js?v=1" defer></script>
 </body>
 </html>

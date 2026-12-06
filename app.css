@@ -596,3 +596,28 @@ body.pgrid .chip:active{background:linear-gradient(135deg,#CFE1FF,#CDEFDB)}
 #s-rq .rq-home,#s-rq #rq-back{display:inline-flex;align-items:center;justify-content:center;width:min(240px,100%);height:50px;margin-top:18px;border-radius:999px;border:2px solid #1D4ED8!important;background:#1D4ED8!important;color:#fff!important;font:800 16px Inter,sans-serif;text-decoration:none;box-shadow:0 6px 16px rgba(29,78,216,.25)}
 @media (max-width:640px){#s-rq .rq-postbtn,#s-rq .rq-home,#s-rq #rq-back{width:min(220px,100%);height:48px;font-size:15px}}
 @media (max-width:640px){#s-rq .rq-postbtn,#s-rq .rq-home,#s-rq #rq-back{width:min(200px,100%);height:44px;font-size:15px}#s-rq .rq-postbtn{margin-top:8px}#s-rq .rq-home,#s-rq #rq-back{margin-top:12px}}
+
+/* v76 request: what do you want from the pros */
+.ask{display:flex;gap:6px;justify-content:center;margin:2px 0 6px;flex-wrap:nowrap}
+.ask-o{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;padding:8px 6px;border:1.5px solid #CBD5E1;border-radius:999px;background:#fff;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.ask-o input{position:absolute;opacity:0;pointer-events:none}
+.ask-o.on{border-color:#1D4ED8;background:#1D4ED8;color:#fff}
+.ask-b{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 6px;font-weight:700;font-size:14px}
+.ask-b[hidden]{display:none}
+.ask-b input{border:1.5px solid #94A3B8;border-radius:10px;width:110px;padding:6px 10px;font:700 15px inherit;background:#fff;outline:0}
+.ask-b input:focus{border-color:#1D4ED8}
+.ask-h{margin:0 0 6px;font-size:13px;color:#334155}
+@media (max-width:640px){body.reqopen .foot{display:none}}
+@media (max-width:640px){#req-fields{gap:4px}#req .lbl{font-size:13px;margin:0;line-height:1.2}#req .field{padding-top:9px;padding-bottom:9px}#req .agree{font-size:11.5px;line-height:1.25}#req .pill,#req .pref{padding-top:6px;padding-bottom:6px}}
+@media (max-width:640px){#req-sub{display:none}#req .q.sm{margin:0}.ask-o{padding:6px}.ask-b input{padding:4px 10px}}
+/* v76 phone: request form = full screen sheet (owner 12-06) */
+@media (max-width:640px){
+  body.reqopen .req-in{position:fixed;inset:0;left:0;top:0;width:100vw;height:100dvh;border-radius:0;border:0;box-shadow:none;background:#EEF3FB;z-index:60;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:56px 18px 28px;animation:none}
+  body.reqopen #req-fields,body.reqopen #req-code{max-width:420px}
+  body.reqopen #req-x{position:fixed;top:12px;right:12px;z-index:61}
+  body.reqopen #req-sub{display:block}
+}
+@media (max-width:640px){body.reqopen header.top,body.reqopen #arc{display:none!important}}
+body.reqopen .foot{display:none}
+@media (min-width:641px){#req-fields{gap:6px}#req .lbl{margin:0;font-size:13px}.ask{margin:0}}
+#req-go{flex:none}

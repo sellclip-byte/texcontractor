@@ -763,7 +763,7 @@
   $('nudge-x').addEventListener('click', function () { if (isPhone) $('nudge').classList.add('mini'); else hideNudge(); track('pr_nudge_pick'); });
 
   // ---------- request circle ----------
-  var SLOTS = 5;
+  var SLOTS = 6;
   function renderSlots() {
     var html = '';
     for (var i = 0; i < SLOTS; i++) {
@@ -803,10 +803,10 @@
     $('req-sub').textContent = needWhere ? 'Pros near you will see it.' : (LABEL[st.service] || st.service) + ' · ' + st.city + ', ' + st.state;
     $('req-phone').value = fmtPhone(myPhone() || load('prosring_phone') || '');
     show('req-fields', true); show('req-code', false); $('req-msg').textContent = ''; $('req-go').textContent = 'Post';
-    renderSlots(); show('req', true); $('core').classList.add('away'); show('orbit-wrap', false); landSync();
+    renderSlots(); show('req', true); document.body.classList.add('reqopen'); $('core').classList.add('away'); show('orbit-wrap', false); landSync();
     track('pr_req_open');
   }
-  function closeReq() { hintT.forEach(clearTimeout); hideHint(); show('req', false); $('core').classList.remove('away'); show('orbit-wrap', st.step !== 'rq' && ring.list.length > 0); if (st.step === 'rq') show('rq-wrap', RQ.shown.length > 0); }
+  function closeReq() { hintT.forEach(clearTimeout); hideHint(); show('req', false); document.body.classList.remove('reqopen'); $('core').classList.remove('away'); show('orbit-wrap', st.step !== 'rq' && ring.list.length > 0); if (st.step === 'rq') show('rq-wrap', RQ.shown.length > 0); }
   document.querySelectorAll('[data-open-req]').forEach(function (b) { b.addEventListener('click', openReq); });
   $('req-x').addEventListener('click', closeReq);
 
@@ -886,19 +886,34 @@
     } catch (err) { msg.textContent = err.message; }
     finally { btn.disabled = false; }
   });
+  function askVal() { var r = document.querySelector('#ask input[name=ask]:checked'); return r ? r.value : 'talk'; }
+  (function () {
+    var box = $('ask'); if (!box) return;
+    function sync() { box.querySelectorAll('.ask-o').forEach(function (l) { l.classList.toggle('on', l.querySelector('input').checked); }); var v = askVal(); show('ask-bud', v === 'budget'); var hh = $('ask-hint'); hh.textContent = v === 'estimate' ? 'Pros text or call you with their price.' : v === 'talk' ? 'Pros contact you and you talk about the job.' : ''; hh.hidden = v === 'budget'; }
+    box.addEventListener('change', sync);
+    var b = $('req-budget');
+    if (b) {
+      b.addEventListener('input', function () { var d = digits(b.value).slice(0, 6); b.value = d ? Number(d).toLocaleString('en-US') : ''; });
+    }
+  })();
   async function postRequest() {
     var note = $('note').value.trim().replace(/\s+/g, ' ');
     var label = LABEL[st.service] || st.service;
     var title = (note.length >= 3 ? note.slice(0, 70) + (note.length > 70 ? '…' : '') : label);
+    var ask = askVal(), bud = digits(($('req-budget') || {}).value || '');
+    var askLine = ask === 'budget' && bud ? 'Customer budget: $' + Number(bud).toLocaleString('en-US') : ask === 'estimate' ? 'Customer wants your price estimate. Text or call with your price.' : 'Customer wants you to contact him and talk about the job.';
+    if (ask === 'budget' && bud) title = 'Budget $' + Number(bud).toLocaleString('en-US') + ' · ' + title; else if (ask === 'estimate') title = 'Price wanted · ' + title;
+    title = title.slice(0, 90);
     var text = st.pref !== 'call', call = st.pref !== 'text';
     // processing screen starts right away; the work runs underneath
     closeReq(); startProc();
     var paths = [];
     for (var i = 0; i < st.photos.length; i++) paths.push(await upload(await shrink(st.photos[i].file)));
-    var id = await rpc('texcontractor_request_create', { p_service: st.service, p_state: st.state, p_city: st.city, p_title: title, p_body: note + '\n\nZIP: ' + st.zip + ' · via ProsRing', p_photo_paths: paths, p_contact_chat: false, p_contact_text: text, p_contact_call: call, p_phone: reqPhone }, true);
+    var id = await rpc('texcontractor_request_create', { p_service: st.service, p_state: st.state, p_city: st.city, p_title: title, p_body: askLine + '\n\n' + note + '\n\nZIP: ' + st.zip + ' · via ProsRing', p_photo_paths: paths, p_contact_chat: false, p_contact_text: text, p_contact_call: call, p_phone: reqPhone }, true);
     var rid = String(Array.isArray(id) ? id[0] : id);
     try { await rpc('texcontractor_request_set_boom', { p_request_id: rid, p_wanted_pros: st.cnt }, true); } catch (_) {}
-    track('pr_request_posted', { service: st.service, state: st.state, count: st.cnt, pref: st.pref, photos: paths.length });
+    track('pr_request_posted', { service: st.service, state: st.state, count: st.cnt, pref: st.pref, photos: paths.length, ask: ask, budget: bud || '' });
+    if ($('req-budget')) $('req-budget').value = '';
     st.photos.forEach(function (p) { URL.revokeObjectURL(p.url); }); st.photos = []; $('note').value = '';
     proc.ok = true;
   }
