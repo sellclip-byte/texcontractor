@@ -9,3 +9,5 @@
 /vid/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=86400
+/ad-tools/*
+  Access-Control-Allow-Origin: *
