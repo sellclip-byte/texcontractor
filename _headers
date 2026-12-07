@@ -6,3 +6,6 @@
   Cache-Control: no-cache
 /*.html
   Cache-Control: no-cache
+/vid/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400
