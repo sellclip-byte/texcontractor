@@ -663,3 +663,4 @@ body.reqopen #arc{visibility:hidden}
 /* owner 12-07 00:51: on computers the camera badge sits top-left, under the QR code */
 @media (min-width:641px){.cam-fab{top:76px;bottom:auto;left:auto;right:18px}}
 .agree.cam{align-items:center}.agree.cam .cam-ico{box-shadow:0 3px 8px rgba(15,23,42,.25)}
+.req-in{scrollbar-width:none}.req-in::-webkit-scrollbar{display:none}
