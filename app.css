@@ -661,4 +661,4 @@ body.reqopen #arc{visibility:hidden}
 @media (max-width:1180px){.cam-side{left:12px}}
 @media (max-width:640px){.cam-side{right:auto;left:8px;top:auto;bottom:8px;transform:none;width:120px;border-width:2px;border-radius:14px}.cam-side span{display:none}.cam-side b{font-size:10.5px;padding:5px 6px}}
 /* owner 12-07 00:51: on computers the camera badge sits top-left, under the QR code */
-@media (min-width:641px){.cam-fab{top:118px;bottom:auto;left:14px}}
+@media (min-width:641px){.cam-fab{top:158px;bottom:auto;left:14px}}
