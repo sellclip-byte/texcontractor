@@ -256,18 +256,39 @@
   };
 
   // PostgREST caps each response; load every page before calculating dashboard totals.
+  // 12-06: the list grew past 20,000 rows (company imports), and 45 one-by-one pages took ~1 minute.
+  // Now: first page tells the total, the rest load 6 at a time in parallel, order kept.
   const requestAllRows = async (path, params, token) => {
-    const rows = [];
-    const pageSize = 500;
-    for (let offset = 0; ; offset += pageSize) {
-      const query = new URLSearchParams(params);
-      query.set('limit', String(pageSize));
-      query.set('offset', String(offset));
-      const page = await request(`${path}?${query.toString()}`, { method: 'GET', cache: 'no-store' }, token);
-      if (!Array.isArray(page)) throw new Error('The complete admin list could not be loaded.');
-      rows.push(...page);
-      if (page.length < pageSize) return rows;
+    const pageSize = 1000;
+    const pageQuery = (offset) => { const q = new URLSearchParams(params); q.set('limit', String(pageSize)); q.set('offset', String(offset)); return `${path}?${q.toString()}`; };
+    const first = await fetch(`${SUPABASE_URL}${pageQuery(0)}`, { method: 'GET', cache: 'no-store', headers: { ...apiHeaders(token, true), Prefer: 'count=exact' } });
+    const firstBody = await readBody(first);
+    if (!first.ok || !Array.isArray(firstBody)) throw new Error(firstBody?.message || 'The complete admin list could not be loaded.');
+    const total = Number((first.headers.get('content-range') || '').split('/')[1]);
+    if (!Number.isFinite(total) || firstBody.length < pageSize) {
+      // no total from the server: fall back to the old page-by-page way
+      const rows = firstBody.slice();
+      for (let offset = pageSize; firstBody.length === pageSize; offset += pageSize) {
+        const page = await request(pageQuery(offset), { method: 'GET', cache: 'no-store' }, token);
+        if (!Array.isArray(page)) throw new Error('The complete admin list could not be loaded.');
+        rows.push(...page);
+        if (page.length < pageSize) break;
+      }
+      return rows;
     }
+    const offsets = []; for (let o = pageSize; o < total; o += pageSize) offsets.push(o);
+    const pages = new Array(offsets.length);
+    let next = 0;
+    const worker = async () => {
+      while (next < offsets.length) {
+        const i = next++;
+        const page = await request(pageQuery(offsets[i]), { method: 'GET', cache: 'no-store' }, token);
+        if (!Array.isArray(page)) throw new Error('The complete admin list could not be loaded.');
+        pages[i] = page;
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(6, offsets.length) }, worker));
+    return firstBody.concat(...pages);
   };
 
   const listMembers = async () => {
