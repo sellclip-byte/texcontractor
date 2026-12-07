@@ -103,7 +103,7 @@
     var ev = EV[name]; if (!ev) return;
     try {
       fetch(SB + '/rest/v1/rpc/prosring_log', { method: 'POST', keepalive: true, headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_sid: SID, p_ev: ev, p_service: st.service || null, p_state: st.state || null, p_city: st.city || null, p_detail: data ? (['how', 'tier', 'count', 'pref', 'shown', 'near', 'photos'].filter(function (k) { return data[k] != null; }).map(function (k) { return k + '=' + data[k]; }).join(' ') || null) : null, p_device: DEVICE, p_src: SRC || null }) }).catch(function () {});
+        body: JSON.stringify({ p_sid: SID, p_ev: ev, p_service: st.service || null, p_state: st.state || null, p_city: st.city || null, p_detail: data ? (['how', 'tier', 'count', 'pref', 'shown', 'near', 'photos', 'cam'].filter(function (k) { return data[k] != null; }).map(function (k) { return k + '=' + data[k]; }).join(' ') || null) : null, p_device: DEVICE, p_src: SRC || null }) }).catch(function () {});
     } catch (_) {}
   }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -564,6 +564,7 @@
     show('ring-sel', false); show('ring-none', false); show('ring-pick', true); show('ring-nav', false);
     $('ring-count').textContent = 'Finding pros…';
     go('ring'); show('spin', true);
+    try { if (!st.camToast) { st.camToast = 1; show('cam-toast', true); setTimeout(function () { show('cam-toast', false); }, 5000); } } catch (_) {} // owner 12-07: Estimate on the Cam teaser, once per visit
     var pros = [];
     try { pros = await loadPros(st.state); } catch (_) {}
     if (my !== ring.token) return;
@@ -795,6 +796,7 @@
     show('req-email', on && !(session && session.access_token));
   }
   $('req-land').addEventListener('change', landSync);
+  $('req-cam').addEventListener('change', function () { var on = this.checked; $('req-cam-l').classList.toggle('on', on); $('photo-lbl').textContent = on ? 'Photos (optional) — you will show it on camera' : 'Add 3–6 photos of the job (required)'; });
   var REQ_DRAFT = 'prosring_req_draft';
   function openReq() {
     hideNudge(); closeProf(); setTimeout(function () { hintFor('req'); }, 50);
@@ -841,7 +843,7 @@
       var land = $('req-land').checked;
       if (!reqPhone) { msg.textContent = land ? 'Enter your 10-digit phone number.' : 'Enter your 10-digit mobile number.'; $('req-phone').focus(); return; }
       if ($('note').value.trim().length < 3) { msg.textContent = 'Say in a few words what happened.'; $('note').focus(); return; }
-      if (st.photos.length < 3) { msg.textContent = 'Add at least 3 photos of the job, so pros can see it.'; try { $('slots').scrollIntoView({ block: 'center' }); } catch (_) {} return; }
+      if (!$('req-cam').checked && st.photos.length < 3) { msg.textContent = 'Add at least 3 photos of the job, or pick Estimate on the Cam.'; try { $('slots').scrollIntoView({ block: 'center' }); } catch (_) {} return; }
       if (askVal() === 'budget' && !digits(($('req-budget') || {}).value || '')) { msg.textContent = 'Enter your budget, or pick Send me prices.'; $('req-budget').focus(); return; }
       if (!$('req-where').hidden) {
         var svc0 = $('req-svc').value, z0 = digits($('req-zip').value).slice(0, 5);
@@ -905,7 +907,10 @@
     var title = (note.length >= 3 ? note.slice(0, 70) + (note.length > 70 ? '…' : '') : label);
     var ask = askVal(), bud = digits(($('req-budget') || {}).value || '');
     var askLine = ask === 'budget' && bud ? 'Customer budget: $' + Number(bud).toLocaleString('en-US') : ask === 'estimate' ? 'Customer wants your price estimate. Text or call with your price.' : 'Customer wants you to contact him and talk about the job.';
+    var cam = !!($('req-cam') && $('req-cam').checked);
+    if (cam) askLine = '📹 ESTIMATE ON THE CAM: the customer will show you the problem on a live video call from their phone. Text or call to set the time.\n' + askLine;
     if (ask === 'budget' && bud) title = 'Budget $' + Number(bud).toLocaleString('en-US') + ' · ' + title; else if (ask === 'estimate') title = 'Price wanted · ' + title;
+    if (cam) title = '📹 Cam estimate · ' + title;
     title = title.slice(0, 90);
     var text = st.pref !== 'call', call = st.pref !== 'text';
     // processing screen starts right away; the work runs underneath
@@ -915,7 +920,7 @@
     var id = await rpc('texcontractor_request_create', { p_service: st.service, p_state: st.state, p_city: st.city, p_title: title, p_body: askLine + '\n\n' + note + '\n\nZIP: ' + st.zip + ' · via ProsRing', p_photo_paths: paths, p_contact_chat: false, p_contact_text: text, p_contact_call: call, p_phone: reqPhone }, true);
     var rid = String(Array.isArray(id) ? id[0] : id);
     try { await rpc('texcontractor_request_set_boom', { p_request_id: rid, p_wanted_pros: st.cnt }, true); } catch (_) {}
-    track('pr_request_posted', { service: st.service, state: st.state, count: st.cnt, pref: st.pref, photos: paths.length, ask: ask, budget: bud || '' });
+    track('pr_request_posted', { service: st.service, state: st.state, count: st.cnt, pref: st.pref, photos: paths.length, ask: ask, budget: bud || '', cam: cam ? 1 : 0 });
     if ($('req-budget')) $('req-budget').value = '';
     st.photos.forEach(function (p) { URL.revokeObjectURL(p.url); }); st.photos = []; $('note').value = '';
     proc.ok = true;
