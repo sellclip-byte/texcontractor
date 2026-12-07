@@ -796,7 +796,7 @@
     show('req-email', on && !(session && session.access_token));
   }
   $('req-land').addEventListener('change', landSync);
-  $('req-cam').addEventListener('change', function () { var on = this.checked; $('req-cam-l').classList.toggle('on', on); $('photo-lbl').textContent = on ? 'Photos (optional) — you will show it on camera' : 'Add 3–6 photos of the job (required)'; });
+  $('req-cam').addEventListener('change', function () { var on = this.checked; $('req-cam-l').classList.toggle('on', on); show('cam-side', on); $('photo-lbl').textContent = on ? 'Photos (optional) — you will show it on camera' : 'Add 3–6 photos of the job (required)'; });
   var REQ_DRAFT = 'prosring_req_draft';
   function openReq() {
     hideNudge(); closeProf(); setTimeout(function () { hintFor('req'); }, 50);
@@ -809,7 +809,7 @@
     renderSlots(); show('req', true); document.body.classList.add('reqopen'); $('core').classList.add('away'); show('orbit-wrap', false); landSync();
     track('pr_req_open');
   }
-  function closeReq() { hintT.forEach(clearTimeout); hideHint(); show('req', false); document.body.classList.remove('reqopen'); $('core').classList.remove('away'); show('orbit-wrap', st.step !== 'rq' && ring.list.length > 0); if (st.step === 'rq') show('rq-wrap', RQ.shown.length > 0); }
+  function closeReq() { hintT.forEach(clearTimeout); hideHint(); show('req', false); try { show('cam-side', false); $('req-cam').checked = false; $('req-cam-l').classList.remove('on'); } catch (_) {} document.body.classList.remove('reqopen'); $('core').classList.remove('away'); show('orbit-wrap', st.step !== 'rq' && ring.list.length > 0); if (st.step === 'rq') show('rq-wrap', RQ.shown.length > 0); }
   document.querySelectorAll('[data-open-req]').forEach(function (b) { b.addEventListener('click', openReq); });
   $('req-x').addEventListener('click', closeReq);
 
