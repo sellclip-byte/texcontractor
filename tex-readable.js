@@ -232,17 +232,21 @@
     var device = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '') ? 'mobile' : 'desktop';
     var send;
     // 'verified' counts NEW accounts only: a returning member who signs in again is not a new sign-up.
+    // 12-06 fix: sign-up pages move to the next page right after the code is confirmed, which killed the
+    // 1.5 s timer, so new sign-ups were never counted. Now a pending mark survives the page change and the
+    // next page sends it (whichever sends first clears the mark, so it is counted once).
+    var sendVerified = function () {
+      var t = +(ss('tex_vpend') || 0); if (!t) return;
+      try { sessionStorage.removeItem('tex_vpend'); } catch (_) {}
+      if (Date.now() - t > 30 * 60 * 1000) return;
+      try {
+        var u = (JSON.parse(localStorage.getItem('texcontractor-auth-session') || 'null') || {}).user || {};
+        if (u.created_at && Date.now() - new Date(u.created_at).getTime() > 10 * 60 * 1000) return;
+      } catch (_) {}
+      send('verified');
+    };
     window.texVisit = function (ev) {
-      if (ev === 'verified') {
-        setTimeout(function () {
-          try {
-            var u = (JSON.parse(localStorage.getItem('texcontractor-auth-session') || 'null') || {}).user || {};
-            if (u.created_at && Date.now() - new Date(u.created_at).getTime() > 10 * 60 * 1000) return;
-          } catch (_) {}
-          send('verified');
-        }, 1500);
-        return;
-      }
+      if (ev === 'verified') { ss('tex_vpend', String(Date.now())); setTimeout(sendVerified, 1500); return; }
       send(ev);
     };
     send = function (ev) {
@@ -253,6 +257,7 @@
             p_src: ss('tex_vsrc') || '', p_ev: ev || 'view', p_device: device, p_ref: ref }) }).catch(function () {});
       } catch (_) {}
     };
+    if (ss('tex_vpend')) setTimeout(sendVerified, 800); // a sign-up confirmed on the previous page
     // 11-21: count a page view only for a real person: first scroll/tap/key, or 8 s with the page visible (bots load and leave).
     if (!inFrame) {
       var counted = false, vis = 0, timer;
