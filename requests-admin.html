@@ -64,7 +64,7 @@ function render(){
  list.replaceChildren();if(!v.length){list.textContent='Nothing here.';return}
  for(const r of v){const c=document.createElement('div');c.className='card';
   const st=r.status==='open'?'<span class="tag open">open</span>':(r.admin_hidden?'<span class="tag hid">hidden</span>':r.show_done?'<span class="tag">closed · shown as done ✅</span>':'<span class="tag">closed</span>');
-  c.innerHTML=`<div><b>${esc(r.title)}</b>${st}${r.admin_special?'<span class="tag sp">special</span>':''}</div>
+  c.innerHTML=`<div><b>${esc(r.title)}</b>${st}${r.admin_special?'<span class="tag sp">special</span>':''}${/^\s*📹\s*Cam estimate/i.test(r.title||'')?'<span class="tag" style="background:#ECFDF3;color:#15803D">📹 cam</span>':''}</div>
   <div style="color:#475569;font-size:.92rem">${esc(r.service)} · ${esc(r.city)}, ${esc(r.state)} · ${ago(r.created_at)} ago${r.close_reason?' · <b>'+esc(r.close_reason)+'</b>':''}</div>
   ${r.admin_special?`<div>👤 <b>${esc(r.customer_name||'')}</b> ${r.private_phone?'· 📞 <a href="tel:'+esc(r.private_phone)+'">'+esc(fmt(r.private_phone))+'</a>':''} · <b>${r.estimates}</b> estimate(s)</div>`:(r.phone?`<div>📞 ${esc(fmt(r.phone))} · ${r.offers_count} offer(s)</div>`:`<div>${r.offers_count} offer(s)</div>`)}
   ${r.body?`<div style="white-space:pre-wrap;font-size:.92rem;margin-top:4px">${esc(r.body).slice(0,400)}</div>`:''}

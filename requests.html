@@ -417,6 +417,8 @@
     const BUCKET = 'texcontractor-requests';
     const PAGE = 24;
     const $ = (id) => document.getElementById(id);
+    const camReq = r => /^\s*📹\s*Cam estimate/i.test(r.title || '') || /ESTIMATE ON THE CAM/.test(r.body || '');
+    const camBadge = '<span class="cam-badge" style="background:#ECFDF3;color:#15803D;border:2px solid #86EFAC;border-radius:99px;padding:2px 10px;font-weight:900">📹 Estimate on the Cam</span>';
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
     const photoUrl = (p) => C.SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + p.split('/').map(encodeURIComponent).join('/');
     const ago = (iso) => {
@@ -467,7 +469,7 @@
       else action = '<button class="btn full" type="button" data-offer>Contact the client</button>';
       el.innerHTML = `
         <div class="top">${bm ? `<span class="boom-badge">⚡ BOOM</span><span class="boom-left">⏱ ${leftTxt(bm.expires_at)} left</span>` : ''}<span class="svc">${esc(r.service)}</span><span>📍 ${esc(r.city)}, ${esc(r.state)}</span>${r.matches ? '<span class="match">Matches your service</span>' : ''}</div>
-        <div class="top" style="margin-top:4px">${r.mine ? `<span>${esc(ago(r.created_at))}</span>` : ''}<span class="open">● Open</span></div>
+        <div class="top" style="margin-top:4px">${r.mine ? `<span>${esc(ago(r.created_at))}</span>` : ''}<span class="open">● Open</span>${camReq(r) ? camBadge : ''}</div>
         <h3><a href="requests.html?r=${esc(r.id)}" data-view>${esc(r.title)}</a></h3>
         <p>${esc(r.body)}</p>
         ${photos.length ? `<div class="ph n${photos.length}" style="grid-template-rows:repeat(${Math.max(1, photos.length - 1)},1fr)">${photos.map((p, i) => `<a href="requests.html?r=${esc(r.id)}" data-view><img src="${photoUrl(p)}" alt="Request photo" loading="lazy">${extra > 0 && i === photos.length - 1 ? `<span class="more">+${extra}</span>` : ''}</a>`).join('')}</div>` : ''}
@@ -727,7 +729,7 @@
       if (!r) { alert('This request is closed or no longer available.'); return; }
       const photos = (r.photo_paths || []).slice(0, 8);
       const open = (r.status || 'open') === 'open';
-      $('view-top').innerHTML = `<span class="svc">${esc(r.service)}</span><span>📍 ${esc(r.city)}, ${esc(r.state)}</span>${r.mine ? `<span>· ${esc(ago(r.created_at))}</span>` : ''}${open ? '<span class="open">● Open</span>' : '<span class="closed-tag">Closed</span>'}`;
+      $('view-top').innerHTML = `<span class="svc">${esc(r.service)}</span><span>📍 ${esc(r.city)}, ${esc(r.state)}</span>${r.mine ? `<span>· ${esc(ago(r.created_at))}</span>` : ''}${open ? '<span class="open">● Open</span>' : '<span class="closed-tag">Closed</span>'}${camReq(r) ? camBadge : ''}`;
       $('view-title').textContent = r.title;
       $('view-body').textContent = r.body;
       const gal = $('view-gallery'); gal.replaceChildren();
