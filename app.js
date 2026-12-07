@@ -1326,3 +1326,18 @@
     }, 900);
   })();
 })();
+
+/* Estimate on the Cam: phone bottom strip, shows ~4s, repeats; close pauses it for 2 min */
+(function () { function camStrip() {
+  try {
+    var f = document.querySelector('.cam-fab'); if (!f || !window.matchMedia) return;
+    var mq = window.matchMedia('(max-width:640px)'), t1 = null, t2 = null;
+    function hide() { f.classList.remove('cf-on'); }
+    function show() { if (!mq.matches || document.body.classList.contains('reqopen')) return; f.classList.add('cf-on'); clearTimeout(t1); t1 = setTimeout(hide, 4000); }
+    function cycle(first) { clearTimeout(t2); t2 = setTimeout(function () { show(); cycle(45000); }, first); }
+    var x = f.querySelector('.cam-x');
+    if (x) x.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); hide(); cycle(120000); });
+    cycle(3000);
+  } catch (_) {}
+} if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', camStrip); else camStrip();
+})();
