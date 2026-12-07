@@ -1056,6 +1056,8 @@
     var rows = []; try { rows = await api('/rest/v1/rpc/texcontractor_requests_list', { method: 'POST', headers: authHeaders(t), body: JSON.stringify({ p_limit: 60, p_offset: 0 }) }) || []; } catch (_) { rows = []; }
     RQ.list = rows; return rows;
   }
+  function rqCam(r) { return /^\s*📹\s*Cam estimate/i.test(r.title || '') || /ESTIMATE ON THE CAM/.test(r.body || ''); }
+  function rqTitle(r) { return String(r.title || '').replace(/^\s*📹\s*Cam estimate\s*·\s*/i, ''); }
   function rqLabel(r) { return (LABEL[r.service] || r.service) + ' · ' + r.city + ', ' + r.state; }
   function rqPlace() {
     var wrap = $('rq-orbit'); wrap.innerHTML = '';
@@ -1071,7 +1073,8 @@
       var im = document.createElement('img'); im.alt = ''; var ph = (Array.isArray(q.photo_paths) && q.photo_paths[0]) ? rqPhoto(q.photo_paths[0]) : '';
       im.src = ph || ('img/fig-' + (FIG[q.service] || 'handyman') + '.webp'); if (!ph) im.className = 'fig';
       c.appendChild(im);
-      var tip = document.createElement('em'); tip.className = 'rq-tip'; tip.textContent = rqLabel(q) + (rqZip(q) ? ' ' + rqZip(q) : ''); c.appendChild(tip);
+      if (rqCam(q)) { var cb = document.createElement('i'); cb.className = 'rq-camb'; cb.textContent = '📹'; cb.title = 'Estimate on the Cam'; c.appendChild(cb); }
+      var tip = document.createElement('em'); tip.className = 'rq-tip'; tip.textContent = (rqCam(q) ? '📹 Cam · ' : '') + rqLabel(q) + (rqZip(q) ? ' ' + rqZip(q) : ''); c.appendChild(tip);
       b.appendChild(c); b.setAttribute('aria-label', 'Request: ' + rqLabel(q));
       b.addEventListener('click', function (e) { e.stopPropagation(); rqOpen(q); });
       wrap.appendChild(b); q.el = b;
@@ -1095,8 +1098,8 @@
     RQ.sel = q; stage.classList.add('paused');
     RQ.list.forEach(function (x) { if (x.el) { x.el.classList.toggle('on', x === q); x.el.classList.toggle('dim', x !== q); } });
     $('rq-chip').textContent = rqLabel(q) + (rqZip(q) ? ' ' + rqZip(q) : '');
-    $('rq-title').textContent = q.title || (LABEL[q.service] || q.service);
-    var body = rqBody(q); $('rq-body').textContent = body && body !== q.title ? body : ''; $('rq-body').hidden = !$('rq-body').textContent;
+    $('rq-title').textContent = rqTitle(q) || (LABEL[q.service] || q.service); show('rq-cam', rqCam(q));
+    var body = rqBody(q).replace(/^📹 ESTIMATE ON THE CAM:[^\n]*\n?/, ''); $('rq-body').textContent = body && body !== q.title ? body : ''; $('rq-body').hidden = !$('rq-body').textContent;
     var ph = $('rq-ph'); ph.innerHTML = '';
     (Array.isArray(q.photo_paths) ? q.photo_paths : []).slice(0, 4).forEach(function (p) { var im = document.createElement('img'); im.src = rqPhoto(p); im.alt = 'Photo'; im.addEventListener('click', function (e) { e.stopPropagation(); var on = im.classList.contains('zoom'); ph.querySelectorAll('img').forEach(function (x) { x.classList.remove('zoom'); }); if (!on) im.classList.add('zoom'); }); ph.appendChild(im); });
     ph.hidden = !ph.children.length;
