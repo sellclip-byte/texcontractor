@@ -723,3 +723,6 @@ body.pgrid .pg-foot a.add{color:#15803D!important}
 .side-card #ring-sel p{margin:0}
 body.side-on #cam-side{display:none!important}
 @media (min-width:641px){body.side-on .cam-fab{right:auto!important;left:18px!important;top:160px!important}} /* owner 12-08: the cam ad moves to the left while a pro card is open on the right */
+/* owner 12-08 00:17: privacy line under the phone field */
+.auth-safe{margin:2px 0 0;font:700 13.5px/1.35 Inter,system-ui,sans-serif;color:#15803D;text-align:center}
+#s-auth.email .auth-safe{display:none}
