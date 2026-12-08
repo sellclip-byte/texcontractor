@@ -693,3 +693,5 @@ body:has(#req:not([hidden])) .a2hs-pill,body:has(#ring-sel:not([hidden])) .a2hs-
 body.pgrid .pg-foot{color:#000;font-weight:800}
 body.pgrid .pg-foot a{color:#000!important;font-weight:800}
 body.pgrid .pg-foot a.add{color:#15803D!important}
+
+.alt[hidden]{display:none!important}

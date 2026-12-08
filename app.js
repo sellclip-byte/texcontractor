@@ -691,7 +691,8 @@
   async function contact(how) {
     var p = st.sel; if (!p) return;
     track('pr_contact_tap', { how: how, tier: p.tier });
-    if (!(await token()) && !(await silentRemembered())) {
+    // owner 12-07: ProsRing = phone only. A pro's number is shown only to someone with a verified phone (email/Google sessions must add a phone)
+    if ((!(await token()) && !(await silentRemembered())) || !myPhone()) {
       st.afterAuth = function () { contact(how); };
       $('auth-why').textContent = 'So ' + p.name + ' knows who is texting. Free.';
       openAuth(); return;
