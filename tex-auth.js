@@ -194,7 +194,18 @@
     } catch (_) { return null; }
   };
 
-  const getUser = async () => {
+  // Speed (12-07): many scripts call getUser() on the same page load; share one check per page for 60 s
+  // instead of repeating /auth/v1/user + member/admin lookups 20-40 times.
+  let __guP = null, __guT = 0, __guTok = '';
+  const getUser = () => {
+    const tok = (readSession() || {}).access_token || '';
+    if (__guP && tok === __guTok && Date.now() - __guT < 60000) return __guP;
+    __guTok = tok; __guT = Date.now();
+    __guP = getUserFresh().catch((e) => { __guP = null; throw e; });
+    __guP.then((u) => { if (!u) __guP = null; });
+    return __guP;
+  };
+  const getUserFresh = async () => {
     let session = readSession();
     if (!session?.access_token) return null;
     if (session.expires_at && session.expires_at * 1000 < Date.now() + 30000) {
