@@ -564,7 +564,7 @@
     show('ring-sel', false); show('ring-none', false); show('ring-pick', true); show('ring-nav', false);
     $('ring-count').textContent = 'Finding pros…';
     go('ring'); show('spin', true);
-    try { if (!st.camToast) { st.camToast = 1; show('cam-toast', true); setTimeout(function () { show('cam-toast', false); }, 5000); } } catch (_) {} // owner 12-07: Estimate on the Cam teaser, once per visit
+    try { if (!st.camToast && !(window.matchMedia && matchMedia('(max-width:640px)').matches)) { st.camToast = 1; show('cam-toast', true); setTimeout(function () { show('cam-toast', false); }, 5000); } } catch (_) {} // owner 12-07: Estimate on the Cam teaser, once per visit
     var pros = [];
     try { pros = await loadPros(st.state); } catch (_) {}
     if (my !== ring.token) return;
@@ -1335,11 +1335,13 @@
     var f = document.querySelector('.cam-fab'); if (!f || !window.matchMedia) return;
     var mq = window.matchMedia('(max-width:640px)'), t1 = null, t2 = null;
     function hide() { f.classList.remove('cf-on'); }
-    function show() { if (!mq.matches || document.body.classList.contains('reqopen')) return; f.classList.add('cf-on'); clearTimeout(t1); t1 = setTimeout(hide, 4000); }
+    function busy() { var ids = ['nudge', 'a2hs-sheet', 'req', 'ring-sel', 'cam-toast', 'cam-side']; for (var i = 0; i < ids.length; i++) { var el = document.getElementById(ids[i]); if (el && !el.hidden && el.offsetParent !== null) return true; } return document.body.classList.contains('reqopen'); }
+    function show() { if (!mq.matches) return; if (busy()) { clearTimeout(t2); t2 = setTimeout(function () { show(); cycle(45000); }, 6000); return; } f.classList.add('cf-on'); clearTimeout(t1); t1 = setTimeout(hide, 4000); }
+    setInterval(function () { if (f.classList.contains('cf-on') && busy()) hide(); }, 500);
     function cycle(first) { clearTimeout(t2); t2 = setTimeout(function () { show(); cycle(45000); }, first); }
     var x = f.querySelector('.cam-x');
     if (x) x.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); hide(); cycle(120000); });
-    cycle(3000);
+    cycle(8000);
   } catch (_) {}
 } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', camStrip); else camStrip();
 })();
