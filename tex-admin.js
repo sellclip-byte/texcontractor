@@ -123,6 +123,7 @@
         service: data.service,
         about: noPhones(data.about),
         speaks_spanish: data.speaksSpanish === 'yes',
+        accepts_cam: data.acceptsCam === 'yes',
         work_type: data.workRes === 'yes' && data.workCom === 'yes' ? 'both' : data.workRes === 'yes' ? 'residential' : data.workCom === 'yes' ? 'commercial' : null,
         contact_methods: ['text'].concat(data.contactCall === 'yes' ? ['call'] : []).concat(data.contactChat === 'yes' ? ['chat'] : []),
         avail_from: data.availFrom === '' || data.availFrom == null ? null : Number(data.availFrom),
@@ -439,6 +440,8 @@
   // Is this phone already listed for this service? (prevents duplicate listings from the quick sign-up)
   const listingForPhone = async (phone, service) => { const r = await rpc('texcontractor_listing_for_phone', { p_phone: phone, p_service: service }); return Array.isArray(r) ? (r[0] || null) : (r || null); };
   const setMyHours = (from, to) => rpc('texcontractor_my_hours', { p_from: from, p_to: to });
+  const setMyCam = (value) => rpc('texcontractor_my_cam', { p_value: !!value });
+  const myCam = () => rpc('texcontractor_my_cam_get', {});
   const setMySpanish = (value) => rpc('texcontractor_my_spanish', { p_value: !!value });
   const setMyWorkType = (value) => rpc('texcontractor_my_work_type', { p_value: value || null });
   const myWorkType = () => rpc('texcontractor_my_work_type_get', {});
@@ -477,5 +480,5 @@
     return result;
   };
 
-  window.TexAdminApi = { markMemberEmailed, myServices, setMyContact, myContact, myMedia, myCreds, myCredsUpdate, myPrice, uploadMyProof, myMediaUpdate, uploadMyPhoto, listingForPhone, setMySpanish, setMyWorkType, myWorkType, setMyHours, changeMyService, deleteMyService, deleteListing, deleteMember, uploadHomepageBannerImage, uploadSubmissionPhotos, uploadSubmissionPhoto, createSubmission, getAdminRecord, getHomepageBanner, listMembers, listReports, listSideAds, listSubmissions, publicUrl, removeSideAdImage, sideAdPublicUrl, uploadSideAdImage, updateHomepageBanner, updateMember, upsertSideAd, updateSubmission };
+  window.TexAdminApi = { markMemberEmailed, myServices, setMyContact, myContact, myMedia, myCreds, myCredsUpdate, myPrice, uploadMyProof, myMediaUpdate, uploadMyPhoto, listingForPhone, setMyCam, myCam, setMySpanish, setMyWorkType, myWorkType, setMyHours, changeMyService, deleteMyService, deleteListing, deleteMember, uploadHomepageBannerImage, uploadSubmissionPhotos, uploadSubmissionPhoto, createSubmission, getAdminRecord, getHomepageBanner, listMembers, listReports, listSideAds, listSubmissions, publicUrl, removeSideAdImage, sideAdPublicUrl, uploadSideAdImage, updateHomepageBanner, updateMember, upsertSideAd, updateSubmission };
 })();

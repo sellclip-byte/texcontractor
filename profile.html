@@ -133,7 +133,7 @@
     let directoryToken = '';
     const loadProfile = async () => {
       if (!key) return null;
-      const query = new URLSearchParams({ select:'id,owner_id,display_name,years,city,state,service,about,profile_photo_path,work_photo_paths,speaks_spanish,avail_from,avail_to,insured,licensed,license_number,has_proof,background_check,price_type,price_amount,work_type,contact_methods,account_type,company_address,company_text,company_phone', id:`eq.${key}`, is_published:'eq.true', limit:'1' });
+      const query = new URLSearchParams({ select:'id,owner_id,display_name,years,city,state,service,about,profile_photo_path,work_photo_paths,speaks_spanish,accepts_cam,avail_from,avail_to,insured,licensed,license_number,has_proof,background_check,price_type,price_amount,work_type,contact_methods,account_type,company_address,company_text,company_phone', id:`eq.${key}`, is_published:'eq.true', limit:'1' });
       const response = await fetch(`${SUPABASE_URL}/rest/v1/texcontractor_public_services?${query.toString()}`, { headers:{ apikey:SUPABASE_KEY, ...(directoryToken ? {Authorization: `Bearer ${directoryToken}`} : {}) } });
       if (!response.ok) throw new Error('Profile could not be loaded.');
       const row = (await response.json())[0];
@@ -152,7 +152,7 @@
         work:(row.owner_id==='6d83440a-820a-4309-b666-cba8e24a8290' ? [] : (Array.isArray(row.work_photo_paths) ? row.work_photo_paths : [])).map(mediaUrl),
         years:row.owner_id==='6d83440a-820a-4309-b666-cba8e24a8290' ? '' : (row.years || ''),
         service:row.service || service,
-        spanish:!!row.speaks_spanish,
+        spanish:!!row.speaks_spanish, cam:!!row.accepts_cam,
         work_type:row.work_type||null,
         contact_methods:(window.texContactMethods = Array.isArray(row.contact_methods) ? row.contact_methods : null, (function(m){ if (m && !m.includes('chat')) { var cb=document.getElementById('chat-profile-button'); if (cb) cb.hidden=true; } })(window.texContactMethods), window.texContactMethods),
         insured:!!row.insured, licensed:!!row.licensed, background_check:!!row.background_check, license_number:row.license_number||'', has_proof:!!row.has_proof,
@@ -230,6 +230,7 @@ const availBadge=(from,to)=>{const s=document.createElement('span');s.className=
     { const cb=credBadges(profile,true); if(cb && !document.getElementById('cred-box')){cb.id='cred-box';document.getElementById('contractor-name').insertAdjacentElement('afterend',cb);} }
     { const pb=window.texPriceBadge&&texPriceBadge(profile); if(pb&&!document.getElementById('price-box')){const w=document.createElement('div');w.id='price-box';w.append(pb);(document.getElementById('cred-box')||document.getElementById('contractor-name')).insertAdjacentElement('afterend',w);} }
     { const wb=window.texWorkBadge&&texWorkBadge(profile.work_type); if(wb&&!document.getElementById('wt-box')){wb.id='wt-box';document.getElementById('contractor-name').insertAdjacentElement('afterend',wb);} }
+    if (profile.cam && !document.getElementById('cam-box')) { const cb=document.createElement('div'); cb.id='cam-box'; cb.innerHTML='<style>.cam-pill{display:inline-flex;align-items:center;gap:6px;margin:6px 6px 0 0;padding:3px 12px 3px 4px;border-radius:999px;background:#f0fdfa;border:1px solid #99f6e4;color:#0f766e;font:800 13px system-ui,sans-serif}</style><span class="cam-pill" title="Customers can show this pro the job on a live video call and get a price"><img src="/img/cam/cam-badge.svg" alt="" width="22" height="22"> Gives estimates on the cam</span>'; document.getElementById('contractor-name').insertAdjacentElement('afterend',cb); }
     if (profile.spanish && !document.getElementById('hablo-box')) {
       const box=document.createElement('div');box.id='hablo-box';box.setAttribute('lang','es');
       box.innerHTML='<span class="hablo"><svg class="mxf" viewBox="0 0 30 20" width="27" height="18" aria-hidden="true"><rect width="10" height="20" fill="#006847"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce1126"/><circle cx="15" cy="10" r="3.2" fill="#8c5a2b"/><circle cx="15" cy="10" r="1.6" fill="#3f7d3a"/></svg><b>Hablo</b> <em>español</em></span><span class="hablo-note">Puedes escribirle en español.</span>';

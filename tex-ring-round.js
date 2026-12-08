@@ -35,6 +35,7 @@
     '.trc-card.trc-dim .img-wrapper img{filter:brightness(.6)}' +
     '@media(max-width:1024px){.trc-on .services-grid{row-gap:64px!important;padding:34px 12px 0}.trc-on .services-grid .service-card .img-wrapper{width:min(74vw,300px)!important}}' +
     '.trc-layer{position:absolute;inset:0;z-index:3;pointer-events:none}' +
+    '.trc-cam{position:absolute;left:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;border:2px solid #fff;background:#0f766e url(/img/cam/cam-badge.svg) center/cover;box-shadow:0 1px 4px rgba(0,0,0,.35)}' +
     '.trc-av{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;border:3px solid #fff;background:#1d4ed8 center/cover no-repeat;color:#fff;font:900 13px Arial,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.28);pointer-events:auto;cursor:pointer;transition:transform .2s;opacity:0;animation:trcIn .45s forwards}' +
     '@keyframes trcIn{to{opacity:1}}' +
     '.trc-av.trc-on{opacity:1;width:54px;height:54px;margin:-27px 0 0 -27px;z-index:4;border:3px solid #22c55e;animation:trcOn 1.6s ease-in-out infinite}@keyframes trcOn{0%,100%{box-shadow:0 0 0 3px #16a34a,0 0 6px 2px rgba(34,197,94,.5)}50%{box-shadow:0 0 0 7px #4ade80,0 0 26px 12px rgba(34,197,94,1),0 0 50px 20px rgba(74,222,128,.7)}}' +
@@ -79,10 +80,10 @@
   async function rest(path, params) { var out = []; for (var off = 0; off < 4000; off += 1000) { var q = new URLSearchParams(params); q.set('limit', '1000'); q.set('offset', String(off)); var r = await fetch(SB + '/rest/v1/' + path + '?' + q, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }); if (!r.ok) break; var rows = await r.json(); out = out.concat(rows); if (rows.length < 1000) break; } return out; }
   async function loadState(svc, state) {
     var blocked = new Set((ld('texcontractor-blocked-providers') || []).map(String));
-    var a = rest('texcontractor_public_services', { select: 'id,owner_id,display_name,city,state,service,profile_photo_path,avail_from,avail_to', is_published: 'eq.true', service: 'eq.' + svc, state: 'ilike.' + state }).catch(function () { return []; });
+    var a = rest('texcontractor_public_services', { select: 'id,owner_id,display_name,city,state,service,profile_photo_path,avail_from,avail_to,accepts_cam', is_published: 'eq.true', service: 'eq.' + svc, state: 'ilike.' + state }).catch(function () { return []; });
     var b = rest('texcontractor_approved_imported_directory', { select: 'id,business_name,city,state,service', service: 'eq.' + svc, state: 'ilike.' + state }).catch(function () { return []; });
     var res = await Promise.all([a, b]), pros = [];
-    res[0].forEach(function (p) { if (blocked.has(String(p.id))) return; var imp = IMPORT_OWNERS.some(function (o) { return String(p.owner_id || '').indexOf(o) === 0; }); pros.push({ kind: 's', id: p.id, name: p.display_name || 'Local pro', city: p.city || '', state: p.state || state, photo: media(p.profile_photo_path), tier: imp ? 1 : 0, af: p.avail_from, at: p.avail_to }); });
+    res[0].forEach(function (p) { if (blocked.has(String(p.id))) return; var imp = IMPORT_OWNERS.some(function (o) { return String(p.owner_id || '').indexOf(o) === 0; }); pros.push({ kind: 's', id: p.id, name: p.display_name || 'Local pro', city: p.city || '', state: p.state || state, photo: media(p.profile_photo_path), tier: imp ? 1 : 0, cam: !!p.accepts_cam, af: p.avail_from, at: p.avail_to }); });
     res[1].forEach(function (p) { if (blocked.has(String(p.id))) return; pros.push({ kind: 'i', id: p.id, name: p.business_name || 'Local pro', city: p.city || '', state: p.state || state, photo: '', tier: 2 }); });
     return pros;
   }
@@ -178,6 +179,7 @@
       var pic = p.photo || avatarOf(card, p);
       if (pic) { a.style.backgroundImage = 'url("' + pic + '")'; a.style.backgroundColor = '#e2e8f0'; } else { a.textContent = initials(p.name); a.style.background = color(p.name); }
 
+      if (p.cam) { a.title = p.name + ' · Gives estimates on the cam'; var cb = document.createElement('i'); cb.className = 'trc-cam'; cb.title = 'Gives estimates on the cam'; a.appendChild(cb); }
       a.addEventListener('mouseenter', function () { st.hold = true; card.classList.add('trc-hold'); }); a.addEventListener('mouseleave', function () { if (!st.sel) { st.hold = false; card.classList.remove('trc-hold'); } });
       a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); pick(card, p, a); });
       orb.appendChild(a); return a;
@@ -231,9 +233,9 @@
     var more = '';
     try {
       if (p.kind === 's') {
-        var r = await fetch(SB + '/rest/v1/texcontractor_public_services?select=years,about,work_photo_paths,insured,licensed,speaks_spanish,background_check&id=eq.' + encodeURIComponent(p.id), { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+        var r = await fetch(SB + '/rest/v1/texcontractor_public_services?select=years,about,work_photo_paths,insured,licensed,speaks_spanish,background_check,accepts_cam&id=eq.' + encodeURIComponent(p.id), { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
         var d = (await r.json())[0] || {}, tags = [], y = String(d.years || '').trim();
-        if (/^[1-9]\d?\+?$/.test(y)) tags.push(y + ' years'); if (d.insured) tags.push('Insured'); if (d.licensed) tags.push('Licensed'); if (d.background_check) tags.push('Background check'); if (d.speaks_spanish) tags.push('Habla español');
+        if (/^[1-9]\d?\+?$/.test(y)) tags.push(y + ' years'); if (d.insured) tags.push('Insured'); if (d.licensed) tags.push('Licensed'); if (d.background_check) tags.push('Background check'); if (d.speaks_spanish) tags.push('Habla español'); if (d.accepts_cam) tags.push('📱 Estimates on the cam');
         if (tags.length) more += '<div class="tags">' + tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>';
         if (d.about) more += '<p>' + esc(String(d.about).replace(/(\+?1[\s.\-]*)?\(?\d{3}\)?[\s.\-]*\d{3}[\s.\-]*\d{4}\b/g, '')) + '</p>';
         var w = Array.isArray(d.work_photo_paths) ? d.work_photo_paths : [];
