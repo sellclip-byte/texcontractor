@@ -129,7 +129,7 @@
         <div class="member-avatar"><span>${escapeHtml(initials(name))}</span></div>
         <div>
           <h2 class="member-name">${escapeHtml(name)}</h2>
-          <p class="member-email">${escapeHtml(row.email || '')}</p><p class="member-email" style="font-weight:800;color:${svc.length ? '#075c4b' : '#92400e'}">${escapeHtml(roleLabel)}</p>
+          <p class="member-email">${escapeHtml(row.email || '')}${(row.phone || (svc.find((x) => x.phone) || {}).phone) ? ' · 📱 ' + escapeHtml(row.phone || (svc.find((x) => x.phone) || {}).phone) : ''}</p><p class="member-email" style="font-weight:800;color:${svc.length ? '#075c4b' : '#92400e'}">${escapeHtml(roleLabel)}</p>
           <div class="member-meta"><span class="member-badge">${escapeHtml(formatProvider(row.provider))}</span>${isCurrentAdmin ? '<span class="member-role">Admin</span>' : ''}<span>Joined ${escapeHtml(displayDate(row.created_at, 'Unknown'))}</span></div>
         </div>
         <div class="member-side"><span class="member-state${blocked ? ' blocked' : ''}">${blocked ? 'Blocked' : 'Active'}</span><span>Last sign-in</span><strong>${escapeHtml(displayDate(row.last_sign_in_at))}</strong>${row.status_note ? `<span class="member-note">${escapeHtml(row.status_note)}</span>` : ''}<div class="member-actions">${isCurrentAdmin ? '' : `<button class="member-action ${blocked ? 'allow' : 'block'}" data-member-action type="button">${blocked ? 'Allow' : 'Block'}</button>`}</div></div>`;
