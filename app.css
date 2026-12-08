@@ -726,3 +726,6 @@ body.side-on #cam-side{display:none!important}
 /* owner 12-08 00:17: privacy line under the phone field */
 .auth-safe{margin:2px 0 0;font:700 13.5px/1.35 Inter,system-ui,sans-serif;color:#15803D;text-align:center}
 #s-auth.email .auth-safe{display:none}
+/* owner 12-08 01:51: Diagnose pill in the top menu, same look as the others */
+.pb-dx{background-image:linear-gradient(90deg,rgba(21,128,61,.92),rgba(29,78,216,.85)),url(img/stores-aisle.jpg)}
+@media (max-width:640px){.tnav{gap:4px}.tnav a.tpill{font-size:11.5px}}
