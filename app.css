@@ -677,3 +677,5 @@ body.reqopen #arc{visibility:hidden}
 .cam-fab .cf-t b{font-size:13px!important}
 .cam-x{display:flex;position:absolute;right:6px;top:50%;margin-top:-15px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;align-items:center;justify-content:center;cursor:pointer}
 }
+
+.sel-far{margin:8px auto 2px;max-width:320px;background:#FEF9C3;border:2px solid #FDE047;border-radius:14px;padding:8px 10px;text-align:center}.sel-far p{margin:0 0 6px;font-size:13px;color:#713F12;font-weight:600}.sel-far .btn{width:100%;background:linear-gradient(90deg,#1d4ed8,#16a34a);color:#fff;font-weight:800}

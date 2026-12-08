@@ -97,7 +97,7 @@
   // an old copy of the page kept by the phone + today's script = missing parts: load a fresh copy once
   (function () { try { if (!document.getElementById('chips') || !document.getElementById('pb-req')) { logErr('stale html ' + navigator.userAgent.slice(0, 80)); if (!sessionStorage.getItem('pr_fresh')) { sessionStorage.setItem('pr_fresh', '1'); location.replace(location.pathname + '?fresh=' + Date.now() + (location.search ? '&' + location.search.slice(1) : '') + location.hash); } } } catch (_) {} })();
   setTimeout(function () { if (!window.__prReady) logErr('not ready after 6s ' + navigator.userAgent.slice(0, 90)); }, 6000);
-  var EV = { pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted' };
+  var EV = { pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted', pr_far: 'far', pr_far_post: 'far_post' };
   function track(name, data) {
     try { if (window.gtag) gtag('event', name, data || {}); } catch (_) {}
     var ev = EV[name]; if (!ev) return;
@@ -637,6 +637,7 @@
     (p.work || []).forEach(function (u) { var im = document.createElement('img'); im.src = u; im.alt = 'Work photo'; im.loading = 'lazy'; im.addEventListener('click', function (e) { e.stopPropagation(); var on = im.classList.contains('zoom'); ph.querySelectorAll('img').forEach(function (x) { x.classList.remove('zoom'); }); if (!on) im.classList.add('zoom'); }); ph.appendChild(im); });
     ph.hidden = !(p.work && p.work.length);
     $('ring-sel').classList.toggle('rich', !!(p.photo || ab || (p.work && p.work.length)));
+    var far = p.mi >= 15 && p.mi < 200; $('sel-far-mi').textContent = Math.round(p.mi) + ' mi'; show('sel-far', far); if (far) track('pr_far', { shown: Math.round(p.mi) });
     show('ring-pick', false); show('ring-none', false); show('ring-sel', true);
     if (st.step !== 'ring') go('ring');
     $('core').classList.add('rqbig'); // owner 12-05: the pro card fills the whole ring while it is open
@@ -665,6 +666,7 @@
     if (isPhone) setTimeout(showNudge, 400);
   }
   $('sel-x').addEventListener('click', unselect);
+  $('sel-far-post').addEventListener('click', function (e) { e.stopPropagation(); track('pr_far_post', {}); unselect(); openReq(); });
   $('sel-text').addEventListener('click', function () { contact('text'); });
   $('sel-call').addEventListener('click', function () { contact('call'); });
 
