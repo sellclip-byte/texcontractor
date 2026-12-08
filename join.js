@@ -121,7 +121,7 @@
       for (var i = 0; i < works.length; i++) { var w = u.id + '/' + id + '/work-' + (i + 1) + '.jpg'; await upload(t, w, works[i]); wp.push(w); }
       var rec = { id: id, owner_id: u.id, owner_email: u.email || '', real_name: name, email: u.email || '', phone: fmt(u.phone || ''), display_name: name, years: yrs, city: place.city, state: place.state, service: svc,
         about: about || ('Contact ' + name + ' directly for ' + svc + ' in ' + place.city + ', ' + place.state + '. Send a text to get a quote.'),
-        speaks_spanish: $('f-es').checked, contact_methods: ['text', 'call'], terms_accepted_at: new Date().toISOString(), profile_photo_path: pp, work_photo_paths: wp, status: 'approved' };
+        speaks_spanish: $('f-es').checked, accepts_cam: !!($('f-cam') && $('f-cam').checked), contact_methods: ['text', 'call'], terms_accepted_at: new Date().toISOString(), profile_photo_path: pp, work_photo_paths: wp, status: 'approved' };
       await api('/rest/v1/texcontractor_submissions', { method: 'POST', headers: Object.assign(H(t), { Prefer: 'return=minimal' }), body: JSON.stringify(rec) });
       track('pr_join_done', { p_service: svc, p_state: place.state, p_city: place.city });
       $('step-form').hidden = true; $('step-done').hidden = false;
