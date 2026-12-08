@@ -686,7 +686,7 @@
     track('pr_contact_tap', { how: how, tier: p.tier });
     if (!(await token()) && !(await silentRemembered())) {
       st.afterAuth = function () { contact(how); };
-      $('auth-why').textContent = 'So ' + p.name + ' knows you are real. We text you a code.';
+      $('auth-why').textContent = 'So ' + p.name + ' knows who is texting. Free.';
       openAuth(); return;
     }
     var phone = '';
@@ -713,7 +713,7 @@
   function openAuth() {
     $('auth-phone').value = fmtPhone(myPhone() || load('prosring_phone') || '');
     $('auth-code').value = ''; show('auth-code-wrap', false); $('auth-msg').textContent = ''; $('auth-msg').className = 'msg';
-    $('auth-go').textContent = 'Text me a code'; $('auth-phone').readOnly = false;
+    $('auth-go').textContent = 'Continue'; $('auth-phone').readOnly = false;
     go('auth'); setAuthMode(false);
   }
   var authEmailMode = false;
@@ -721,14 +721,14 @@
     authEmailMode = email;
     show('auth-phone', !email); show('auth-email', email); show('auth-code-wrap', false);
     $('auth-title').textContent = email ? 'Sign in with email' : 'Add your phone';
-    $('auth-go').textContent = email ? 'Email me a sign-in link' : 'Text me a code';
+    $('auth-go').textContent = email ? 'Email me a sign-in link' : 'Continue';
     $('auth-mode').textContent = email ? '📱 Phone' : '✉ Email';
     $('auth-msg').textContent = '';
     setTimeout(function () { (email ? $('auth-email') : $('auth-phone')).focus(); }, 50);
   }
   $('auth-mode').addEventListener('click', function () { setAuthMode(!authEmailMode); });
   $('auth-google').addEventListener('click', function () { if (!agreed('auth-agree', 'auth-agree-l', $('auth-msg'))) return; googleSignIn(); });
-  $('auth-phone').addEventListener('input', function () { if (!$('auth-code-wrap').hidden) { show('auth-code-wrap', false); $('auth-go').textContent = 'Text me a code'; } });
+  $('auth-phone').addEventListener('input', function () { if (!$('auth-code-wrap').hidden) { show('auth-code-wrap', false); $('auth-go').textContent = 'Continue'; } });
   $('auth-go').addEventListener('click', async function () {
     var btn = this, msg = $('auth-msg'); msg.className = 'msg'; msg.textContent = ''; btn.disabled = true;
     try {
@@ -742,7 +742,7 @@
         if (!agreed('auth-agree', 'auth-agree-l', msg)) return;
         if (await tryRemembered($('auth-phone').value)) { var nx = st.afterAuth; st.afterAuth = null; if (nx) nx(); else go(ring.list.length ? 'ring' : 'issue'); return; }
         authPhone = await sendCode($('auth-phone').value); store('prosring_phone', authPhone);
-        show('auth-code-wrap', true); btn.textContent = 'Connect'; msg.className = 'msg good'; msg.textContent = 'Code sent to ' + fmtPhone(authPhone);
+        show('auth-code-wrap', true); btn.textContent = 'Connect'; msg.className = 'msg good'; msg.textContent = 'Last step: enter the code we just texted to ' + fmtPhone(authPhone);
         setTimeout(function () { $('auth-code').focus(); }, 50);
       } else {
         await verifyCode(authPhone, $('auth-code').value);
