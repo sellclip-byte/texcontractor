@@ -475,7 +475,7 @@
   var NEIGHBORS = {AL:'FL GA MS TN',AZ:'CA NV UT NM CO',AR:'LA MS TN MO OK TX',CA:'OR NV AZ',CO:'WY NE KS OK NM AZ UT',CT:'NY MA RI',DE:'MD PA NJ',DC:'MD VA',FL:'AL GA',GA:'FL AL TN NC SC',ID:'WA OR NV UT WY MT',IL:'WI IA MO KY IN',IN:'IL MI OH KY',IA:'MN WI IL MO NE SD',KS:'NE MO OK CO',KY:'IL IN OH WV VA TN MO',LA:'TX AR MS',ME:'NH',MD:'VA WV PA DE DC',MA:'RI CT NY VT NH',MI:'WI IN OH',MN:'ND SD IA WI',MS:'LA AR TN AL',MO:'IA IL KY TN AR OK KS NE',MT:'ID WY SD ND',NE:'SD IA MO KS CO WY',NV:'CA OR ID UT AZ',NH:'ME MA VT',NJ:'NY PA DE',NM:'AZ UT CO OK TX',NY:'PA NJ CT MA VT',NC:'VA TN GA SC',ND:'MN SD MT',OH:'PA WV KY IN MI',OK:'KS MO AR TX NM CO',OR:'WA ID NV CA',PA:'NY NJ DE MD WV OH',RI:'CT MA',SC:'NC GA',SD:'ND MN IA NE WY MT',TN:'KY VA NC GA AL MS AR MO',TX:'NM OK AR LA',UT:'ID WY CO NM AZ NV',VT:'NY NH MA',VA:'MD DC WV KY TN NC',WA:'ID OR',WV:'OH PA MD VA KY',WI:'MN IA IL MI',WY:'MT SD NE CO UT ID'};
   async function loadPros(state) {
     var svc = st.service;
-    var a = fetchAll('texcontractor_public_services', { select: 'id,owner_id,display_name,years,city,state,service,about,profile_photo_path,work_photo_paths,speaks_spanish,avail_from,avail_to', is_published: 'eq.true', service: 'eq.' + svc, state: 'ilike.' + state, order: 'created_at.desc' }).catch(function () { return []; });
+    var a = fetchAll('texcontractor_public_services', { select: 'id,owner_id,display_name,years,city,state,service,about,profile_photo_path,work_photo_paths,speaks_spanish,accepts_cam,avail_from,avail_to', is_published: 'eq.true', service: 'eq.' + svc, state: 'ilike.' + state, order: 'created_at.desc' }).catch(function () { return []; });
     var b = fetchAll('texcontractor_approved_imported_directory', { select: 'id,business_name,city,state,service,speaks_spanish', service: 'eq.' + svc, state: 'ilike.' + state, order: 'id.asc' }).catch(function () { return []; });
     var res = await Promise.all([a, b]);
     var blocked = new Set((load('texcontractor-blocked-providers', true) || []).map(String));
@@ -483,7 +483,7 @@
     res[0].forEach(function (p) {
       if (blocked.has(String(p.id))) return;
       var imported = IMPORT_OWNERS.some(function (o) { return String(p.owner_id || '').indexOf(o) === 0; });
-      pros.push({ kind: 's', id: p.id, name: p.display_name || 'Local pro', city: p.city || '', state: p.state || state, service: p.service, photo: mediaUrl(p.profile_photo_path), tier: imported ? 1 : 0, es: !!p.speaks_spanish, af: p.avail_from, at: p.avail_to, about: p.about || '', work: (Array.isArray(p.work_photo_paths) ? p.work_photo_paths : []).slice(0, 4).map(mediaUrl) });
+      pros.push({ kind: 's', id: p.id, name: p.display_name || 'Local pro', city: p.city || '', state: p.state || state, service: p.service, photo: mediaUrl(p.profile_photo_path), tier: imported ? 1 : 0, es: !!p.speaks_spanish, cam: !!p.accepts_cam, af: p.avail_from, at: p.avail_to, about: p.about || '', work: (Array.isArray(p.work_photo_paths) ? p.work_photo_paths : []).slice(0, 4).map(mediaUrl) });
     });
     res[1].forEach(function (p) {
       if (blocked.has(String(p.id))) return;
@@ -609,6 +609,7 @@
         try { TexStateAvatar.apply(avEl, { name: p.name, state: p.state, photoUrl: p.photo, service: p.service, key: p.kind + p.id }); } catch (_) {}
         c.appendChild(avEl);
         if (p.tier === 0) { var bd = document.createElement('i'); bd.className = 'badge'; bd.title = 'Signed up on ProsRing'; bd.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>'; c.appendChild(bd); }
+        if (p.cam) { var cb = document.createElement('i'); cb.className = 'cam-bd'; cb.title = 'Gives estimates on the cam'; cb.innerHTML = '<img src="/img/cam/cam-badge.svg" alt="">'; c.appendChild(cb); b.setAttribute('aria-label', b.getAttribute('aria-label') + ', gives estimates on the cam'); }
         b.appendChild(c);
         b.addEventListener('click', function () { selectPro(p); });
         orbit.appendChild(b); p.el = b;
@@ -629,7 +630,7 @@
     ring.list.forEach(function (q) { if (q.el) { q.el.classList.toggle('on', q === p); q.el.classList.toggle('dim', q !== p); } });
     stage.classList.add('paused');
     $('sel-name').textContent = p.name;
-    $('sel-sub').textContent = (LABEL[p.service] || p.service) + ' · ' + p.city + (p.mi < 200 ? ' · ' + (p.mi < 1.5 ? 'about 1 mi' : Math.round(p.mi) + ' mi') : '') + (p.es ? ' · Habla español' : '');
+    $('sel-sub').textContent = (LABEL[p.service] || p.service) + ' · ' + p.city + (p.mi < 200 ? ' · ' + (p.mi < 1.5 ? 'about 1 mi' : Math.round(p.mi) + ' mi') : '') + (p.es ? ' · Habla español' : ''); show('sel-cam', !!p.cam);
     // owner 12-05: bigger card inside the circle: photo, short about, up to 4 work photos (hover / tap to zoom)
     var av = $('sel-av'); if (p.photo) { av.src = p.photo; av.hidden = false; } else { av.removeAttribute('src'); av.hidden = true; }
     var ab = shortAbout(p.about); $('sel-about').textContent = ab; $('sel-about').hidden = !ab;
