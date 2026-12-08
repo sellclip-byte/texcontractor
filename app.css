@@ -685,3 +685,11 @@ body.reqopen #arc{visibility:hidden}
 
 /* owner 12-07: never cover the request form, pro card or sheets */
 body:has(#req:not([hidden])) .a2hs-pill,body:has(#ring-sel:not([hidden])) .a2hs-pill,body:has(#a2hs-sheet:not([hidden])) .a2hs-pill{display:none!important}
+/* owner 12-07: footer links deep black and bold so people can see them */
+.foot{color:#000;background:rgba(255,255,255,.96)}
+.foot a,.foot .a2hs,.foot .foot-out{color:#000!important;font-weight:800;opacity:1}
+.foot .for-pros{color:#15803D!important}
+.foot .parts-lnk{color:#1D4ED8!important}
+body.pgrid .pg-foot{color:#000;font-weight:800}
+body.pgrid .pg-foot a{color:#000!important;font-weight:800}
+body.pgrid .pg-foot a.add{color:#15803D!important}
