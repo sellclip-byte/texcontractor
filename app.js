@@ -269,7 +269,11 @@
     var pg = isPhone && step === 'issue'; document.body.classList.toggle('pgrid', pg);
     // owner 12-05 21:10: on phones, while the pros show, a small pill in the empty space above offers 'Add to home screen'
     try { var inApp = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone; var ap = $('a2hs-pill');
-      if (isPhone && step === 'ring' && !inApp) { var nb2 = document.querySelector('.tnav').getBoundingClientRect().bottom; ap.style.top = Math.round(nb2 + 10) + 'px'; ap.hidden = false; } else ap.hidden = true; } catch (_) {}
+      // owner 12-07: show it only on 2 visits, 6 s each, never over the request form / pro card / sheets
+      var a2n = 0; try { a2n = +(localStorage.getItem('pr_a2hs_pill') || 0); } catch (_) {}
+      var a2busy = ['req', 'ring-sel', 'a2hs-sheet', 'nudge', 'cam-side'].some(function (id) { var e = document.getElementById(id); return e && !e.hidden; });
+      if (isPhone && step === 'ring' && !inApp && !a2busy && (window.__a2shown || a2n < 2) && !window.__a2done) { var nb2 = document.querySelector('.tnav').getBoundingClientRect().bottom; ap.style.top = Math.round(nb2 + 10) + 'px'; ap.hidden = false;
+        if (!window.__a2shown) { window.__a2shown = 1; try { localStorage.setItem('pr_a2hs_pill', String(a2n + 1)); } catch (_) {} setTimeout(function () { window.__a2done = 1; ap.hidden = true; }, 6000); } } else ap.hidden = true; } catch (_) {}
     if (pg) { try { var nvb = document.querySelector('.tnav').getBoundingClientRect().bottom; document.documentElement.style.setProperty('--pgtop', Math.round(nvb + 10) + 'px'); } catch (_) {} }
     if (step !== 'ring') hideNudge();
     show('orbit-wrap', step === 'ring' || step === 'auth' || step === 'done');
