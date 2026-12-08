@@ -722,3 +722,4 @@ body.pgrid .pg-foot a.add{color:#15803D!important}
 .side-card #sel-x{font-size:13px;margin-top:0}
 .side-card #ring-sel p{margin:0}
 body.side-on #cam-side{display:none!important}
+@media (min-width:641px){body.side-on .cam-fab{right:auto!important;left:18px!important;top:160px!important}} /* owner 12-08: the cam ad moves to the left while a pro card is open on the right */

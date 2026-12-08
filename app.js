@@ -631,16 +631,20 @@
     return f < t ? (h >= f && h < t) : (h >= f || h < t);
   }
   // owner 12-07 23:52: on computers the pro card opens in its own circle on the right; the ring stays as it is (phones unchanged)
+  function proEdge() {
+    var sr = stage.getBoundingClientRect(), m = stage.clientWidth / 2 + dims.C / 2 + dims.band + dims.av / 2;
+    ring.list.forEach(function (q) { if (q.el && !q.el.hidden) { var r = q.el.getBoundingClientRect(); if (r.width) m = Math.max(m, r.right - sr.left); } });
+    return m;
+  }
   function sideSize() {
     if (isPhone || dims.mobile) return 0;
     var w = stage.clientWidth, h = stage.clientHeight;
-    var avail = w / 2 - (dims.C / 2 + dims.band) - 36;
-    var z = Math.min(dims.C + dims.band * 2 - 16, avail, h - 24);
-    return z >= 360 ? Math.round(z) : 0;
+    if (w - (w / 2 + dims.C / 2 + dims.band) - 40 < 360) return 0;
+    return Math.round(Math.min(dims.C + dims.band * 2 - 16, h - 24, Math.max(360, w - proEdge() - 40)));
   }
   function dockSel(on) {
     var sc = $('side-card'), sel = $('ring-sel'); if (!sc) return false;
-    if (on) { var z = sideSize(); if (!z) on = false; else { sc.style.setProperty('--Z', z + 'px'); sc.style.left = Math.round(stage.clientWidth - z / 2 - 24) + 'px'; } }
+    if (on) { var z = sideSize(); if (!z) on = false; else { var w0 = stage.clientWidth; sc.style.setProperty('--Z', z + 'px'); sc.style.left = Math.round(Math.min(proEdge() + 16 + z / 2, w0 - z / 2 - 24)) + 'px'; } }
     if (on) { if (sel.parentNode !== sc) sc.appendChild(sel); sc.hidden = false; }
     else { if (sel.parentNode === sc) $('s-ring').appendChild(sel); sc.hidden = true; }
     document.body.classList.toggle('side-on', on);
