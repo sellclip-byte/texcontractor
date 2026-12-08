@@ -703,3 +703,22 @@ body.pgrid .pg-foot a.add{color:#15803D!important}
 .cam-also a{color:#15803D;text-decoration:underline}
 .cam-also span{white-space:nowrap}
 @media (max-width:340px){.cam-also span{white-space:normal}}
+
+/* owner 12-07 23:52: computers: the pro card in its own circle on the right, same look as the big card */
+.side-card{--Z:420px;width:var(--Z);height:var(--Z);margin:calc(var(--Z)/-2) 0 0 calc(var(--Z)/-2);border-radius:50%;background:#EEF3FB;box-shadow:0 20px 60px rgba(15,23,42,.16);border:3px solid #22C55E;display:flex;align-items:center;justify-content:center;text-align:center;z-index:30;animation:fadeUp .3s ease-out}
+.side-card[hidden]{display:none!important}
+.side-card #ring-sel{width:calc(var(--Z)*.8);display:flex;flex-direction:column;align-items:center;gap:6px}
+.side-card #ring-sel[hidden]{display:none}
+.side-card #ring-sel{gap:4px}
+.side-card #ring-sel .sel-av{width:calc(var(--Z)*.18);height:calc(var(--Z)*.18);margin-bottom:0}
+.side-card #ring-sel.rich .sel-name{font-size:21px}
+.side-card #ring-sel .hint{font-size:12.5px}
+.side-card #ring-sel .sel-about{font-size:13.5px;line-height:1.3;max-width:calc(var(--Z)*.72);margin:0 auto 2px}
+.side-card #ring-sel .sel-ph{margin:2px 0 4px}
+.side-card #ring-sel .sel-ph img{width:calc(var(--Z)*.12);height:calc(var(--Z)*.12)}
+.side-card #ring-sel .btn.cta-t,.side-card #ring-sel .btn.cta-c{height:44px;padding:0 22px;font-size:16px}
+.side-card #ring-sel .cam-also{margin-top:4px;padding:4px 12px 4px 4px;font-size:12.5px}
+.side-card #ring-sel .cam-also img{width:28px;height:28px;border-radius:7px}
+.side-card #sel-x{font-size:13px;margin-top:0}
+.side-card #ring-sel p{margin:0}
+body.side-on #cam-side{display:none!important}

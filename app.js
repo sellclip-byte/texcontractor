@@ -229,6 +229,7 @@
     document.documentElement.style.setProperty('--C', C + 'px');
     document.documentElement.style.setProperty('--av', av + 'px');
     if (ring.list.length) placePros(false);
+    try { if (st.sel && $('ring-sel').parentNode === $('side-card') && !dockSel(true)) { dockSel(false); show('ring-pick', false); $('core').classList.add('rqbig'); } } catch (_) {}
     placeTrades();
     placeDd();
   }
@@ -259,6 +260,7 @@
     ['s-issue', 's-zip', 's-ring', 's-auth', 's-done', 's-rq'].forEach(function (s) { show(s, s === 's-' + step); });
     if (step !== 'rq') { try { show('rq-wrap', false); document.body.classList.remove('rq-mode'); } catch (_) {} }
     st.step = step;
+    try { var sc0 = $('side-card'); if (sc0 && $('ring-sel').parentNode === sc0) sc0.hidden = !(step === 'ring' && st.sel); } catch (_) {}
     try { $('trades').classList.toggle('off', /^(ring|auth|done)$/.test(step)); } catch (_) {}
     try { if (!dims.mobile) layout(); } catch (_) {}
     if (step !== 'ring') { try { var hb = $('hello-pros'); if (hb) hb.querySelectorAll('img.stay').forEach(function (im) { im.classList.remove('on'); setTimeout(function () { im.remove(); }, 2800); }); } catch (_) {} }
@@ -522,7 +524,7 @@
     return best;
   }
   function pageSize() { return Math.max(8, Math.min(pageWant(), fitRings(pageWant()).cap)); }
-  function clearRing() { ring.token++; ring.list = []; ring.all = []; ring.page = 0; ring.off = 0; ring.states = []; $('orbit').innerHTML = ''; st.sel = null; hideNudge(); }
+  function clearRing() { ring.token++; ring.list = []; ring.all = []; ring.page = 0; ring.off = 0; ring.states = []; $('orbit').innerHTML = ''; st.sel = null; try { dockSel(false); } catch (_) {} hideNudge(); }
   function sortAll(list) {
     var band = function (m) { return m <= 15 ? 0 : m <= 30 ? 1 : m <= 60 ? 2 : m <= 120 ? 3 : 4; };
     var home = String(st.state || '').toUpperCase(), away = function (p) { return String(p.state || '').toUpperCase() === home ? 0 : 1; };
@@ -537,7 +539,7 @@
     $('ring-more').textContent = 'More pros ›';
     $('ring-more').disabled = false;
     show('ring-back', !first);
-    stage.classList.remove('paused'); st.sel = null; show('ring-sel', false); show('ring-pick', true);
+    stage.classList.remove('paused'); st.sel = null; show('ring-sel', false); dockSel(false); show('ring-pick', true);
     placePros(true);
   }
   // add the closest pros from the states next door (once per state), keeping what was already shown in place
@@ -565,7 +567,7 @@
   async function startRing() {
     clearRing(); var my = ring.token;
     $('ring-sub').textContent = (LABEL[st.service] || st.service) + ' · ' + st.city + ', ' + st.state;
-    show('ring-sel', false); show('ring-none', false); show('ring-pick', true); show('ring-nav', false);
+    show('ring-sel', false); dockSel(false); show('ring-none', false); show('ring-pick', true); show('ring-nav', false);
     $('ring-count').textContent = 'Finding pros…';
     go('ring'); show('spin', true);
     try { if (!st.camToast && !(window.matchMedia && matchMedia('(max-width:640px)').matches)) { st.camToast = 1; show('cam-toast', true); setTimeout(function () { show('cam-toast', false); }, 5000); } } catch (_) {} // owner 12-07: Estimate on the Cam teaser, once per visit
@@ -628,6 +630,22 @@
     if (f === 0 && t >= 24) return true; if (f === t) return false; // same from/to = never live (owner-hidden)
     return f < t ? (h >= f && h < t) : (h >= f || h < t);
   }
+  // owner 12-07 23:52: on computers the pro card opens in its own circle on the right; the ring stays as it is (phones unchanged)
+  function sideSize() {
+    if (isPhone || dims.mobile) return 0;
+    var w = stage.clientWidth, h = stage.clientHeight;
+    var avail = w / 2 - (dims.C / 2 + dims.band) - 36;
+    var z = Math.min(dims.C + dims.band * 2 - 16, avail, h - 24);
+    return z >= 360 ? Math.round(z) : 0;
+  }
+  function dockSel(on) {
+    var sc = $('side-card'), sel = $('ring-sel'); if (!sc) return false;
+    if (on) { var z = sideSize(); if (!z) on = false; else { sc.style.setProperty('--Z', z + 'px'); sc.style.left = Math.round(stage.clientWidth - z / 2 - 24) + 'px'; } }
+    if (on) { if (sel.parentNode !== sc) sc.appendChild(sel); sc.hidden = false; }
+    else { if (sel.parentNode === sc) $('s-ring').appendChild(sel); sc.hidden = true; }
+    document.body.classList.toggle('side-on', on);
+    return on;
+  }
   function selectPro(p) {
     st.sel = p; hideNudge();
     ring.list.forEach(function (q) { if (q.el) { q.el.classList.toggle('on', q === p); q.el.classList.toggle('dim', q !== p); } });
@@ -642,8 +660,9 @@
     ph.hidden = !(p.work && p.work.length);
     $('ring-sel').classList.toggle('rich', !!(p.photo || ab || (p.work && p.work.length)));
     var far = p.mi >= 15 && p.mi < 200; $('sel-far-mi').textContent = Math.round(p.mi) + ' mi'; show('sel-far', far); if (far) track('pr_far', { shown: Math.round(p.mi) });
-    show('ring-pick', false); show('ring-none', false); show('ring-sel', true);
     if (st.step !== 'ring') go('ring');
+    if (dockSel(true)) { show('ring-sel', true); $('core').classList.remove('rqbig'); track('pr_pick', { tier: p.tier }); return; }
+    show('ring-pick', false); show('ring-none', false); show('ring-sel', true);
     $('core').classList.add('rqbig'); // owner 12-05: the pro card fills the whole ring while it is open
     track('pr_pick', { tier: p.tier });
   }
@@ -657,7 +676,7 @@
   document.addEventListener('click', function (e) {
     if (st.step !== 'ring') return;
     var t = e.target; if (!t || !t.closest) return;
-    if (t.closest('#ring-sel, .pro, button, a, input, select, textarea, label, [role=dialog], .modal, .sheet, header, footer, .top, .pills, .req, .proc, #prof')) return;
+    if (t.closest('#ring-sel, #side-card, .pro, button, a, input, select, textarea, label, [role=dialog], .modal, .sheet, header, footer, .top, .pills, .req, .proc, #prof')) return;
     if (st.sel) { unselect(); return; }
     // owner 12-05 20:23: no pro open -> a click on the empty page goes back to the catalog
     if (t.closest('#core')) return;
@@ -666,7 +685,7 @@
   function unselect() {
     st.sel = null; stage.classList.remove('paused');
     ring.list.forEach(function (q) { if (q.el) q.el.classList.remove('on', 'dim'); });
-    show('ring-sel', false); show('ring-pick', true); $('core').classList.remove('rqbig');
+    show('ring-sel', false); dockSel(false); show('ring-pick', true); $('core').classList.remove('rqbig');
     if (isPhone) setTimeout(showNudge, 400);
   }
   $('sel-x').addEventListener('click', unselect);
