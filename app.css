@@ -695,3 +695,11 @@ body.pgrid .pg-foot a{color:#000!important;font-weight:800}
 body.pgrid .pg-foot a.add{color:#15803D!important}
 
 .alt[hidden]{display:none!important}
+
+/* owner 12-07 23:23: Text = white message icon; every pro card: real phone photo + 'Also gives estimates on the cam' under Text/Call */
+.cta-t .ico-msg{width:22px;height:22px;fill:#fff;stroke:none;flex:none}
+.cam-also{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto 0;padding:6px 14px 6px 6px;width:fit-content;max-width:100%;box-sizing:border-box;border-radius:999px;background:#F0FDF4;border:1.5px solid #86EFAC;color:#14532D;font:800 13px/1.25 Inter,system-ui,sans-serif;text-align:left}
+.cam-also img{width:36px;height:36px;border-radius:10px;object-fit:cover;flex:none}
+.cam-also a{color:#15803D;text-decoration:underline}
+.cam-also span{white-space:nowrap}
+@media (max-width:340px){.cam-also span{white-space:normal}}

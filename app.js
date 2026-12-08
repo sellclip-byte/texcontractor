@@ -613,7 +613,6 @@
         try { TexStateAvatar.apply(avEl, { name: p.name, state: p.state, photoUrl: p.photo, service: p.service, key: p.kind + p.id }); } catch (_) {}
         c.appendChild(avEl);
         if (p.tier === 0) { var bd = document.createElement('i'); bd.className = 'badge'; bd.title = 'Signed up on ProsRing'; bd.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>'; c.appendChild(bd); }
-        if (p.cam) { var cb = document.createElement('i'); cb.className = 'cam-bd'; cb.title = 'Gives estimates on the cam'; cb.innerHTML = '<img src="/img/cam/cam-badge.svg" alt="">'; c.appendChild(cb); b.setAttribute('aria-label', b.getAttribute('aria-label') + ', gives estimates on the cam'); }
         b.appendChild(c);
         b.addEventListener('click', function () { selectPro(p); });
         orbit.appendChild(b); p.el = b;
@@ -634,7 +633,7 @@
     ring.list.forEach(function (q) { if (q.el) { q.el.classList.toggle('on', q === p); q.el.classList.toggle('dim', q !== p); } });
     stage.classList.add('paused');
     $('sel-name').textContent = p.name;
-    $('sel-sub').textContent = (LABEL[p.service] || p.service) + ' · ' + p.city + (p.mi < 200 ? ' · ' + (p.mi < 1.5 ? 'about 1 mi' : Math.round(p.mi) + ' mi') : '') + (p.es ? ' · Habla español' : ''); show('sel-cam', !!p.cam);
+    $('sel-sub').textContent = (LABEL[p.service] || p.service) + ' · ' + p.city + (p.mi < 200 ? ' · ' + (p.mi < 1.5 ? 'about 1 mi' : Math.round(p.mi) + ' mi') : '') + (p.es ? ' · Habla español' : '');
     // owner 12-05: bigger card inside the circle: photo, short about, up to 4 work photos (hover / tap to zoom)
     var av = $('sel-av'); if (p.photo) { av.src = p.photo; av.hidden = false; } else { av.removeAttribute('src'); av.hidden = true; }
     var ab = shortAbout(p.about); $('sel-about').textContent = ab; $('sel-about').hidden = !ab;
