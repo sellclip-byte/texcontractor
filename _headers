@@ -11,3 +11,5 @@
   Cache-Control: public, max-age=86400
 /ad-tools/*
   Access-Control-Allow-Origin: *
+/img/*
+  Cache-Control: public, max-age=86400
