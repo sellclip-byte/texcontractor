@@ -253,7 +253,7 @@
   window.addEventListener('resize', layout);
 
   // ---------- state ----------
-  var st = { service: '', zip: '', city: '', state: '', lat: null, lng: null, sel: null, cnt: 5, pref: 'both', photos: [], afterAuth: null, nudgeTimer: null };
+  var st = { mode: (function(){ try { return localStorage.getItem('pr-mode') === 'co' ? 'co' : 'ind'; } catch (_) { return 'ind'; } })(), service: '', zip: '', city: '', state: '', lat: null, lng: null, sel: null, cnt: 5, pref: 'both', photos: [], afterAuth: null, nudgeTimer: null };
   var ring = { list: [], all: [], page: 0, states: [], token: 0 };
 
   function go(step) {
@@ -444,7 +444,15 @@
   }
   $('zip').addEventListener('input', checkZip);
   $('zip').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !$('show-btn').disabled) $('show-btn').click(); });
-  $('show-btn').addEventListener('click', function () { track('pr_zip', { service: st.service, state: st.state }); startRing(); });
+  // owner 12-09: customer picks Independent pros or Companies (rated 3.5+, call only)
+  function setMode(m) {
+    st.mode = m === 'co' ? 'co' : 'ind'; try { localStorage.setItem('pr-mode', st.mode); } catch (_) {}
+    document.querySelectorAll('#mode-sw button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === st.mode); b.setAttribute('aria-pressed', b.getAttribute('data-mode') === st.mode ? 'true' : 'false'); });
+    $('show-btn').textContent = st.mode === 'co' ? 'Show me the companies around' : 'Show me the pros around';
+  }
+  document.querySelectorAll('#mode-sw button').forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); track('pr_mode', { mode: st.mode }); }); });
+  setMode(st.mode);
+  $('show-btn').addEventListener('click', function () { track('pr_zip', { service: st.service, state: st.state, mode: st.mode }); startRing(); });
   document.querySelectorAll('[data-back]').forEach(function (b) {
     b.addEventListener('click', function () { clearRing(); if (b.dataset.back === 'issue') { st.quick = !!b.dataset.quick; $('issue').value = ''; go('issue'); } else go('zip'); });
   });
@@ -479,9 +487,17 @@
   function mediaUrl(p) { return p ? SB + '/storage/v1/object/public/texcontractor-media/' + String(p).split('/').map(encodeURIComponent).join('/') : ''; }
 
   var NEIGHBORS = {AL:'FL GA MS TN',AZ:'CA NV UT NM CO',AR:'LA MS TN MO OK TX',CA:'OR NV AZ',CO:'WY NE KS OK NM AZ UT',CT:'NY MA RI',DE:'MD PA NJ',DC:'MD VA',FL:'AL GA',GA:'FL AL TN NC SC',ID:'WA OR NV UT WY MT',IL:'WI IA MO KY IN',IN:'IL MI OH KY',IA:'MN WI IL MO NE SD',KS:'NE MO OK CO',KY:'IL IN OH WV VA TN MO',LA:'TX AR MS',ME:'NH',MD:'VA WV PA DE DC',MA:'RI CT NY VT NH',MI:'WI IN OH',MN:'ND SD IA WI',MS:'LA AR TN AL',MO:'IA IL KY TN AR OK KS NE',MT:'ID WY SD ND',NE:'SD IA MO KS CO WY',NV:'CA OR ID UT AZ',NH:'ME MA VT',NJ:'NY PA DE',NM:'AZ UT CO OK TX',NY:'PA NJ CT MA VT',NC:'VA TN GA SC',ND:'MN SD MT',OH:'PA WV KY IN MI',OK:'KS MO AR TX NM CO',OR:'WA ID NV CA',PA:'NY NJ DE MD WV OH',RI:'CT MA',SC:'NC GA',SD:'ND MN IA NE WY MT',TN:'KY VA NC GA AL MS AR MO',TX:'NM OK AR LA',UT:'ID WY CO NM AZ NV',VT:'NY NH MA',VA:'MD DC WV KY TN NC',WA:'ID OR',WV:'OH PA MD VA KY',WI:'MN IA IL MI',WY:'MT SD NE CO UT ID'};
+  // owner 12-09: companies = rated 3.5+ only, their public office number, call only
+  async function loadCompanies(state) {
+    var rows = await fetchAll('texcontractor_public_services', { select: 'id,display_name,city,state,service,rating,logo_url,company_phone,company_address', is_published: 'eq.true', account_type: 'eq.company', rating: 'gte.3.5', service: 'eq.' + st.service, state: 'ilike.' + state, order: 'rating.desc' }).catch(function () { return []; });
+    var blocked = new Set((load('texcontractor-blocked-providers', true) || []).map(String));
+    var pros = rows.filter(function (p) { return p.company_phone && !blocked.has(String(p.id)); }).map(function (p) { return { kind: 'c', co: true, id: p.id, name: p.display_name || 'Local company', city: p.city || '', state: p.state || state, service: p.service, photo: '', logo: p.logo_url || '', rate: +p.rating, tel: String(p.company_phone), addr: p.company_address || '', tier: 1, es: false, about: '', work: [] }; });
+    return withDistance(pros);
+  }
   async function loadPros(state) {
     var svc = st.service;
-    var a = fetchAll('texcontractor_public_services', { select: 'id,owner_id,display_name,years,city,state,service,about,profile_photo_path,work_photo_paths,speaks_spanish,accepts_cam,avail_from,avail_to', is_published: 'eq.true', service: 'eq.' + svc, state: 'ilike.' + state, order: 'created_at.desc' }).catch(function () { return []; });
+    if (st.mode === 'co') return loadCompanies(state);
+    var a = fetchAll('texcontractor_public_services', { select: 'id,owner_id,display_name,years,city,state,service,about,profile_photo_path,work_photo_paths,speaks_spanish,accepts_cam,avail_from,avail_to', is_published: 'eq.true', account_type: 'eq.independent', service: 'eq.' + svc, state: 'ilike.' + state, order: 'created_at.desc' }).catch(function () { return []; });
     var b = fetchAll('texcontractor_approved_imported_directory', { select: 'id,business_name,city,state,service,speaks_spanish', service: 'eq.' + svc, state: 'ilike.' + state, order: 'id.asc' }).catch(function () { return []; });
     var res = await Promise.all([a, b]);
     var blocked = new Set((load('texcontractor-blocked-providers', true) || []).map(String));
@@ -495,6 +511,9 @@
       if (blocked.has(String(p.id))) return;
       pros.push({ kind: 'i', id: p.id, name: p.business_name || 'Local pro', city: p.city || '', state: p.state || state, service: p.service, photo: '', tier: 2, es: !!p.speaks_spanish });
     });
+    return withDistance(pros);
+  }
+  async function withDistance(pros) {
     // distance: geocode each pro city (cached), max ~2.5 s
     var cities = {}; pros.forEach(function (p) { var k = (p.state + '|' + p.city).toLowerCase(); if (p.city) cities[k] = [p.city, p.state]; });
     var keys = Object.keys(cities), i = 0;
@@ -507,7 +526,7 @@
     });
     // nearest first; inside the same distance band: self-signed → verified ads → directory
     var band = function (m) { return m <= 15 ? 0 : m <= 30 ? 1 : m <= 60 ? 2 : m <= 120 ? 3 : 4; };
-    pros.sort(function (x, y) { return band(x.mi) - band(y.mi) || x.tier - y.tier || x.mi - y.mi || String(x.name).localeCompare(String(y.name)); });
+    pros.sort(function (x, y) { return band(x.mi) - band(y.mi) || x.tier - y.tier || (y.rate || 0) - (x.rate || 0) || x.mi - y.mi || String(x.name).localeCompare(String(y.name)); });
     return pros;
   }
 
@@ -535,8 +554,10 @@
     var size = pageSize(), from = ring.off || 0;
     ring.list = ring.all.slice(from, from + size);
     var to = from + ring.list.length, first = from === 0;
-    $('ring-count').textContent = first ? (ring.list.length === 1 ? 'The closest pro' : 'The ' + ring.list.length + ' closest pros') : 'Next closest: ' + (from + 1) + '–' + to;
-    $('ring-more').textContent = 'More pros ›';
+    var co = st.mode === 'co';
+    $('ring-count').textContent = first ? (ring.list.length === 1 ? (co ? 'The closest company' : 'The closest pro') : 'The ' + ring.list.length + (co ? ' closest companies' : ' closest pros')) : 'Next closest: ' + (from + 1) + '–' + to;
+    $('ring-hint').textContent = co ? 'Rated 3.5 ★ and up · Tap to call' : 'Tap a pro to text or call';
+    $('ring-more').textContent = co ? 'More companies ›' : 'More pros ›';
     $('ring-more').disabled = false;
     show('ring-back', !first);
     stage.classList.remove('paused'); st.sel = null; show('ring-sel', false); dockSel(false); show('ring-pick', true);
@@ -562,13 +583,13 @@
       if (my !== ring.token) return;
     }
     if (start < ring.all.length) { ring.off = start; showPage(true); track('pr_more', { shown: Math.ceil(start / size) }); }
-    else { btn.textContent = 'No more pros nearby'; btn.disabled = true; }
+    else { btn.textContent = st.mode === 'co' ? 'No more companies nearby' : 'No more pros nearby'; btn.disabled = true; }
   }
   async function startRing() {
     clearRing(); var my = ring.token;
     $('ring-sub').textContent = (LABEL[st.service] || st.service) + ' · ' + st.city + ', ' + st.state;
     show('ring-sel', false); dockSel(false); show('ring-none', false); show('ring-pick', true); show('ring-nav', false);
-    $('ring-count').textContent = 'Finding pros…';
+    $('ring-count').textContent = st.mode === 'co' ? 'Finding companies…' : 'Finding pros…';
     go('ring'); show('spin', true);
     try { if (!st.camToast && !(window.matchMedia && matchMedia('(max-width:640px)').matches)) { st.camToast = 1; show('cam-toast', true); setTimeout(function () { show('cam-toast', false); }, 5000); } } catch (_) {} // owner 12-07: Estimate on the Cam teaser, once per visit
     var pros = [];
@@ -582,7 +603,7 @@
       $('ring-count').textContent = 'Looking next door…'; show('spin', true);
       await addNeighbors(0); show('spin', false);
       if (my !== ring.token) return;
-      if (!ring.all.length) { show('ring-pick', false); show('ring-none', true); track('pr_ring_empty', { service: st.service, state: st.state }); return; }
+      if (!ring.all.length) { try { document.querySelector('#ring-none .big').textContent = st.mode === 'co' ? 'No rated companies here yet' : 'No pros listed here yet'; } catch (_) {} show('ring-pick', false); show('ring-none', true); track('pr_ring_empty', { service: st.service, state: st.state }); return; }
     }
     show('ring-nav', true);
     track('pr_ring', { service: st.service, state: st.state, shown: Math.min(pageSize(), ring.all.length), near: ring.all.filter(function (p) { return p.mi <= 60; }).length });
@@ -612,8 +633,10 @@
         var c = document.createElement('span'); c.className = 'counter';
         var avEl = document.createElement('span'); avEl.className = 'avatar';
         avEl.style.animationDelay = (i * 0.21) + 's';
-        try { TexStateAvatar.apply(avEl, { name: p.name, state: p.state, photoUrl: p.photo, service: p.service, key: p.kind + p.id }); } catch (_) {}
+        if (p.co) { avEl.className = 'avatar co-logo'; avEl.appendChild(coLogo(p)); b.classList.add('co'); }
+        else { try { TexStateAvatar.apply(avEl, { name: p.name, state: p.state, photoUrl: p.photo, service: p.service, key: p.kind + p.id }); } catch (_) {} }
         c.appendChild(avEl);
+        if (p.co && p.rate) { var rb = document.createElement('i'); rb.className = 'co-rate'; rb.innerHTML = p.rate.toFixed(1) + ' <b>★</b>'; c.appendChild(rb); }
         if (p.tier === 0) { var bd = document.createElement('i'); bd.className = 'badge'; bd.title = 'Signed up on ProsRing'; bd.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>'; c.appendChild(bd); }
         b.appendChild(c);
         b.addEventListener('click', function () { selectPro(p); });
@@ -621,6 +644,25 @@
       }
       b.style.setProperty('--sz', sz + 'px'); b.style.left = x + 'px'; b.style.top = y + 'px';
     });
+  }
+  // owner 12-09: company tile = its logo, or its initials on a brand color
+  var CO_COL = ['#1D4ED8', '#DC2626', '#059669', '#7C3AED', '#EA580C', '#0F766E', '#B91C1C', '#2563EB', '#9333EA', '#0369A1'];
+  function coLogo(p) {
+    var w = document.createElement('span'); w.className = 'co-tile';
+    if (p.logo) { var im = document.createElement('img'); im.src = p.logo; im.alt = ''; im.loading = 'lazy'; im.onerror = function () { im.remove(); w.appendChild(coInit(p)); }; w.appendChild(im); }
+    else w.appendChild(coInit(p));
+    return w;
+  }
+  function coInit(p) {
+    var words = String(p.name || '').replace(/[^A-Za-z0-9 &]/g, ' ').split(/\s+/).filter(function (x) { return x && !/^(the|of|and|&|llc|inc|co|corp|company|services?|ltd)$/i.test(x); });
+    var t = ((words[0] || '?').charAt(0) + (words[1] || '').charAt(0)).toUpperCase();
+    var h = 0; String(p.name).split('').forEach(function (ch) { h = (h * 31 + ch.charCodeAt(0)) >>> 0; });
+    var s = document.createElement('span'); s.className = 'co-init'; s.textContent = t; s.style.background = CO_COL[h % CO_COL.length]; return s;
+  }
+  function starsHtml(r) {
+    var out = '<b class="rnum">' + r.toFixed(1) + '</b>';
+    for (var k = 1; k <= 5; k++) { var f = Math.max(0, Math.min(1, r - (k - 1))); out += '<span class="rstar" style="--f:' + Math.round(f * 100) + '%">★</span>'; }
+    return out;
   }
   // signed-up pros glow green while inside their hours (Central time); no hours set = 8am-7pm
   function liveNow(p) {
@@ -658,7 +700,13 @@
     $('sel-sub').textContent = (LABEL[p.service] || p.service) + ' · ' + p.city + (p.mi < 200 ? ' · ' + (p.mi < 1.5 ? 'about 1 mi' : Math.round(p.mi) + ' mi') : '') + (p.es ? ' · Habla español' : '');
     // owner 12-05: bigger card inside the circle: photo, short about, up to 4 work photos (hover / tap to zoom)
     var av = $('sel-av'); if (p.photo) { av.src = p.photo; av.hidden = false; } else { av.removeAttribute('src'); av.hidden = true; }
-    var ab = shortAbout(p.about); $('sel-about').textContent = ab; $('sel-about').hidden = !ab;
+    // owner 12-09: company card = logo + name + rating stars + Call (no text, no cam)
+    var lg = $('sel-logo'); lg.innerHTML = ''; if (p.co) lg.appendChild(coLogo(p)); lg.hidden = !p.co;
+    var rt = $('sel-rate'); if (p.co && p.rate) { rt.innerHTML = starsHtml(p.rate); rt.hidden = false; } else { rt.innerHTML = ''; rt.hidden = true; }
+    show('sel-text', !p.co); show('cam-also', !p.co);
+    var tl = $('sel-tel'); if (p.co && p.tel) { tl.innerHTML = ''; var ta = document.createElement('a'); ta.href = 'tel:+1' + p.tel; ta.textContent = fmtPhone(p.tel); ta.addEventListener('click', function () { track('pr_contact', { how: 'call', tier: 'co', src: 'num' }); }); tl.appendChild(ta); tl.hidden = false; } else { tl.innerHTML = ''; tl.hidden = true; }
+    $('sel-x').textContent = p.co ? 'Pick another company' : 'Pick another pro';
+    var ab = p.co ? '' : shortAbout(p.about); $('sel-about').textContent = ab; $('sel-about').hidden = !ab;
     var ph = $('sel-ph'); ph.innerHTML = '';
     (p.work || []).forEach(function (u) { var im = document.createElement('img'); im.src = u; im.alt = 'Work photo'; im.loading = 'lazy'; im.addEventListener('click', function (e) { e.stopPropagation(); var on = im.classList.contains('zoom'); ph.querySelectorAll('img').forEach(function (x) { x.classList.remove('zoom'); }); if (!on) im.classList.add('zoom'); }); ph.appendChild(im); });
     ph.hidden = !(p.work && p.work.length);
@@ -713,6 +761,10 @@
   async function contact(how) {
     var p = st.sel; if (!p) return;
     track('pr_contact_tap', { how: how, tier: p.tier });
+    if (p.co) { // owner 12-09: a company's public office line, no sign-in needed
+      var ce = '+1' + String(p.tel).replace(/^1(?=\d{10}$)/, '');
+      track('pr_contact', { how: 'call', tier: 'co' }); showDone(p, ce, 'call'); if (isPhone) location.href = 'tel:' + ce; return;
+    }
     // owner 12-07: ProsRing = phone only. A pro's number is shown only to someone with a verified phone (email/Google sessions must add a phone)
     if ((!(await token()) && !(await silentRemembered())) || !myPhone()) {
       st.afterAuth = function () { contact(how); };
