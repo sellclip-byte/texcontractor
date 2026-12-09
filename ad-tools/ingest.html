@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>ProsRing helper</title></head>
+<body style="font:14px system-ui;margin:10px">Helper <b id="n">0</b>
+<script>
+var SB='https://rryehtaskbjnfbodymjj.supabase.co',K='sb_publishable_10LgFmHximAplWyQXKNopw_2peqDb7r',sent=0;
+window.addEventListener('message',async function(e){
+  if(e.origin!=='https://www.google.com'||!e.data||!e.data.rows||!e.data.k)return;
+  var n=-1,err='';
+  try{var r=await fetch(SB+'/rest/v1/rpc/texcontractor_company_ingest',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_key:e.data.k,p_service:e.data.service,p_city:e.data.city,p_rows:e.data.rows})});
+      var j=await r.json(); if(r.ok){n=j;sent+=n;document.getElementById('n').textContent=sent;} else err=JSON.stringify(j).slice(0,200);}catch(x){err=String(x)}
+  e.source.postMessage({ack:n,err:err},'https://www.google.com');
+});
+</script></body></html>
