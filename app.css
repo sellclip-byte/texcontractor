@@ -730,3 +730,22 @@ body.side-on #cam-side{display:none!important}
 /* owner 12-08 01:51: Diagnose pill in the top menu, same look as the others */
 .pb-dx{background-image:linear-gradient(90deg,rgba(21,128,61,.92),rgba(29,78,216,.85)),url(img/stores-aisle.jpg)}
 @media (max-width:640px){.tnav{gap:4px}.tnav a.tpill{font-size:11.5px}}
+
+/* owner 12-09: Independent / Companies switch + company tiles and card */
+.mode-sw{display:flex;gap:4px;margin:2px auto 10px;background:#EEF2F7;border-radius:999px;padding:4px;max-width:320px}
+.mode-sw button{flex:1;border:0;background:transparent;padding:8px 10px;border-radius:999px;font:800 13px/1.15 Inter,system-ui,sans-serif;color:#475569;cursor:pointer}
+.mode-sw button.on{background:#fff;color:#0F172A;box-shadow:0 1px 4px rgba(15,23,42,.18)}
+.ystar{color:#F5B301;font-weight:900}
+.pro.co .avatar.co-logo{background:transparent;border:0;box-shadow:none;border-radius:22%;overflow:visible}
+.co-tile{display:flex;width:100%;height:100%;border-radius:22%;background:#fff;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(15,23,42,.2);border:2px solid #fff;overflow:hidden;box-sizing:border-box}
+.co-tile img{width:100%;height:100%;object-fit:contain}
+.co-init{width:86%;height:86%;border-radius:18%;color:#fff;display:flex;align-items:center;justify-content:center;font:900 calc(var(--sz,56px)*.3)/1 Inter,system-ui,sans-serif;letter-spacing:-.02em}
+.co-rate{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#0F172A;color:#fff;border-radius:999px;padding:1px 6px;font:800 10px/1.4 Inter,system-ui,sans-serif;font-style:normal;white-space:nowrap;z-index:2}
+.co-rate b{color:#FACC15}
+.sel-logo{display:block;width:72px;height:72px;margin:0 auto 6px;--sz:72px}
+.sel-logo .co-init{font-size:24px}
+.sel-rate{margin:4px 0 2px;display:flex;align-items:center;justify-content:center;gap:2px}
+.sel-rate .rnum{font:900 20px/1 Inter,system-ui,sans-serif;color:#0F172A;margin-right:6px}
+.sel-rate .rstar{font-size:20px;line-height:1;background:linear-gradient(90deg,#FACC15 var(--f),#E5E7EB var(--f));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sel-tel{margin:6px 0 0;font-size:14px}
+.sel-tel a{color:#475569;text-decoration:none;font-weight:700}
