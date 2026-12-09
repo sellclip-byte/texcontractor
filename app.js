@@ -95,7 +95,7 @@
   addEventListener('unhandledrejection', function (e) { var r = e.reason; logErr('promise ' + (r && (r.message || r)) ); });
   addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
   // an old copy of the page kept by the phone + today's script = missing parts: load a fresh copy once
-  (function () { try { if (!document.getElementById('chips') || !document.getElementById('pb-req')) { logErr('stale html ' + navigator.userAgent.slice(0, 80)); if (!sessionStorage.getItem('pr_fresh')) { sessionStorage.setItem('pr_fresh', '1'); location.replace(location.pathname + '?fresh=' + Date.now() + (location.search ? '&' + location.search.slice(1) : '') + location.hash); } } } catch (_) {} })();
+  (function () { try { if (!document.getElementById('chips') || !document.getElementById('pb-req') || !document.getElementById('sel-far-post') || !document.getElementById('side-card')) { logErr('stale html ' + navigator.userAgent.slice(0, 80)); if (!sessionStorage.getItem('pr_fresh')) { sessionStorage.setItem('pr_fresh', '1'); location.replace(location.pathname + '?fresh=' + Date.now() + (location.search ? '&' + location.search.slice(1) : '') + location.hash); } } } catch (_) {} })();
   setTimeout(function () { if (!window.__prReady) logErr('not ready after 6s ' + navigator.userAgent.slice(0, 90)); }, 6000);
   var EV = { pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted', pr_far: 'far', pr_far_post: 'far_post' };
   function track(name, data) {
@@ -693,7 +693,7 @@
     if (isPhone) setTimeout(showNudge, 400);
   }
   $('sel-x').addEventListener('click', unselect);
-  $('sel-far-post').addEventListener('click', function (e) { e.stopPropagation(); track('pr_far_post', {}); unselect(); openReq(); });
+  if ($('sel-far-post')) $('sel-far-post').addEventListener('click', function (e) { e.stopPropagation(); track('pr_far_post', {}); unselect(); openReq(); });
   $('sel-text').addEventListener('click', function () { contact('text'); });
   $('sel-call').addEventListener('click', function () { contact('call'); });
 
@@ -825,7 +825,7 @@
     document.querySelectorAll('[data-pref]').forEach(function (b) { b.classList.toggle('off', on && b.dataset.pref !== 'call'); });
     show('req-email', on && !(session && session.access_token));
   }
-  $('req-land').addEventListener('change', landSync);
+  if ($('req-land')) $('req-land').addEventListener('change', landSync);
   $('req-cam').addEventListener('change', function () { var on = this.checked; $('req-cam-l').classList.toggle('on', on); show('cam-side', on); $('photo-lbl').textContent = on ? 'Photos (optional) — you will show it on camera' : 'Add 3–6 photos of the job (required)'; });
   var REQ_DRAFT = 'prosring_req_draft';
   function openReq() {
