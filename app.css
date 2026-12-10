@@ -774,3 +774,7 @@ body.pgrid .pg-sub .pg-tr{display:block}
 .mode-sw button[data-mode=co],.mode-sw button[data-mode=co].on{background:linear-gradient(90deg,#15803D,#16A34A)}
 .mode-sw button.on{opacity:1;color:#fff;box-shadow:0 0 0 2px #0F172A,0 0 0 5px rgba(250,204,21,.55),0 6px 14px rgba(15,23,42,.22)}
 .mode-sw button .ystar{color:#FACC15}
+.mode-sw{width:100%;box-sizing:border-box;justify-content:center;align-self:center}
+.mode-sw button{flex:1 1 0;min-width:0;box-sizing:border-box;overflow:hidden;text-overflow:clip}
+@media (max-width:640px){.mode-sw{max-width:262px;gap:7px;margin-left:auto;margin-right:auto}.mode-sw button{font-size:12px;padding:8px 2px;letter-spacing:-.1px}}
+@media (max-width:360px){.mode-sw{max-width:236px}.mode-sw button{font-size:11px}}
