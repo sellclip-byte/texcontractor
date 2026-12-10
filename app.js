@@ -95,7 +95,7 @@
   addEventListener('unhandledrejection', function (e) { var r = e.reason; logErr('promise ' + (r && (r.message || r)) ); });
   addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
   // an old copy of the page kept by the phone + today's script = missing parts: load a fresh copy once
-  (function () { try { if (!document.getElementById('chips') || !document.getElementById('pb-req') || !document.getElementById('sel-far-post') || !document.getElementById('side-card')) { logErr('stale html ' + navigator.userAgent.slice(0, 80)); if (!sessionStorage.getItem('pr_fresh')) { sessionStorage.setItem('pr_fresh', '1'); location.replace(location.pathname + '?fresh=' + Date.now() + (location.search ? '&' + location.search.slice(1) : '') + location.hash); } } } catch (_) {} })();
+  (function () { try { if (!document.getElementById('chips') || !document.getElementById('pb-req') || !document.getElementById('sel-far-post') || !document.getElementById('side-card') || !document.getElementById('mode-sw')) { logErr('stale html ' + navigator.userAgent.slice(0, 80)); if (!sessionStorage.getItem('pr_fresh')) { sessionStorage.setItem('pr_fresh', '1'); location.replace(location.pathname + '?fresh=' + Date.now() + (location.search ? '&' + location.search.slice(1) : '') + location.hash); } } } catch (_) {} })();
   setTimeout(function () { if (!window.__prReady) logErr('not ready after 6s ' + navigator.userAgent.slice(0, 90)); }, 6000);
   var EV = { pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted', pr_far: 'far', pr_far_post: 'far_post' };
   function track(name, data) {
@@ -556,7 +556,7 @@
     var to = from + ring.list.length, first = from === 0;
     var co = st.mode === 'co';
     $('ring-count').textContent = first ? (ring.list.length === 1 ? (co ? 'The closest company' : 'The closest pro') : 'The ' + ring.list.length + (co ? ' closest companies' : ' closest pros')) : 'Next closest: ' + (from + 1) + '–' + to;
-    $('ring-hint').textContent = co ? 'Rated 3.5 ★ and up · Tap to call' : 'Tap a pro to text or call';
+    if ($('ring-hint')) $('ring-hint').textContent = co ? 'Rated 3.5 ★ and up · Tap to call' : 'Tap a pro to text or call';
     $('ring-more').textContent = co ? 'More companies ›' : 'More pros ›';
     $('ring-more').disabled = false;
     show('ring-back', !first);
@@ -701,10 +701,10 @@
     // owner 12-05: bigger card inside the circle: photo, short about, up to 4 work photos (hover / tap to zoom)
     var av = $('sel-av'); if (p.photo) { av.src = p.photo; av.hidden = false; } else { av.removeAttribute('src'); av.hidden = true; }
     // owner 12-09: company card = logo + name + rating stars + Call (no text, no cam)
-    var lg = $('sel-logo'); lg.innerHTML = ''; if (p.co) lg.appendChild(coLogo(p)); lg.hidden = !p.co;
-    var rt = $('sel-rate'); if (p.co && p.rate) { rt.innerHTML = starsHtml(p.rate); rt.hidden = false; } else { rt.innerHTML = ''; rt.hidden = true; }
-    show('sel-text', !p.co); show('cam-also', !p.co);
-    var tl = $('sel-tel'); if (p.co && p.tel) { tl.innerHTML = ''; var ta = document.createElement('a'); ta.href = 'tel:+1' + p.tel; ta.textContent = fmtPhone(p.tel); ta.addEventListener('click', function () { track('pr_contact', { how: 'call', tier: 'co', src: 'num' }); }); tl.appendChild(ta); tl.hidden = false; } else { tl.innerHTML = ''; tl.hidden = true; }
+    var lg = $('sel-logo'); if (lg) { lg.innerHTML = ''; if (p.co) lg.appendChild(coLogo(p)); lg.hidden = !p.co; }
+    var rt = $('sel-rate'); if (rt) { if (p.co && p.rate) { rt.innerHTML = starsHtml(p.rate); rt.hidden = false; } else { rt.innerHTML = ''; rt.hidden = true; } }
+    show('sel-text', !p.co); if ($('cam-also')) show('cam-also', !p.co);
+    var tl = $('sel-tel'); if (!tl) {} else if (p.co && p.tel) { tl.innerHTML = ''; var ta = document.createElement('a'); ta.href = 'tel:+1' + p.tel; ta.textContent = fmtPhone(p.tel); ta.addEventListener('click', function () { track('pr_contact', { how: 'call', tier: 'co', src: 'num' }); }); tl.appendChild(ta); tl.hidden = false; } else { tl.innerHTML = ''; tl.hidden = true; }
     $('sel-x').textContent = p.co ? 'Pick another company' : 'Pick another pro';
     var ab = p.co ? '' : shortAbout(p.about); $('sel-about').textContent = ab; $('sel-about').hidden = !ab;
     var ph = $('sel-ph'); ph.innerHTML = '';
