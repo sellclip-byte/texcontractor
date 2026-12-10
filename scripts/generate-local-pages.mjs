@@ -1,4 +1,4 @@
-// Rebuilt on demand by pushing a change to this file; otherwise weekly.
+// Rebuilt on demand by pushing a change to this file; otherwise weekly. (rebuild 2026-12-10: listing removed by owner)
 // Generate city + service landing pages ("Plumbing Drain Repair in Houston, TX") from the
 // live provider directory, so Google can send people searching for a service in their city.
 //
