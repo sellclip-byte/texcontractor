@@ -778,3 +778,17 @@ body.pgrid .pg-sub .pg-tr{display:block}
 .mode-sw button{flex:1 1 0;min-width:0;box-sizing:border-box;overflow:hidden;text-overflow:clip}
 @media (max-width:640px){.mode-sw{max-width:262px;gap:7px;margin-left:auto;margin-right:auto}.mode-sw button{font-size:12px;padding:8px 2px;letter-spacing:-.1px}}
 @media (max-width:360px){.mode-sw{max-width:236px}.mode-sw button{font-size:11px}}
+
+/* owner 12-10: report a pro */
+#ring-sel .rep-link{display:block;margin:4px auto 0;font-size:12px;color:#94a3b8;text-decoration:underline;background:none;border:0;cursor:pointer}
+#ring-sel .rep-link[hidden]{display:none}
+.rep-sheet{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.rep-sheet[hidden]{display:none}
+.rep-box{background:#fff;color:#0f172a;border-radius:18px;max-width:360px;width:100%;padding:20px 18px 12px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center}
+.rep-h{font-size:19px;font-weight:800;margin:0 0 4px}
+.rep-sub{font-size:14px;color:#475569;margin:0 0 12px}
+.rep-opt{display:block;width:100%;margin:0 0 8px;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc;font-size:15px;font-weight:700;color:#0f172a;cursor:pointer;text-align:left}
+.rep-opt:hover{border-color:#dc2626;background:#fef2f2}
+.rep-opt[hidden]{display:none}
+.rep-msg{font-size:15px;font-weight:700;color:#15803d;margin:6px 0 10px}
+.rep-box .link{font-size:14px;color:#475569;background:none;border:0;cursor:pointer;padding:6px}

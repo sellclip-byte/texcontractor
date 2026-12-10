@@ -736,6 +736,7 @@
     var lg = $('sel-logo'); if (lg) { lg.innerHTML = ''; if (p.co) lg.appendChild(coLogo(p)); lg.hidden = !p.co; }
     var rt = $('sel-rate'); if (rt) { if (p.co && p.rate) { rt.innerHTML = starsHtml(p.rate); rt.hidden = false; } else { rt.innerHTML = ''; rt.hidden = true; } }
     show('sel-text', !p.co); if ($('cam-also')) show('cam-also', !p.co);
+    show('sel-rep', !p.co && (p.kind === 's' || p.kind === 'i'));
     var tl = $('sel-tel'); if (!tl) {} else if (p.co && p.tel) { tl.innerHTML = ''; var ta = document.createElement('a'); ta.href = 'tel:+1' + p.tel; ta.textContent = fmtPhone(p.tel); ta.addEventListener('click', function () { track('pr_contact', { how: 'call', tier: 'co', src: 'num' }); }); tl.appendChild(ta); tl.hidden = false; } else { tl.innerHTML = ''; tl.hidden = true; }
     $('sel-x').textContent = p.co ? 'Pick another company' : 'Pick another pro';
     var ab = p.co ? '' : shortAbout(p.about); $('sel-about').textContent = ab; $('sel-about').hidden = !ab;
@@ -774,6 +775,32 @@
     ringArc();
   }
   $('sel-x').addEventListener('click', unselect);
+  // owner 12-10: customers can report a pro (bad number / no reply or no cam estimate / rude); more than 3 devices -> the pro is hidden
+  var DEV = (function () { try { var v = localStorage.getItem('pr_dev'); if (!v) { v = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('pr_dev', v); } return v; } catch (_) { return 'd' + SID; } })();
+  var repDone = {}; try { repDone = JSON.parse(localStorage.getItem('pr_rep') || '{}') || {}; } catch (_) {}
+  function repClose() { show('rep-sheet', false); }
+  if ($('sel-rep')) $('sel-rep').addEventListener('click', function (e) {
+    e.stopPropagation(); var p = st.sel; if (!p) return;
+    var done = repDone[p.kind + ':' + p.id];
+    document.querySelectorAll('#rep-sheet .rep-opt').forEach(function (b) { b.hidden = !!done; b.disabled = false; });
+    var m = $('rep-msg'); m.textContent = done ? 'You already reported this pro. Thank you.' : ''; m.hidden = !done;
+    $('rep-x').textContent = done ? 'Close' : 'Cancel';
+    show('rep-sheet', true); track('pr_report_open', {});
+  });
+  if ($('rep-x')) $('rep-x').addEventListener('click', function (e) { e.stopPropagation(); repClose(); });
+  if ($('rep-sheet')) $('rep-sheet').addEventListener('click', function (e) { e.stopPropagation(); if (e.target === this) repClose(); });
+  document.querySelectorAll('#rep-sheet .rep-opt').forEach(function (b) {
+    b.addEventListener('click', async function (e) {
+      e.stopPropagation(); var p = st.sel; if (!p) return;
+      document.querySelectorAll('#rep-sheet .rep-opt').forEach(function (x) { x.disabled = true; });
+      var m = $('rep-msg');
+      try { await rpc('prosring_report_pro', { p_id: String(p.id), p_kind: p.kind, p_reason: b.getAttribute('data-r'), p_dev: DEV }, false); } catch (_) {}
+      repDone[p.kind + ':' + p.id] = 1; try { localStorage.setItem('pr_rep', JSON.stringify(repDone)); } catch (_) {}
+      track('pr_report', { reason: b.getAttribute('data-r') });
+      document.querySelectorAll('#rep-sheet .rep-opt').forEach(function (x) { x.hidden = true; });
+      m.textContent = "Thanks, we'll review it."; m.hidden = false; $('rep-x').textContent = 'Close';
+    });
+  });
   if ($('sel-far-post')) $('sel-far-post').addEventListener('click', function (e) { e.stopPropagation(); track('pr_far_post', {}); unselect(); openReq(); });
   $('sel-text').addEventListener('click', function () { contact('text'); });
   $('sel-call').addEventListener('click', function () { contact('call'); });
