@@ -789,7 +789,9 @@
   function smsBody(p) {
     // owner 12-05 18:29: brand first, no TexContractor, short; the customer adds the details
     var svc = String(LABEL[p.service] || p.service); if (!/^[A-Z]{2}/.test(svc)) svc = svc.charAt(0).toLowerCase() + svc.slice(1);
-    return 'https://prosring.com\nI am looking for ' + svc + ' service. Do you do free estimates? Thank you.'; // owner 12-05 18:40: ask about a FREE estimate (some pros charge for visits)
+    // owner 12-10: NO link (the link preview made pros think it was an ad); just say we found them on ProsRing
+    var where = st.city ? ' in ' + st.city : '';
+    return 'Hi, I am looking for ' + svc + ' service' + where + '. Do you do free estimates? I found you on ProsRing. Thank you.';
   }
   async function contact(how) {
     var p = st.sel; if (!p) return;
