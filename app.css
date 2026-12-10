@@ -703,7 +703,7 @@ body.pgrid .pg-foot a.add{color:#15803D!important}
 .cam-also img{width:36px;height:36px;border-radius:10px;object-fit:cover;flex:none}
 .cam-also a{color:#15803D;text-decoration:underline}
 .cam-also span{white-space:nowrap}
-@media (max-width:340px){.cam-also span{white-space:normal}}
+@media (max-width:640px){.cam-also span{white-space:normal;line-height:1.25}.cam-also{border-radius:22px}}
 
 /* owner 12-07 23:52: computers: the pro card in its own circle on the right, same look as the big card */
 .side-card{--Z:420px;width:var(--Z);height:var(--Z);margin:calc(var(--Z)/-2) 0 0 calc(var(--Z)/-2);border-radius:50%;background:#EEF3FB;box-shadow:0 20px 60px rgba(15,23,42,.16);border:3px solid #22C55E;display:flex;align-items:center;justify-content:center;text-align:center;z-index:30;animation:fadeUp .3s ease-out}
