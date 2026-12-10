@@ -5,7 +5,7 @@
   var L = {
     // services (display labels)
     'AC repair': 'Reparación de aire acondicionado', 'Heating / furnace': 'Calefacción / calentador', 'Plumbing / leaks': 'Plomería / fugas',
-    'Heating': 'Calefacción', 'Plumbing': 'Plomería', 'Roofing': 'Techos', 'Find your pro in': 'Encuentra tu profesional en', '2 clicks': '2 clics', 'Clogged drain': 'Drenaje tapado', 'Electrical': 'Electricista', 'Handyman': 'Handyman / reparaciones', 'Roof repair': 'Reparación de techos',
+    'Only 4★ & 5★ rated · Tap to call': 'Solo con 4★ y 5★ · Toca para llamar', 'Heating': 'Calefacción', 'Plumbing': 'Plomería', 'Roofing': 'Techos', 'Find your pro in': 'Encuentra tu profesional en', '2 clicks': '2 clics', 'Clogged drain': 'Drenaje tapado', 'Electrical': 'Electricista', 'Handyman': 'Handyman / reparaciones', 'Roof repair': 'Reparación de techos',
     'Garage door': 'Puerta de garaje', 'Appliance repair': 'Reparación de electrodomésticos', 'Lawn mower repair': 'Reparación de podadoras',
     'Lawn & landscaping': 'Jardinería y césped', 'Tree trimming': 'Poda de árboles', 'House cleaning': 'Limpieza de casas', 'Carpet cleaning': 'Limpieza de alfombras',
     'Pest control': 'Control de plagas', 'Painting': 'Pintura', 'Drywall repair': 'Reparación de drywall', 'Flooring': 'Pisos', 'Fence & gate': 'Cercas y portones',

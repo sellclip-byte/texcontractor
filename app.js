@@ -444,7 +444,7 @@
   }
   $('zip').addEventListener('input', checkZip);
   $('zip').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !$('show-btn').disabled) $('show-btn').click(); });
-  // owner 12-09: customer picks Independent pros or Companies (rated 3.5+, call only)
+  // owner 12-09: customer picks Independent pros or Companies (rated 4+, call only)
   function setMode(m) {
     st.mode = m === 'co' ? 'co' : 'ind'; try { localStorage.setItem('pr-mode', st.mode); } catch (_) {}
     document.querySelectorAll('#mode-sw button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === st.mode); b.setAttribute('aria-pressed', b.getAttribute('data-mode') === st.mode ? 'true' : 'false'); });
@@ -487,9 +487,9 @@
   function mediaUrl(p) { return p ? SB + '/storage/v1/object/public/texcontractor-media/' + String(p).split('/').map(encodeURIComponent).join('/') : ''; }
 
   var NEIGHBORS = {AL:'FL GA MS TN',AZ:'CA NV UT NM CO',AR:'LA MS TN MO OK TX',CA:'OR NV AZ',CO:'WY NE KS OK NM AZ UT',CT:'NY MA RI',DE:'MD PA NJ',DC:'MD VA',FL:'AL GA',GA:'FL AL TN NC SC',ID:'WA OR NV UT WY MT',IL:'WI IA MO KY IN',IN:'IL MI OH KY',IA:'MN WI IL MO NE SD',KS:'NE MO OK CO',KY:'IL IN OH WV VA TN MO',LA:'TX AR MS',ME:'NH',MD:'VA WV PA DE DC',MA:'RI CT NY VT NH',MI:'WI IN OH',MN:'ND SD IA WI',MS:'LA AR TN AL',MO:'IA IL KY TN AR OK KS NE',MT:'ID WY SD ND',NE:'SD IA MO KS CO WY',NV:'CA OR ID UT AZ',NH:'ME MA VT',NJ:'NY PA DE',NM:'AZ UT CO OK TX',NY:'PA NJ CT MA VT',NC:'VA TN GA SC',ND:'MN SD MT',OH:'PA WV KY IN MI',OK:'KS MO AR TX NM CO',OR:'WA ID NV CA',PA:'NY NJ DE MD WV OH',RI:'CT MA',SC:'NC GA',SD:'ND MN IA NE WY MT',TN:'KY VA NC GA AL MS AR MO',TX:'NM OK AR LA',UT:'ID WY CO NM AZ NV',VT:'NY NH MA',VA:'MD DC WV KY TN NC',WA:'ID OR',WV:'OH PA MD VA KY',WI:'MN IA IL MI',WY:'MT SD NE CO UT ID'};
-  // owner 12-09: companies = rated 3.5+ only, their public office number, call only
+  // owner 12-09: companies = rated 4+ only (owner 12-10), their public office number, call only
   async function loadCompanies(state) {
-    var rows = await fetchAll('texcontractor_public_services', { select: 'id,display_name,city,state,service,rating,logo_url,company_phone,company_address', is_published: 'eq.true', account_type: 'eq.company', rating: 'gte.3.5', service: 'eq.' + st.service, state: 'ilike.' + state, order: 'rating.desc' }).catch(function () { return []; });
+    var rows = await fetchAll('texcontractor_public_services', { select: 'id,display_name,city,state,service,rating,logo_url,company_phone,company_address', is_published: 'eq.true', account_type: 'eq.company', rating: 'gte.4', service: 'eq.' + st.service, state: 'ilike.' + state, order: 'rating.desc' }).catch(function () { return []; });
     var blocked = new Set((load('texcontractor-blocked-providers', true) || []).map(String));
     var pros = rows.filter(function (p) { return p.company_phone && !blocked.has(String(p.id)); }).map(function (p) { return { kind: 'c', co: true, id: p.id, name: p.display_name || 'Local company', city: p.city || '', state: p.state || state, service: p.service, photo: '', logo: p.logo_url || '', rate: +p.rating, tel: String(p.company_phone), addr: p.company_address || '', tier: 1, es: false, about: '', work: [] }; });
     return withDistance(pros);
@@ -556,7 +556,7 @@
     var to = from + ring.list.length, first = from === 0;
     var co = st.mode === 'co';
     $('ring-count').textContent = first ? (ring.list.length === 1 ? (co ? 'The closest company' : 'The closest pro') : 'The ' + ring.list.length + (co ? ' closest companies' : ' closest pros')) : 'Next closest: ' + (from + 1) + '–' + to;
-    if ($('ring-hint')) $('ring-hint').textContent = co ? 'Rated 3.5 ★ and up · Tap to call' : 'Tap a pro to text or call';
+    if ($('ring-hint')) $('ring-hint').textContent = co ? 'Only 4★ & 5★ rated · Tap to call' : 'Tap a pro to text or call';
     $('ring-more').textContent = co ? 'More companies ›' : 'More pros ›';
     $('ring-more').disabled = false;
     show('ring-back', !first);
