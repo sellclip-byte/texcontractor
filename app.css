@@ -762,3 +762,5 @@ body.side-on #cam-side{display:none!important}
 /* owner 12-10: subtitle = gold stars + Top Rated Local Pros */
 body.pgrid .pg-sub .gstars{display:block;font-size:26px;letter-spacing:3px;line-height:1;margin-bottom:4px;background:linear-gradient(180deg,#FDE68A,#F59E0B 55%,#D97706);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px rgba(146,64,14,.35))}
 body.pgrid .pg-sub .pg-tr{display:block}
+
+.arc .arc-s{letter-spacing:.12em;filter:drop-shadow(0 1px 1px rgba(146,64,14,.4))}.arc .arc-s[hidden]{display:none}

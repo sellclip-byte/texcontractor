@@ -290,7 +290,7 @@
     hintT.forEach(clearTimeout); hintT = []; hideHint();
     var t = HINTS[step]; if (!t || (hintSeen[step] || 0) >= 2) return;
     if (isPhone && step === 'issue') return;
-    var showIt = function () { if (curHintStep() !== step) return; hintSeen[step] = (hintSeen[step] || 0) + 1; if (ARC[step]) { showArc(ARC[step], step); return; } $('bubble-t').innerHTML = t; var b = $('bubble'); placeBubble(b, step); b.hidden = false; b.classList.remove('out'); void b.offsetWidth; b.classList.add('in'); hintT.push(setTimeout(hideHint, 5200)); };
+    var showIt = function () { if (curHintStep() !== step) return; hintSeen[step] = (hintSeen[step] || 0) + 1; if (ARC[step]) { showArc(step === 'zip' && innerWidth <= 640 ? ARC.zipM : ARC[step], step); return; } $('bubble-t').innerHTML = t; var b = $('bubble'); placeBubble(b, step); b.hidden = false; b.classList.remove('out'); void b.offsetWidth; b.classList.add('in'); hintT.push(setTimeout(hideHint, 5200)); };
     hintT.push(setTimeout(showIt, 900));
     if ((hintSeen[step] || 0) === 0 && step !== 'req') hintT.push(setTimeout(showIt, 14000));
   }
@@ -306,20 +306,21 @@
     b.classList.add('fx'); b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px';
   }
   // big gradient words that wrap over the top of the big ring, stay a few seconds, then fade
-  var ARC = { issue: 'Find your pro in 2 clicks', zip: 'Thousands of pros across the US', req: 'Almost ready! Expect a message from your pros.' };
+  var ARC = { issue: 'Find your pro in 2 clicks', zip: 'Thousands of pros across the US', zipM: 'No calls or texts until you message a pro', req: 'Almost ready! Expect a message from your pros.' };
   function showArc(txt, step) {
     var isReq = step === 'req', ring = isReq ? $('req-form') : document.querySelector('.h2'); if (!ring) return;
-    var r = ring.getBoundingClientRect(), mob = innerWidth <= 640, fs = isReq ? (mob ? 17 : 27) : (mob ? 21 : 34);
-    var R = r.width / 2 + (mob ? 12 : 22) + fs * 0.25, size = Math.ceil(2 * R + fs * 2 + 20), c = size / 2;
+    var r = ring.getBoundingClientRect(), mob = innerWidth <= 640, stars = mob && step === 'zip', fs = isReq ? (mob ? 17 : 27) : (stars ? 17 : (mob ? 21 : 34));
+    var R = r.width / 2 + (mob ? 12 : 22) + fs * 0.25, R2 = R + fs * 1.35, size = Math.ceil(2 * (stars ? R2 : R) + fs * 2 + 20), c = size / 2;
     // tall oval (request form on phones): curve the words around its rounded top
     var cy = r.height > r.width + 4 ? r.top + r.width / 2 : r.top + r.height / 2;
     var a = $('arc'); a.setAttribute('width', size); a.setAttribute('height', size); a.setAttribute('viewBox', '0 0 ' + size + ' ' + size);
     a.classList.toggle('dark', isReq);
-    var nv = document.querySelector('.tnav'), nb = (!isReq && nv) ? nv.getBoundingClientRect().bottom + 4 : 0, top0 = cy - c, apex = cy - R - fs; if (nb && apex < nb) top0 += nb - apex; // keep the words under the top menu
+    var nv = document.querySelector('.tnav'), nb = (!isReq && nv) ? nv.getBoundingClientRect().bottom + 4 : 0, top0 = cy - c, apex = cy - (stars ? R2 + fs * 0.4 : R) - fs; if (nb && apex < nb) top0 += nb - apex; // keep the words under the top menu
     a.style.left = Math.round(r.left + r.width / 2 - c) + 'px'; a.style.top = Math.round(top0) + 'px';
     $('arcp').setAttribute('d', 'M ' + (c - R) + ' ' + c + ' A ' + R + ' ' + R + ' 0 0 1 ' + (c + R) + ' ' + c);
     var g = $('arcg'); g.setAttribute('x1', c - R); g.setAttribute('x2', c + R);
     $('arc-x').style.fontSize = fs + 'px'; $('arc-t').textContent = txt;
+    var as = $('arc-s'); if (as) { if (stars) { $('arcp2').setAttribute('d', 'M ' + (c - R2) + ' ' + c + ' A ' + R2 + ' ' + R2 + ' 0 0 1 ' + (c + R2) + ' ' + c); as.style.fontSize = Math.round(fs * 1.5) + 'px'; as.removeAttribute('hidden'); } else as.setAttribute('hidden', ''); } // owner 12-10: gold stars over the phone ZIP words
     a.removeAttribute('hidden'); a.classList.remove('out', 'in'); void a.getBoundingClientRect(); a.classList.add('in');
     hintT.push(setTimeout(hideArc, isReq ? 15000 : 6500));
   }
