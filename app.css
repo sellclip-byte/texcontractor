@@ -792,3 +792,10 @@ body.pgrid .pg-sub .pg-tr{display:block}
 .rep-opt[hidden]{display:none}
 .rep-msg{font-size:15px;font-weight:700;color:#15803d;margin:6px 0 10px}
 .rep-box .link{font-size:14px;color:#475569;background:none;border:0;cursor:pointer;padding:6px}
+
+/* owner 12-10: pros you already texted/called on this phone = red ring + red badge */
+.pro.ct .avatar{border-color:#DC2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.55),0 6px 16px rgba(15,23,42,.2)}
+.pro .ct-bd{position:absolute;right:-3px;top:-3px;width:calc(var(--sz)*.4);height:calc(var(--sz)*.4);min-width:16px;min-height:16px;border-radius:50%;background:#DC2626;border:2px solid #fff;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.pro .ct-bd svg{width:58%;height:58%;fill:#fff}
+.sel-ct{margin:2px 0 4px;font-size:13px;font-weight:800;color:#DC2626}
+.sel-ct[hidden]{display:none}

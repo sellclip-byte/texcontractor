@@ -672,7 +672,7 @@
         if (p.tier === 0) { var bd = document.createElement('i'); bd.className = 'badge'; bd.title = 'Signed up on ProsRing'; bd.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>'; c.appendChild(bd); }
         b.appendChild(c);
         b.addEventListener('click', function () { selectPro(p); });
-        orbit.appendChild(b); p.el = b;
+        orbit.appendChild(b); p.el = b; ctDecor(b, p);
       }
       b.style.setProperty('--sz', sz + 'px'); b.style.left = x + 'px'; b.style.top = y + 'px';
     });
@@ -739,6 +739,7 @@
     show('sel-rep', !p.co && (p.kind === 's' || p.kind === 'i'));
     var tl = $('sel-tel'); if (!tl) {} else if (p.co && p.tel) { tl.innerHTML = ''; var ta = document.createElement('a'); ta.href = 'tel:+1' + p.tel; ta.textContent = fmtPhone(p.tel); ta.addEventListener('click', function () { track('pr_contact', { how: 'call', tier: 'co', src: 'num' }); }); tl.appendChild(ta); tl.hidden = false; } else { tl.innerHTML = ''; tl.hidden = true; }
     $('sel-x').textContent = p.co ? 'Pick another company' : 'Pick another pro';
+    ctLine(p);
     var ab = p.co ? '' : shortAbout(p.about); $('sel-about').textContent = ab; $('sel-about').hidden = !ab;
     var ph = $('sel-ph'); ph.innerHTML = '';
     (p.work || []).forEach(function (u) { var im = document.createElement('img'); im.src = u; im.alt = 'Work photo'; im.loading = 'lazy'; im.addEventListener('click', function (e) { e.stopPropagation(); var on = im.classList.contains('zoom'); ph.querySelectorAll('img').forEach(function (x) { x.classList.remove('zoom'); }); if (!on) im.classList.add('zoom'); }); ph.appendChild(im); });
@@ -820,12 +821,30 @@
     var where = st.city ? ' in ' + st.city : '';
     return 'Hi, I am looking for ' + svc + ' service' + where + '. Do you do free estimates? I found you on ProsRing. Thank you.';
   }
+  // owner 12-10: on this phone, remember which pros you already texted/called -> red ring + badge on their icon and a line on their card
+  var CT = {}; try { CT = JSON.parse(localStorage.getItem('pr_ct') || '{}') || {}; } catch (_) {}
+  function ctKey(p) { return p.kind + ':' + p.id; }
+  function ctMark(p, how) {
+    CT[ctKey(p)] = { h: how, t: Date.now() }; try { localStorage.setItem('pr_ct', JSON.stringify(CT)); } catch (_) {}
+    if (p.el) ctDecor(p.el, p); ctLine(p);
+  }
+  function ctDecor(b, p) {
+    var c = CT[ctKey(p)]; if (!c || !b) return;
+    b.classList.add('ct');
+    if (!b.querySelector('.ct-bd')) { var i = document.createElement('i'); i.className = 'ct-bd'; i.title = c.h === 'call' ? 'You called' : 'You texted'; i.innerHTML = c.h === 'call' ? '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-4 3.5V15H4z"/></svg>'; (b.querySelector('.counter') || b).appendChild(i); }
+  }
+  function ctLine(p) {
+    var el = $('sel-ct'); if (!el) return; var c = p && CT[ctKey(p)];
+    if (!c) { el.hidden = true; el.textContent = ''; return; }
+    var d = new Date(c.t); var mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+    el.textContent = (c.h === 'call' ? '✓ You called this pro · ' : '✓ You texted this pro · ') + mo + ' ' + d.getDate(); el.hidden = false;
+  }
   async function contact(how) {
     var p = st.sel; if (!p) return;
     track('pr_contact_tap', { how: how, tier: p.tier });
     if (p.co) { // owner 12-09: a company's public office line, no sign-in needed
       var ce = '+1' + String(p.tel).replace(/^1(?=\d{10}$)/, '');
-      track('pr_contact', { how: 'call', tier: 'co' }); showDone(p, ce, 'call'); if (isPhone) location.href = 'tel:' + ce; return;
+      track('pr_contact', { how: 'call', tier: 'co' }); ctMark(p, 'call'); showDone(p, ce, 'call'); if (isPhone) location.href = 'tel:' + ce; return;
     }
     // owner 12-07: ProsRing = phone only. A pro's number is shown only to someone with a verified phone (email/Google sessions must add a phone)
     if ((!(await token()) && !(await silentRemembered())) || !myPhone()) {
@@ -836,7 +855,7 @@
     var phone = '';
     try { phone = await proPhone(p); } catch (e) { $('done-title').textContent = 'This number is not available right now'; }
     if (!phone) { showDone(p, '', how, 'Try another pro, or post a request and the closest pros will reach you.'); return; }
-    track('pr_contact', { how: how, tier: p.tier });
+    track('pr_contact', { how: how, tier: p.tier }); ctMark(p, how);
     var e = '+1' + phone.replace(/^1(?=\d{10}$)/, '');
     if (how === 'call') { showDone(p, e, how); if (isPhone) location.href = 'tel:' + e; }
     else { showDone(p, e, how); if (isPhone) location.href = 'sms:' + e + (/(iPhone|iPad|iPod)/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(smsBody(p)); }
