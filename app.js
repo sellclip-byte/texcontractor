@@ -1361,7 +1361,7 @@
       try { hideNudge(); } catch (_) {} $('a2hs-ios').hidden = !ios; $('a2hs-and').hidden = ios; sheet.hidden = false;
     });
     sheet.addEventListener('click', function (e) { if (e.target === sheet || e.target.closest('.a2hs-x')) sheet.hidden = true; });
-    if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('/sw.js'); } catch (_) {} }
+    if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('/sw.js').catch(function () {}); } catch (_) {} }
   })();
   // desktop only: QR to continue on the phone
   (function () {
