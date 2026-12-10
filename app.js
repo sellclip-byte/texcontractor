@@ -290,7 +290,7 @@
     hintT.forEach(clearTimeout); hintT = []; hideHint();
     var t = HINTS[step]; if (!t || (hintSeen[step] || 0) >= 2) return;
     if (isPhone && step === 'issue') return;
-    var showIt = function () { if (curHintStep() !== step) return; hintSeen[step] = (hintSeen[step] || 0) + 1; if (ARC[step]) { showArc(step === 'zip' && innerWidth <= 640 ? (st.mode === 'co' ? ARC.zipCo : ARC.zipM) : ARC[step], step); return; } $('bubble-t').innerHTML = t; var b = $('bubble'); placeBubble(b, step); b.hidden = false; b.classList.remove('out'); void b.offsetWidth; b.classList.add('in'); hintT.push(setTimeout(hideHint, 5200)); };
+    var showIt = function () { if (curHintStep() !== step) return; hintSeen[step] = (hintSeen[step] || 0) + 1; if (ARC[step]) { showArc(step === 'zip' ? (st.mode === 'co' ? ARC.zipCo : ARC.zipM) : ARC[step], step); return; } $('bubble-t').innerHTML = t; var b = $('bubble'); placeBubble(b, step); b.hidden = false; b.classList.remove('out'); void b.offsetWidth; b.classList.add('in'); hintT.push(setTimeout(hideHint, 5200)); };
     hintT.push(setTimeout(showIt, 900));
     if ((hintSeen[step] || 0) === 0 && step !== 'req') hintT.push(setTimeout(showIt, 14000));
   }
@@ -306,10 +306,10 @@
     b.classList.add('fx'); b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px';
   }
   // big gradient words that wrap over the top of the big ring, stay a few seconds, then fade
-  var ARC = { issue: 'Find your pro in 2 clicks', zip: 'Thousands of pros across the US', zipM: 'No calls or texts until you message a pro', zipCo: 'Top Rated Companies', ringM: 'Talk to the pro directly. No middleman.', ringCo: 'Top Rated Companies · Tap to call', req: 'Almost ready! Expect a message from your pros.' };
+  var ARC = { issue: 'Top Rated Local Pros', zip: 'Thousands of pros across the US', zipM: 'No calls or texts until you message a pro', zipCo: 'Top Rated Companies', ringM: 'Talk to the pro directly. No middleman.', ringCo: 'Top Rated Companies · Tap to call', req: 'Almost ready! Expect a message from your pros.' };
   function showArc(txt, step) {
     var isReq = step === 'req', ring = isReq ? $('req-form') : document.querySelector('.h2'); if (!ring) return;
-    var r = ring.getBoundingClientRect(), mob = innerWidth <= 640, stars = mob && (step === 'zip' || step === 'ring'), fs = isReq ? (mob ? 17 : 27) : (stars ? 17 : (mob ? 21 : 34));
+    var r = ring.getBoundingClientRect(), mob = innerWidth <= 640, stars = step === 'zip' || step === 'ring' || step === 'issue', fs = isReq ? (mob ? 17 : 27) : (stars ? (mob ? 17 : 28) : (mob ? 21 : 34));
     var R = r.width / 2 + (mob ? 12 : 22) + fs * 0.25, R2 = R + fs * 1.35, size = Math.ceil(2 * (stars ? R2 : R) + fs * 2 + 20), c = size / 2;
     // tall oval (request form on phones): curve the words around its rounded top
     var cy = r.height > r.width + 4 ? r.top + r.width / 2 : r.top + r.height / 2;
@@ -451,7 +451,7 @@
     document.querySelectorAll('#mode-sw button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === st.mode); b.setAttribute('aria-pressed', b.getAttribute('data-mode') === st.mode ? 'true' : 'false'); });
     $('show-btn').textContent = st.mode === 'co' ? 'Show me the companies around' : 'Show me the pros around';
   }
-  document.querySelectorAll('#mode-sw button').forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); track('pr_mode', { mode: st.mode }); try { if (st.step === 'zip' && innerWidth <= 640) { hintT.forEach(clearTimeout); hintT = []; showArc(st.mode === 'co' ? ARC.zipCo : ARC.zipM, 'zip'); } } catch (_) {} }); }); // owner 12-10: stars + words follow the Independent/Companies choice
+  document.querySelectorAll('#mode-sw button').forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); track('pr_mode', { mode: st.mode }); try { if (st.step === 'zip') { hintT.forEach(clearTimeout); hintT = []; showArc(st.mode === 'co' ? ARC.zipCo : ARC.zipM, 'zip'); } } catch (_) {} }); }); // owner 12-10: stars + words follow the Independent/Companies choice
   setMode(st.mode);
   $('show-btn').addEventListener('click', function () { track('pr_zip', { service: st.service, state: st.state, mode: st.mode }); startRing(); });
   document.querySelectorAll('[data-back]').forEach(function (b) {
@@ -557,7 +557,7 @@
     var to = from + ring.list.length, first = from === 0;
     var co = st.mode === 'co';
     $('ring-count').textContent = first ? (ring.list.length === 1 ? (co ? 'The closest company' : 'The closest pro') : 'The ' + ring.list.length + (co ? ' closest companies' : ' closest pros')) : 'Next closest: ' + (from + 1) + '–' + to;
-    if ($('ring-hint')) $('ring-hint').textContent = co ? 'Only 4★ & 5★ rated · Tap to call' : 'Tap a pro to text or call';
+    if ($('ring-hint')) { $('ring-hint').classList.remove('tag'); $('ring-hint').textContent = co ? 'Only 4★ & 5★ rated · Tap to call' : 'Tap a pro to text or call'; if (innerWidth > 640 && st.step === 'ring') ringArc(); }
     $('ring-more').textContent = co ? 'More companies ›' : 'More pros ›';
     $('ring-more').disabled = false;
     show('ring-back', !first);
@@ -590,9 +590,12 @@
   function ringArc() {
     try {
       clearTimeout(st.ringArcT);
-      if (innerWidth > 640 || st.step !== 'ring' || st.sel) return;
+      if (st.step !== 'ring' || st.sel) return;
+      var txt = st.mode === 'co' ? ARC.ringCo : ARC.ringM;
+      // computers: the pros circle around the words, so the line goes inside the circle under the count (gold stars + words)
+      if (innerWidth > 640) { var h = $('ring-hint'); if (h) { h.innerHTML = '<span class="hstars">★★★★★</span><span class="htxt"></span>'; h.lastChild.textContent = txt; h.classList.add('tag'); } return; }
       var ap = $('a2hs-pill'); if (ap && !ap.hidden) { st.ringArcT = setTimeout(ringArc, 700); return; }
-      showArc(st.mode === 'co' ? ARC.ringCo : ARC.ringM, 'ring');
+      showArc(txt, 'ring');
     } catch (_) {}
   }
   // owner 12-10: Estimate on the Cam tip = thin strip, ONCE per visit, only when no other popup is showing (never over the text)
