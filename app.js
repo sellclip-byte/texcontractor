@@ -306,10 +306,10 @@
     b.classList.add('fx'); b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px';
   }
   // big gradient words that wrap over the top of the big ring, stay a few seconds, then fade
-  var ARC = { issue: 'Find your pro in 2 clicks', zip: 'Thousands of pros across the US', zipM: 'No calls or texts until you message a pro', zipCo: 'Top Rated Companies', req: 'Almost ready! Expect a message from your pros.' };
+  var ARC = { issue: 'Find your pro in 2 clicks', zip: 'Thousands of pros across the US', zipM: 'No calls or texts until you message a pro', zipCo: 'Top Rated Companies', ringM: 'Talk to the pro directly. No middleman.', ringCo: 'Top Rated Companies · Tap to call', req: 'Almost ready! Expect a message from your pros.' };
   function showArc(txt, step) {
     var isReq = step === 'req', ring = isReq ? $('req-form') : document.querySelector('.h2'); if (!ring) return;
-    var r = ring.getBoundingClientRect(), mob = innerWidth <= 640, stars = mob && step === 'zip', fs = isReq ? (mob ? 17 : 27) : (stars ? 17 : (mob ? 21 : 34));
+    var r = ring.getBoundingClientRect(), mob = innerWidth <= 640, stars = mob && (step === 'zip' || step === 'ring'), fs = isReq ? (mob ? 17 : 27) : (stars ? 17 : (mob ? 21 : 34));
     var R = r.width / 2 + (mob ? 12 : 22) + fs * 0.25, R2 = R + fs * 1.35, size = Math.ceil(2 * (stars ? R2 : R) + fs * 2 + 20), c = size / 2;
     // tall oval (request form on phones): curve the words around its rounded top
     var cy = r.height > r.width + 4 ? r.top + r.width / 2 : r.top + r.height / 2;
@@ -322,7 +322,7 @@
     $('arc-x').style.fontSize = fs + 'px'; $('arc-t').textContent = txt;
     var as = $('arc-s'); if (as) { if (stars) { $('arcp2').setAttribute('d', 'M ' + (c - R2) + ' ' + c + ' A ' + R2 + ' ' + R2 + ' 0 0 1 ' + (c + R2) + ' ' + c); as.style.fontSize = Math.round(fs * 1.5) + 'px'; as.removeAttribute('hidden'); } else as.setAttribute('hidden', ''); } // owner 12-10: gold stars over the phone ZIP words
     a.removeAttribute('hidden'); a.classList.remove('out', 'in'); void a.getBoundingClientRect(); a.classList.add('in');
-    hintT.push(setTimeout(hideArc, isReq ? 15000 : 6500));
+    if (step !== 'ring') hintT.push(setTimeout(hideArc, isReq ? 15000 : 6500)); // owner 12-10: ring words stay while the pros turn
   }
   function hideArc() { var a = $('arc'); if (a.hasAttribute('hidden')) return; a.classList.remove('in'); a.classList.add('out'); setTimeout(function () { if (a.classList.contains('out')) a.setAttribute('hidden', ''); }, 900); }
   function hideHint() { hideArc(); var b = $('bubble'); if (b.hidden) return; b.classList.remove('in'); b.classList.add('out'); setTimeout(function () { if (b.classList.contains('out')) b.hidden = true; }, 700); }
@@ -586,6 +586,15 @@
     if (start < ring.all.length) { ring.off = start; showPage(true); track('pr_more', { shown: Math.ceil(start / size) }); }
     else { btn.textContent = st.mode === 'co' ? 'No more companies nearby' : 'No more pros nearby'; btn.disabled = true; }
   }
+  // owner 12-10: phone ring = gold stars + one line over the turning pros; waits until the 'Add to home screen' pill is gone
+  function ringArc() {
+    try {
+      clearTimeout(st.ringArcT);
+      if (innerWidth > 640 || st.step !== 'ring' || st.sel) return;
+      var ap = $('a2hs-pill'); if (ap && !ap.hidden) { st.ringArcT = setTimeout(ringArc, 700); return; }
+      showArc(st.mode === 'co' ? ARC.ringCo : ARC.ringM, 'ring');
+    } catch (_) {}
+  }
   // owner 12-10: Estimate on the Cam tip = thin strip, ONCE per visit, only when no other popup is showing (never over the text)
   function camTip() {
     try {
@@ -627,6 +636,7 @@
     show('ring-nav', true);
     track('pr_ring', { service: st.service, state: st.state, shown: Math.min(pageSize(), ring.all.length), near: ring.all.filter(function (p) { return p.mi <= 60; }).length });
     showPage(true);
+    ringArc(); // owner 12-10: stars + words over the turning pros (phone)
     clearTimeout(st.nudgeTimer); st.nudgeTimer = setTimeout(showNudge, isPhone ? 1200 : 4500);
   }
   $('ring-more').addEventListener('click', morePros);
@@ -712,7 +722,7 @@
     return on;
   }
   function selectPro(p) {
-    st.sel = p; hideNudge();
+    st.sel = p; hideNudge(); try { hideArc(); } catch (_) {}
     ring.list.forEach(function (q) { if (q.el) { q.el.classList.toggle('on', q === p); q.el.classList.toggle('dim', q !== p); } });
     stage.classList.add('paused');
     $('sel-name').textContent = p.name;
@@ -758,6 +768,7 @@
     ring.list.forEach(function (q) { if (q.el) q.el.classList.remove('on', 'dim'); });
     show('ring-sel', false); dockSel(false); show('ring-pick', true); $('core').classList.remove('rqbig');
     if (isPhone) setTimeout(showNudge, 400);
+    ringArc();
   }
   $('sel-x').addEventListener('click', unselect);
   if ($('sel-far-post')) $('sel-far-post').addEventListener('click', function (e) { e.stopPropagation(); track('pr_far_post', {}); unselect(); openReq(); });
