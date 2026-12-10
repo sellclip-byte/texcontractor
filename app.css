@@ -758,3 +758,7 @@ body.side-on #cam-side{display:none!important}
 .cam-toast .ct-a{color:#86EFAC;font-weight:800;white-space:nowrap;text-decoration:underline}
 .cam-toast .ct-x{flex:none;width:26px;height:26px;border:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:17px;line-height:1;cursor:pointer}
 @media (max-width:640px){.cam-toast{top:auto!important;bottom:10px!important;width:auto;left:8px!important;right:8px!important;transform:none!important;max-width:none!important;font-size:12.5px!important;padding:6px 6px 6px 10px!important}}
+
+/* owner 12-10: subtitle = gold stars + Top Rated Local Pros */
+body.pgrid .pg-sub .gstars{display:block;font-size:26px;letter-spacing:3px;line-height:1;margin-bottom:4px;background:linear-gradient(180deg,#FDE68A,#F59E0B 55%,#D97706);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px rgba(146,64,14,.35))}
+body.pgrid .pg-sub .pg-tr{display:block}
