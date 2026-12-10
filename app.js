@@ -585,17 +585,22 @@
     if (start < ring.all.length) { ring.off = start; showPage(true); track('pr_more', { shown: Math.ceil(start / size) }); }
     else { btn.textContent = st.mode === 'co' ? 'No more companies nearby' : 'No more pros nearby'; btn.disabled = true; }
   }
-  // owner 12-10: Estimate on the Cam tip = thin strip at the top, only while looking at independent pros, max 2 per visit
+  // owner 12-10: Estimate on the Cam tip = thin strip, ONCE per visit, only when no other popup is showing (never over the text)
   function camTip() {
     try {
       if (st.mode === 'co') return;
-      var n = 0; try { n = +(sessionStorage.getItem('pr_camtip') || 0); } catch (_) {}
-      if (n >= 2) return;
-      try { sessionStorage.setItem('pr_camtip', String(n + 1)); } catch (_) {}
+      try { if (sessionStorage.getItem('pr_camtip')) return; } catch (_) {}
       var t = $('cam-toast'); if (!t) return;
-      clearTimeout(st.camTipT);
-      st.camTipT = setTimeout(function () { show('cam-toast', true); st.camTipT = setTimeout(function () { show('cam-toast', false); }, 9000); }, 1500);
-      var x = t.querySelector('.ct-x'); if (x && !x._b) { x._b = 1; x.addEventListener('click', function () { clearTimeout(st.camTipT); show('cam-toast', false); try { sessionStorage.setItem('pr_camtip', '2'); } catch (_) {} }); }
+      var tries = 0;
+      function busy() { return ['nudge', 'req', 'ring-sel', 'a2hs-sheet', 'cam-side'].some(function (id) { var e = document.getElementById(id); return e && !e.hidden && e.offsetParent !== null; }) || document.body.classList.contains('reqopen') || !!document.querySelector('.welcome.show, #welcome.show'); }
+      function tryShow() {
+        if (st.step !== 'ring' || st.mode === 'co') return;
+        if (busy()) { if (++tries < 12) st.camTipT = setTimeout(tryShow, 3000); return; }
+        try { sessionStorage.setItem('pr_camtip', '1'); } catch (_) {}
+        show('cam-toast', true); st.camTipT = setTimeout(function () { show('cam-toast', false); }, 9000);
+      }
+      clearTimeout(st.camTipT); st.camTipT = setTimeout(tryShow, 9000);
+      var x = t.querySelector('.ct-x'); if (x && !x._b) { x._b = 1; x.addEventListener('click', function () { clearTimeout(st.camTipT); show('cam-toast', false); }); }
     } catch (_) {}
   }
   async function startRing() {
@@ -604,7 +609,7 @@
     show('ring-sel', false); dockSel(false); show('ring-none', false); show('ring-pick', true); show('ring-nav', false);
     $('ring-count').textContent = st.mode === 'co' ? 'Finding companies…' : 'Finding pros…';
     go('ring'); show('spin', true);
-    camTip(); // owner 12-10: thin cam strip at the top while searching pros, max 2 times per visit (replaces the corner box)
+    camTip(); // owner 12-10: cam strip once per visit, after other popups are gone
     var pros = [];
     try { pros = await loadPros(st.state); } catch (_) {}
     if (my !== ring.token) return;

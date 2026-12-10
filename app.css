@@ -752,9 +752,9 @@ body.side-on #cam-side{display:none!important}
 
 /* owner 12-10: no more corner/bottom cam box; cam tip = thin strip at the top while searching */
 .cam-fab{display:none!important}
-.cam-toast{top:72px!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;max-width:min(680px,94vw)!important;width:max-content;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 14px!important;font-size:13.5px!important;border-radius:12px!important;z-index:60}
+.cam-toast{top:auto!important;bottom:18px!important;left:50%!important;transform:translateX(-50%)!important;max-width:min(680px,94vw)!important;width:max-content;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 14px!important;font-size:13.5px!important;border-radius:12px!important;z-index:60}
 .cam-toast[hidden]{display:none!important}
 .cam-toast .ct-t{flex:1}
 .cam-toast .ct-a{color:#86EFAC;font-weight:800;white-space:nowrap;text-decoration:underline}
 .cam-toast .ct-x{flex:none;width:26px;height:26px;border:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:17px;line-height:1;cursor:pointer}
-@media (max-width:640px){.cam-toast{top:118px!important;width:auto;left:8px!important;right:8px!important;transform:none!important;max-width:none!important;font-size:12.5px!important;padding:6px 6px 6px 10px!important}}
+@media (max-width:640px){.cam-toast{top:auto!important;bottom:10px!important;width:auto;left:8px!important;right:8px!important;transform:none!important;max-width:none!important;font-size:12.5px!important;padding:6px 6px 6px 10px!important}}
