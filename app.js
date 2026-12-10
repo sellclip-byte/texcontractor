@@ -585,13 +585,26 @@
     if (start < ring.all.length) { ring.off = start; showPage(true); track('pr_more', { shown: Math.ceil(start / size) }); }
     else { btn.textContent = st.mode === 'co' ? 'No more companies nearby' : 'No more pros nearby'; btn.disabled = true; }
   }
+  // owner 12-10: Estimate on the Cam tip = thin strip at the top, only while looking at independent pros, max 2 per visit
+  function camTip() {
+    try {
+      if (st.mode === 'co') return;
+      var n = 0; try { n = +(sessionStorage.getItem('pr_camtip') || 0); } catch (_) {}
+      if (n >= 2) return;
+      try { sessionStorage.setItem('pr_camtip', String(n + 1)); } catch (_) {}
+      var t = $('cam-toast'); if (!t) return;
+      clearTimeout(st.camTipT);
+      st.camTipT = setTimeout(function () { show('cam-toast', true); st.camTipT = setTimeout(function () { show('cam-toast', false); }, 9000); }, 1500);
+      var x = t.querySelector('.ct-x'); if (x && !x._b) { x._b = 1; x.addEventListener('click', function () { clearTimeout(st.camTipT); show('cam-toast', false); try { sessionStorage.setItem('pr_camtip', '2'); } catch (_) {} }); }
+    } catch (_) {}
+  }
   async function startRing() {
     clearRing(); var my = ring.token;
     $('ring-sub').textContent = (LABEL[st.service] || st.service) + ' · ' + st.city + ', ' + st.state;
     show('ring-sel', false); dockSel(false); show('ring-none', false); show('ring-pick', true); show('ring-nav', false);
     $('ring-count').textContent = st.mode === 'co' ? 'Finding companies…' : 'Finding pros…';
     go('ring'); show('spin', true);
-    try { if (!st.camToast && !(window.matchMedia && matchMedia('(max-width:640px)').matches)) { st.camToast = 1; show('cam-toast', true); setTimeout(function () { show('cam-toast', false); }, 5000); } } catch (_) {} // owner 12-07: Estimate on the Cam teaser, once per visit
+    camTip(); // owner 12-10: thin cam strip at the top while searching pros, max 2 times per visit (replaces the corner box)
     var pros = [];
     try { pros = await loadPros(st.state); } catch (_) {}
     if (my !== ring.token) return;
