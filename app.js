@@ -290,7 +290,7 @@
     hintT.forEach(clearTimeout); hintT = []; hideHint();
     var t = HINTS[step]; if (!t || (hintSeen[step] || 0) >= 2) return;
     if (isPhone && step === 'issue') return;
-    var showIt = function () { if (curHintStep() !== step) return; hintSeen[step] = (hintSeen[step] || 0) + 1; if (ARC[step]) { showArc(step === 'zip' && innerWidth <= 640 ? ARC.zipM : ARC[step], step); return; } $('bubble-t').innerHTML = t; var b = $('bubble'); placeBubble(b, step); b.hidden = false; b.classList.remove('out'); void b.offsetWidth; b.classList.add('in'); hintT.push(setTimeout(hideHint, 5200)); };
+    var showIt = function () { if (curHintStep() !== step) return; hintSeen[step] = (hintSeen[step] || 0) + 1; if (ARC[step]) { showArc(step === 'zip' && innerWidth <= 640 ? (st.mode === 'co' ? ARC.zipCo : ARC.zipM) : ARC[step], step); return; } $('bubble-t').innerHTML = t; var b = $('bubble'); placeBubble(b, step); b.hidden = false; b.classList.remove('out'); void b.offsetWidth; b.classList.add('in'); hintT.push(setTimeout(hideHint, 5200)); };
     hintT.push(setTimeout(showIt, 900));
     if ((hintSeen[step] || 0) === 0 && step !== 'req') hintT.push(setTimeout(showIt, 14000));
   }
@@ -306,7 +306,7 @@
     b.classList.add('fx'); b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px';
   }
   // big gradient words that wrap over the top of the big ring, stay a few seconds, then fade
-  var ARC = { issue: 'Find your pro in 2 clicks', zip: 'Thousands of pros across the US', zipM: 'No calls or texts until you message a pro', req: 'Almost ready! Expect a message from your pros.' };
+  var ARC = { issue: 'Find your pro in 2 clicks', zip: 'Thousands of pros across the US', zipM: 'No calls or texts until you message a pro', zipCo: 'Top Rated Companies', req: 'Almost ready! Expect a message from your pros.' };
   function showArc(txt, step) {
     var isReq = step === 'req', ring = isReq ? $('req-form') : document.querySelector('.h2'); if (!ring) return;
     var r = ring.getBoundingClientRect(), mob = innerWidth <= 640, stars = mob && step === 'zip', fs = isReq ? (mob ? 17 : 27) : (stars ? 17 : (mob ? 21 : 34));
@@ -451,7 +451,7 @@
     document.querySelectorAll('#mode-sw button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === st.mode); b.setAttribute('aria-pressed', b.getAttribute('data-mode') === st.mode ? 'true' : 'false'); });
     $('show-btn').textContent = st.mode === 'co' ? 'Show me the companies around' : 'Show me the pros around';
   }
-  document.querySelectorAll('#mode-sw button').forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); track('pr_mode', { mode: st.mode }); }); });
+  document.querySelectorAll('#mode-sw button').forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); track('pr_mode', { mode: st.mode }); try { if (st.step === 'zip' && innerWidth <= 640) { hintT.forEach(clearTimeout); hintT = []; showArc(st.mode === 'co' ? ARC.zipCo : ARC.zipM, 'zip'); } } catch (_) {} }); }); // owner 12-10: stars + words follow the Independent/Companies choice
   setMode(st.mode);
   $('show-btn').addEventListener('click', function () { track('pr_zip', { service: st.service, state: st.state, mode: st.mode }); startRing(); });
   document.querySelectorAll('[data-back]').forEach(function (b) {
