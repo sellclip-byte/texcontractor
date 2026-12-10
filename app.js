@@ -871,7 +871,7 @@
   // ---------- nudge ----------
   // owner 12-02: on phones the 'Not sure who to pick?' box comes quickly and stays at the bottom (I'll pick only makes it smaller)
   // owner 12-06 16:02: 'Not sure who to pick?' shows on EVERY visit (once per page load) for ~7 s, then hides itself; a click also hides it
-  function showNudge() { if (st.step === 'ring' && !st.sel && $('req').hidden) { var n = $('nudge'); if (n.hidden) { if (st.nudgeShown) return; st.nudgeShown = 1; clearTimeout(st.nudgeHide); st.nudgeHide = setTimeout(hideNudge, 7000); show('nudge', true); track('pr_nudge'); n.classList.remove('flash'); setTimeout(function () { if (!n.hidden) { n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); } }, 2000); } } }
+  function showNudge() { if (st.mode === 'co') return; /* owner 12-10: companies get no requests */ if (st.step === 'ring' && !st.sel && $('req').hidden) { var n = $('nudge'); if (n.hidden) { if (st.nudgeShown) return; st.nudgeShown = 1; clearTimeout(st.nudgeHide); st.nudgeHide = setTimeout(hideNudge, 7000); show('nudge', true); track('pr_nudge'); n.classList.remove('flash'); setTimeout(function () { if (!n.hidden) { n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); } }, 2000); } } }
   function hideNudge() { clearTimeout(st.nudgeTimer); show('nudge', false); }
   $('nudge-x').addEventListener('click', function () { hideNudge(); track('pr_nudge_pick'); });
   $('nudge').querySelector('[data-open-req]').addEventListener('click', function () { setTimeout(hideNudge, 0); });
