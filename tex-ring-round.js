@@ -82,11 +82,13 @@
   var sgeo = {}, sgeoSt = {};
   function loadStateGeo(st) { var s = String(st || '').toLowerCase(); if (!s) return Promise.resolve(); if (!sgeoSt[s]) sgeoSt[s] = fetch('https://rryehtaskbjnfbodymjj.supabase.co/storage/v1/object/public/texcontractor-media/62ac5967-72fb-4a0d-8735-322b40d8ebb2/site-geo/' + s + '.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) { Object.keys(d || {}).forEach(function (c) { sgeo[s + '|' + c] = d[c]; }); }).catch(function () {}); return sgeoSt[s]; }
   async function cityGeo(city, state) { var k = (state + '|' + city).toLowerCase(); if (k in sgeo) return sgeo[k]; if (k in geo) return geo[k]; var v = null; try { var r = await fetch('https://api.zippopotam.us/us/' + encodeURIComponent(state.toLowerCase()) + '/' + encodeURIComponent(city.toLowerCase())); if (r.ok) { var d = await r.json(), ps = (d && d.places) || []; if (ps.length) v = ps.map(function (p) { return [+p.latitude, +p.longitude]; }); } } catch (_) { return null; } geo[k] = v; sv('tc_ring_geo2', geo); return v; }
-  async function rest(path, params) { var out = []; for (var off = 0; off < 4000; off += 1000) { var q = new URLSearchParams(params); q.set('limit', '1000'); q.set('offset', String(off)); var r = await fetch(SB + '/rest/v1/' + path + '?' + q, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }); if (!r.ok) break; var rows = await r.json(); out = out.concat(rows); if (rows.length < 1000) break; } return out; }
+  async function rest(path, params) { var out = []; for (var off = 0; off < 4000; off += 1000) { var q = new URLSearchParams(params); q.set('limit', '1000'); q.set('offset', String(off)); var r = await fetch(SB + '/rest/v1/' + path + '?' + q, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }); if (!r.ok) throw new Error('load ' + r.status); var rows = await r.json(); out = out.concat(rows); if (rows.length < 1000) break; } return out; }
   async function loadState(svc, state) {
     var blocked = new Set((ld('texcontractor-blocked-providers') || []).map(String));
-    var a = rest('texcontractor_public_services', { select: 'id,owner_id,display_name,city,state,service,profile_photo_path,avail_from,avail_to,accepts_cam', is_published: 'eq.true', service: 'eq.' + svc, state: 'ilike.' + state }).catch(function () { return []; });
-    var b = rest('texcontractor_approved_imported_directory', { select: 'id,business_name,city,state,service', service: 'eq.' + svc, state: 'ilike.' + state }).catch(function () { return []; });
+    // owner 12-11: a slow/failed load must NOT look like 'no pros here' (that pulled Shreveport LA roofers into Arlington) -> retry once, then report failure
+    var get = function (path, params) { return rest(path, params).catch(function () { return new Promise(function (r) { setTimeout(r, 800); }).then(function () { return rest(path, params); }); }); };
+    var a = get('texcontractor_public_services', { select: 'id,owner_id,display_name,city,state,service,profile_photo_path,avail_from,avail_to,accepts_cam', is_published: 'eq.true', service: 'eq.' + svc, state: 'ilike.' + state });
+    var b = get('texcontractor_approved_imported_directory', { select: 'id,business_name,city,state,service', service: 'eq.' + svc, state: 'ilike.' + state }).catch(function () { return []; });
     var res = await Promise.all([a, b]), pros = [];
     res[0].forEach(function (p) { if (blocked.has(String(p.id))) return; var imp = IMPORT_OWNERS.some(function (o) { return String(p.owner_id || '').indexOf(o) === 0; }); pros.push({ kind: 's', id: p.id, name: p.display_name || 'Local pro', city: p.city || '', state: p.state || state, photo: media(p.profile_photo_path), tier: imp ? 1 : 0, cam: !!p.accepts_cam, af: p.avail_from, at: p.avail_to }); });
     res[1].forEach(function (p) { if (blocked.has(String(p.id))) return; pros.push({ kind: 'i', id: p.id, name: p.business_name || 'Local pro', city: p.city || '', state: p.state || state, photo: '', tier: 2 }); });
@@ -95,7 +97,7 @@
   async function prosFor(svc) {
     var key = svc + '|' + here.zip; if (cache[key]) return cache[key];
     var all = await loadState(svc, here.state), nb = (NEIGHBORS[here.state] || '').split(' ').filter(Boolean);
-    if (all.length < PAGE && nb.length) { var more = await Promise.all(nb.map(function (s) { return loadState(svc, s); })); more.forEach(function (m) { all = all.concat(m); }); }
+    if (all.length < PAGE && nb.length) { var more = await Promise.all(nb.map(function (s) { return loadState(svc, s).catch(function () { return []; }); })); more.forEach(function (m) { all = all.concat(m); }); }
     var cities = {}; all.forEach(function (p) { if (p.city) cities[(p.state + '|' + p.city).toLowerCase()] = [p.city, p.state]; });
     var sts = {}; all.forEach(function (p) { if (p.state) sts[String(p.state).toLowerCase()] = 1; });
     await Promise.race([Promise.all(Object.keys(sts).map(loadStateGeo)), new Promise(function (r) { setTimeout(r, 1500); })]);
@@ -169,8 +171,10 @@
     var mid = card.querySelector('.trc-mid');
     if (!st.all) {
       mid.innerHTML = '<div class="trc-box dark" style="width:auto">Finding pros near ' + esc(here.city) + '…</div>';
-      var all = []; try { all = await prosFor(svcOf(card)); } catch (_) {}
-      if (my !== st.token) return; st.all = all.filter(liveNow).concat(all.filter(function (p) { return !liveNow(p); })); st.off = 0; mid.innerHTML = '';
+      var all = [], failed = false; try { all = await prosFor(svcOf(card)); } catch (_) { failed = true; }
+      if (my !== st.token) return;
+      if (failed) { mid.innerHTML = '<div class="trc-box dark">Connection is slow. <a href="#" style="color:#facc15;font-weight:900">Tap to try again</a></div>'; mid.querySelector('a').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); mid.innerHTML = ''; activate(card); }); return; }
+      st.all = all.filter(liveNow).concat(all.filter(function (p) { return !liveNow(p); })); st.off = 0; mid.innerHTML = '';
     }
     if (!st.all.length) { mid.innerHTML = '<div class="trc-box dark">No pros listed near you yet.<br><a style="color:#facc15;font-weight:900" href="requests.html?post=1&service=' + encodeURIComponent(svcOf(card)) + '&src=ring_catalog">Post a request</a></div>'; return; }
     card.classList.add('trc-live'); draw(card); spin(card);
