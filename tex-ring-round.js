@@ -78,7 +78,10 @@
     if (c && c.zip) here = c;
     return here;
   }
-  async function cityGeo(city, state) { var k = (state + '|' + city).toLowerCase(); if (k in geo) return geo[k]; var v = null; try { var r = await fetch('https://api.zippopotam.us/us/' + encodeURIComponent(state.toLowerCase()) + '/' + encodeURIComponent(city.toLowerCase())); if (r.ok) { var d = await r.json(), ps = (d && d.places) || []; if (ps.length) v = ps.map(function (p) { return [+p.latitude, +p.longitude]; }); } } catch (_) { return null; } geo[k] = v; sv('tc_ring_geo2', geo); return v; }
+  // owner 12-11 speed: city coordinates ship with the site (/geo/<state>.json) — no outside geocoding on open
+  var sgeo = {}, sgeoSt = {};
+  function loadStateGeo(st) { var s = String(st || '').toLowerCase(); if (!s) return Promise.resolve(); if (!sgeoSt[s]) sgeoSt[s] = fetch('https://rryehtaskbjnfbodymjj.supabase.co/storage/v1/object/public/texcontractor-media/62ac5967-72fb-4a0d-8735-322b40d8ebb2/site-geo/' + s + '.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) { Object.keys(d || {}).forEach(function (c) { sgeo[s + '|' + c] = d[c]; }); }).catch(function () {}); return sgeoSt[s]; }
+  async function cityGeo(city, state) { var k = (state + '|' + city).toLowerCase(); if (k in sgeo) return sgeo[k]; if (k in geo) return geo[k]; var v = null; try { var r = await fetch('https://api.zippopotam.us/us/' + encodeURIComponent(state.toLowerCase()) + '/' + encodeURIComponent(city.toLowerCase())); if (r.ok) { var d = await r.json(), ps = (d && d.places) || []; if (ps.length) v = ps.map(function (p) { return [+p.latitude, +p.longitude]; }); } } catch (_) { return null; } geo[k] = v; sv('tc_ring_geo2', geo); return v; }
   async function rest(path, params) { var out = []; for (var off = 0; off < 4000; off += 1000) { var q = new URLSearchParams(params); q.set('limit', '1000'); q.set('offset', String(off)); var r = await fetch(SB + '/rest/v1/' + path + '?' + q, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }); if (!r.ok) break; var rows = await r.json(); out = out.concat(rows); if (rows.length < 1000) break; } return out; }
   async function loadState(svc, state) {
     var blocked = new Set((ld('texcontractor-blocked-providers') || []).map(String));
@@ -94,10 +97,12 @@
     var all = await loadState(svc, here.state), nb = (NEIGHBORS[here.state] || '').split(' ').filter(Boolean);
     if (all.length < PAGE && nb.length) { var more = await Promise.all(nb.map(function (s) { return loadState(svc, s); })); more.forEach(function (m) { all = all.concat(m); }); }
     var cities = {}; all.forEach(function (p) { if (p.city) cities[(p.state + '|' + p.city).toLowerCase()] = [p.city, p.state]; });
-    var keys = Object.keys(cities), i = 0, work = async function () { while (i < keys.length) { var k = keys[i++]; await cityGeo(cities[k][0], cities[k][1]); } };
-    await Promise.race([Promise.all([work(), work(), work(), work(), work(), work()]), new Promise(function (r) { setTimeout(r, 2500); })]);
+    var sts = {}; all.forEach(function (p) { if (p.state) sts[String(p.state).toLowerCase()] = 1; });
+    await Promise.race([Promise.all(Object.keys(sts).map(loadStateGeo)), new Promise(function (r) { setTimeout(r, 1500); })]);
+    var keys = Object.keys(cities).filter(function (k) { return !(k in sgeo) && !(k in geo); }), i = 0, work = async function () { while (i < keys.length) { var k = keys[i++]; await cityGeo(cities[k][0], cities[k][1]); } };
+    if (keys.length) await Promise.race([Promise.all([work(), work(), work(), work(), work(), work()]), new Promise(function (r) { setTimeout(r, 1200); })]);
     // a city name can exist twice in one state (Mansfield / Port Mansfield): use the closest one, never the average
-    all.forEach(function (p) { var g = geo[(p.state + '|' + p.city).toLowerCase()]; p.mi = g && g.length ? Math.min.apply(null, g.map(function (q) { return miles(here.lat, here.lng, q[0], q[1]); })) : (p.city.toLowerCase() === String(here.city).toLowerCase() ? 3 : 150); });
+    all.forEach(function (p) { var gk = (p.state + '|' + p.city).toLowerCase(), g = sgeo[gk] || geo[gk]; p.mi = g && g.length ? Math.min.apply(null, g.map(function (q) { return miles(here.lat, here.lng, q[0], q[1]); })) : (p.city.toLowerCase() === String(here.city).toLowerCase() ? 3 : 150); });
     var band = function (m) { return m <= 15 ? 0 : m <= 30 ? 1 : m <= 60 ? 2 : m <= 120 ? 3 : 4; };
     all.sort(function (x, y) { return band(x.mi) - band(y.mi) || x.tier - y.tier || x.mi - y.mi; });
     cache[key] = all; return all;
