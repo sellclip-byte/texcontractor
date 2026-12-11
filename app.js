@@ -469,8 +469,16 @@
     return out;
   }
   var geoCache = load('prosring_geo2', true) || {};
+  // owner 12-11 speed: city coordinates ship with the site (/geo/<state>.json) so "Go" needs no outside geocoding
+  var staticGeo = {}, geoStates = {};
+  function loadStateGeo(state) {
+    var s = String(state || '').toLowerCase(); if (!s) return Promise.resolve();
+    if (!geoStates[s]) geoStates[s] = fetch('https://rryehtaskbjnfbodymjj.supabase.co/storage/v1/object/public/texcontractor-media/62ac5967-72fb-4a0d-8735-322b40d8ebb2/site-geo/' + s + '.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) { Object.keys(d || {}).forEach(function (c) { staticGeo[s + '|' + c] = d[c]; }); }).catch(function () {});
+    return geoStates[s];
+  }
   async function cityGeo(city, state) {
     var k = (state + '|' + city).toLowerCase();
+    if (k in staticGeo) return staticGeo[k];
     if (k in geoCache) return geoCache[k];
     var v = null;
     try {
@@ -517,12 +525,14 @@
   async function withDistance(pros) {
     // distance: geocode each pro city (cached), max ~2.5 s
     var cities = {}; pros.forEach(function (p) { var k = (p.state + '|' + p.city).toLowerCase(); if (p.city) cities[k] = [p.city, p.state]; });
-    var keys = Object.keys(cities), i = 0;
+    var sts = {}; pros.forEach(function (p) { if (p.state) sts[String(p.state).toLowerCase()] = 1; });
+    await Promise.race([Promise.all(Object.keys(sts).map(loadStateGeo)), sleep(1500)]);
+    var keys = Object.keys(cities).filter(function (k) { return !(k in staticGeo) && !(k in geoCache); }), i = 0;
     var worker = async function () { while (i < keys.length) { var k = keys[i++]; await cityGeo(cities[k][0], cities[k][1]); } };
-    await Promise.race([Promise.all([worker(), worker(), worker(), worker(), worker(), worker(), worker(), worker()]), sleep(2500)]);
+    if (keys.length) await Promise.race([Promise.all([worker(), worker(), worker(), worker(), worker(), worker(), worker(), worker()]), sleep(1200)]);
     var myCity = st.city.toLowerCase();
     pros.forEach(function (p) {
-      var g = geoCache[(p.state + '|' + p.city).toLowerCase()];
+      var gk = (p.state + '|' + p.city).toLowerCase(), g = staticGeo[gk] || geoCache[gk];
       p.mi = g && g.length ? Math.min.apply(null, g.map(function (q) { return miles(st.lat, st.lng, q[0], q[1]); })) : (p.city.toLowerCase() === myCity ? 3 : 120);
     });
     // nearest first; inside the same distance band: self-signed → verified ads → directory
@@ -1289,7 +1299,7 @@
   function rqFilter() {
     var z = RQ.zip;
     if (!z) { RQ.shown = RQ.list.slice(); return; }
-    RQ.shown = RQ.list.filter(function (q) { var g = geoCache[(q.state + '|' + q.city).toLowerCase()]; if (!g || !g.length) return q.state === z.state; return Math.min.apply(null, g.map(function (p) { return miles(z.lat, z.lng, p[0], p[1]); })) <= 75; });
+    RQ.shown = RQ.list.filter(function (q) { var gk = (q.state + "|" + q.city).toLowerCase(), g = staticGeo[gk] || geoCache[gk]; if (!g || !g.length) return q.state === z.state; return Math.min.apply(null, g.map(function (p) { return miles(z.lat, z.lng, p[0], p[1]); })) <= 75; });
   }
   function rqHome() {
     RQ.sel = null; show('rq-one', false); show('rq-home', true); stage.classList.remove('paused'); $('core').classList.remove('rqbig');
@@ -1349,7 +1359,8 @@
     var v = null; try { v = await zipLookup(z); } catch (_) {}
     if (!v) { area.className = 'area bad'; area.textContent = 'We could not find this ZIP code.'; return; }
     area.className = 'area'; area.textContent = '📍 ' + v.city + ', ' + v.state; store('prosring_zip', z);
-    RQ.zip = v; await Promise.race([Promise.all(RQ.list.map(function (q) { return cityGeo(q.city, q.state); })), sleep(2500)]);
+    RQ.zip = v; var rsts = {}; RQ.list.forEach(function (q) { if (q.state) rsts[String(q.state).toLowerCase()] = 1; }); await Promise.race([Promise.all(Object.keys(rsts).map(loadStateGeo)), sleep(1500)]);
+    await Promise.race([Promise.all(RQ.list.map(function (q) { return cityGeo(q.city, q.state); })), sleep(1200)]);
     rqFilter(); rqPlace(); rqHome();
   }
   $('rq-near').addEventListener('click', rqNear);
