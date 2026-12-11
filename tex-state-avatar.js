@@ -73,7 +73,7 @@
         flag.src = 'state-flags/' + code.toLowerCase() + '.svg';
         reveal(flag);
         element.appendChild(flag);
-        element.title = names[code] + ' flag';
+        element.title = String(options.name || '').trim(); // owner 12-11: hover shows the pro's name, not 'Texas flag'
       }
       const label = document.createElement('span');
       label.className = 'state-avatar-initials';

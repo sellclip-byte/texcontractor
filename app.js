@@ -670,6 +670,7 @@
       var b = p.el;
       if (!b || animate) {
         b = document.createElement('button'); b.type = 'button'; b.className = 'pro' + (liveNow(p) ? ' live' : '') + (p.tier === 0 ? ' ring' : '');
+        b.title = p.name + (p.city ? ' · ' + p.city : '');
         b.setAttribute('aria-label', p.name + ', ' + p.city + (p.mi < 200 ? ', about ' + Math.max(1, Math.round(p.mi)) + ' miles' : ''));
         b.style.animationDelay = (0.15 + i * 0.05) + 's';
         var c = document.createElement('span'); c.className = 'counter';
