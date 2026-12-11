@@ -828,8 +828,8 @@ body.pgrid .pg-sub .pg-tr{display:block}
 .rate-ok[hidden]{display:none}
 
 /* owner 12-11: signed-up pros get a spinning neon ring (option B: blue + cyan + light green), like TexContractor */
-.pro.ring .counter{position:relative}
-.pro.ring .counter:before{content:"";position:absolute;inset:calc(var(--sz)*-.13);border-radius:50%;pointer-events:none;z-index:0;background:conic-gradient(#1d4ed8,#22d3ee,#7dffa0,#22d3ee,#1d4ed8,#22d3ee,#7dffa0,#22d3ee,#1d4ed8);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - max(4px,var(--sz)*.085)),#000 calc(100% - max(4px,var(--sz)*.085) + 1px));mask:radial-gradient(farthest-side,transparent calc(100% - max(4px,var(--sz)*.085)),#000 calc(100% - max(4px,var(--sz)*.085) + 1px));filter:drop-shadow(0 0 5px #7dffa0) drop-shadow(0 0 9px #22d3ee);animation:prNeon 3.2s linear infinite}
+.pro.ring .counter,.pro.roam .counter{position:relative}
+.pro.ring .counter:before,.pro.roam .counter:before{content:"";position:absolute;inset:calc(var(--sz)*-.13);border-radius:50%;pointer-events:none;z-index:0;background:conic-gradient(#1d4ed8,#22d3ee,#7dffa0,#22d3ee,#1d4ed8,#22d3ee,#7dffa0,#22d3ee,#1d4ed8);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - max(4px,var(--sz)*.085)),#000 calc(100% - max(4px,var(--sz)*.085) + 1px));mask:radial-gradient(farthest-side,transparent calc(100% - max(4px,var(--sz)*.085)),#000 calc(100% - max(4px,var(--sz)*.085) + 1px));filter:drop-shadow(0 0 5px #7dffa0) drop-shadow(0 0 9px #22d3ee);animation:prNeon 3.2s linear infinite}
 .pro.ring .avatar{position:relative;z-index:1}
 .pro.ring .badge,.pro.ring .cam-bd,.pro.ring .ct-bd{z-index:2}
 @keyframes prNeon{to{transform:rotate(360deg)}}
@@ -845,3 +845,8 @@ body.pgrid .pg-sub .pg-tr{display:block}
 @keyframes prTag{0%{opacity:0;transform:translateY(-50%) scale(.6)}9%{opacity:1;transform:translateY(-50%) scale(1.06)}14%{transform:translateY(-50%) scale(1)}90%{opacity:1;transform:translateY(-50%) scale(1)}100%{opacity:0;transform:translateY(-50%) scale(.85)}}
 @media (max-width:640px){.pro .pr-tag{font-size:11px;padding:4px 8px 4px 7px;left:calc(100% + 6px)}.pro.lft .pr-tag{right:calc(100% + 6px)}}
 .pro.tagged{z-index:8}
+
+/* owner 12-11: roaming neon ring (moves between other pros every 7-9 s) */
+.pro.roam .avatar{position:relative;z-index:1}
+.pro.roam .counter:before{animation:prNeon 3.2s linear infinite,prRoamIn .6s ease-out}
+@keyframes prRoamIn{from{opacity:0;transform:scale(1.35)}to{opacity:1}}

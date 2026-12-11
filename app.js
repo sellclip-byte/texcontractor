@@ -691,7 +691,19 @@
       b.classList.toggle('lft', x < S / 2);
     });
     if (animate) popTags(list);
+    roamStart();
   }
+  // owner 12-11: a second neon ring hops from one other (not signed-up) pro to the next every 7-9 s, like live activity; signed-up pros keep their own ring
+  var roamT = null, roamEl = null;
+  function roamStep() {
+    clearTimeout(roamT);
+    var orbit = $('orbit'); if (!orbit) return;
+    var pool = [].slice.call(orbit.querySelectorAll('.pro:not(.ring):not(.co)'));
+    if (roamEl) roamEl.classList.remove('roam');
+    if (pool.length) { var pick = pool[Math.floor(Math.random() * pool.length)]; if (pick === roamEl && pool.length > 1) pick = pool[(pool.indexOf(pick) + 1) % pool.length]; pick.classList.add('roam'); roamEl = pick; }
+    roamT = setTimeout(roamStep, 7000 + Math.random() * 2000);
+  }
+  function roamStart() { clearTimeout(roamT); roamT = setTimeout(roamStep, 1800); }
   // owner 12-11: once per ring, a tag pops next to signed-up pros ("Talk directly") and the top 2-3 rated companies ("Top rated 4.9"),
   // stays for one full turn of the neon ring (3.2s), then hides. No "recommended" (we don't vet pros).
   function popTags(list) {
