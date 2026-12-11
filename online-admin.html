@@ -35,10 +35,10 @@ const rpc=async(n,b)=>{const r=await fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',h
 try{me=await TexAuth.getUser();if(!me)throw Error('Please sign in first.');H={apikey:KEY,Authorization:'Bearer '+(await TexAuth.getAccessToken()),'Content-Type':'application/json'};
  if(!(await rpc('texcontractor_is_admin')))throw Error('Administrator access required.');}catch(e){list.textContent='';msg.style.color='#991b1b';msg.textContent=e.message;return}
 const T={
- welcome:{l:'👋 Welcome',pro:true,t:n=>`👋 Welcome to TexContractor, ${n}! Your free profile is live. Share your card with customers: open your profile and tap Share. Questions? Call us (817) 344-0807.\n👋 ¡Bienvenido a TexContractor! Tu perfil gratis ya está publicado. Comparte tu tarjeta con tus clientes. — TexContractor Team`},
+ welcome:{l:'👋 Welcome',pro:true,t:n=>`👋 Welcome to TexContractor, ${n}! Your free profile is live. Share your card with customers: open your profile and tap Share.\n👋 ¡Bienvenido a TexContractor! Tu perfil gratis ya está publicado. Comparte tu tarjeta con tus clientes. — TexContractor Team`},
  card:{l:'🪪 Your card',pro:true,t:n=>`🪪 ${n}, don't forget your card: open your profile and tap Share to send it to your customers and friends. More shares = more customers.\n🪪 No olvides tu tarjeta: abre tu perfil y toca Compartir. — TexContractor Team`},
  photos:{l:'📷 Add photos',pro:true,t:n=>`📷 ${n}, customers choose pros with real photos. Add photos of your work here: texcontractor.com/my-photos.html\n📷 Agrega fotos de tu trabajo: los clientes eligen técnicos con fotos reales. — TexContractor Team`},
- cwelcome:{l:'👋 Welcome',pro:false,t:n=>`👋 Welcome to TexContractor! Need something fixed? Post your request with a photo and local pros send you offers. Questions? Call us (817) 344-0807.\n👋 ¡Bienvenido a TexContractor! Publica lo que necesitas y técnicos cerca de ti te mandan ofertas. — TexContractor Team`}
+ cwelcome:{l:'👋 Welcome',pro:false,t:n=>`👋 Welcome to TexContractor! Need something fixed? Post your request with a photo and local pros send you offers.\n👋 ¡Bienvenido a TexContractor! Publica lo que necesitas y técnicos cerca de ti te mandan ofertas. — TexContractor Team`}
 };
 const kindOf=k=>k==='cwelcome'?'welcome':k;
 const ago=d=>{const s=(Date.now()-new Date(d))/1000;return s<90?'now':s<3600?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago'};
