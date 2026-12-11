@@ -844,3 +844,4 @@ body.pgrid .pg-sub .pg-tr{display:block}
 .pro .pr-tag.tr b{color:#f59e0b}
 @keyframes prTag{0%{opacity:0;transform:translateY(-50%) scale(.6)}9%{opacity:1;transform:translateY(-50%) scale(1.06)}14%{transform:translateY(-50%) scale(1)}90%{opacity:1;transform:translateY(-50%) scale(1)}100%{opacity:0;transform:translateY(-50%) scale(.85)}}
 @media (max-width:640px){.pro .pr-tag{font-size:11px;padding:4px 8px 4px 7px;left:calc(100% + 6px)}.pro.lft .pr-tag{right:calc(100% + 6px)}}
+.pro.tagged{z-index:8}
