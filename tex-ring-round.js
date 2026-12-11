@@ -40,7 +40,7 @@
     '@keyframes trcIn{to{opacity:1}}' +
     // Owner 12-11: registered pros = two-color neon ring (blue + cyan, like ProsRing) spinning slowly, instead of the green live pulse
     '.trc-av.trc-on{opacity:1;width:54px;height:54px;margin:-27px 0 0 -27px;z-index:4;border:3px solid #fff;animation:none;box-shadow:0 4px 12px rgba(0,0,0,.28)}' +
-    '.trc-av.trc-roam{z-index:3}.trc-av.trc-roam:before{content:"";position:absolute;inset:-8px;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,#2563eb,#22d3ee,#2563eb,#22d3ee,#2563eb);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));filter:drop-shadow(0 0 4px #22d3ee) drop-shadow(0 0 7px #2563eb);animation:trcSpin 3.2s linear infinite,trcRoamIn .6s ease-out}@keyframes trcRoamIn{from{opacity:0}to{opacity:1}}' +
+    '.trc-av.trc-roam{z-index:3}.trc-av.trc-roam:before{content:"";position:absolute;inset:-8px;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,#f59e0b,#fde047,#f97316,#fde047,#f59e0b);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));filter:drop-shadow(0 0 4px #fde047) drop-shadow(0 0 7px #f97316);animation:trcSpin 2.4s linear infinite,trcRoamIn .6s ease-out}@keyframes trcRoamIn{from{opacity:0}to{opacity:1}}' +
     '.trc-av.trc-on:before{content:"";position:absolute;inset:-8px;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,#2563eb,#22d3ee,#2563eb,#22d3ee,#2563eb);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));filter:drop-shadow(0 0 4px #22d3ee) drop-shadow(0 0 7px #2563eb);animation:trcSpin 3.2s linear infinite}@keyframes trcSpin{to{transform:rotate(360deg)}}' +
     '.trc-av:hover,.trc-av.sel{transform:scale(1.35);z-index:5;border-color:#facc15}' +
     '.trc-mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:6px;z-index:4}' +
@@ -281,14 +281,19 @@
     need('tex-state-avatar.js?v=20261129lazy', function () { return window.TexStateAvatar; });
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     document.documentElement.classList.add('trc-on');
-    // owner 12-11: in every catalog ring a second blue neon ring hops between the other pros every 7-9 s (like live); signed-up pros keep theirs
+    // owner 12-11: in every catalog ring a gold/orange neon ring visits 6 other pros: ~4.5 s on each, next every 8-10 s, then stops; signed-up pros keep their blue ring
     (function roam() {
       document.querySelectorAll('.trc-orbit').forEach(function (o) {
-        var now = Date.now(); if (+(o.dataset.roamAt || 0) > now) return;
-        o.dataset.roamAt = String(now + 7000 + Math.random() * 2000);
-        var old = o.querySelector('.trc-av.trc-roam'); if (old) old.classList.remove('trc-roam');
-        var pool = [].slice.call(o.querySelectorAll('.trc-av:not(.trc-on)')).filter(function (a) { return a !== old; });
-        if (pool.length) pool[Math.floor(Math.random() * pool.length)].classList.add('trc-roam');
+        var now = Date.now(), n = +(o.dataset.roamN || 0);
+        if (!o.querySelector('.trc-av')) return;
+        if (!o.dataset.roamAt) { o.dataset.roamAt = String(now + 1500 + Math.random() * 4000); return; }
+        if (n >= 6 || +o.dataset.roamAt > now) return;
+        o.dataset.roamAt = String(now + 8000 + Math.random() * 2000); o.dataset.roamN = String(n + 1);
+        var last = o.querySelector('.trc-av.trc-roam'); if (last) last.classList.remove('trc-roam');
+        var pool = [].slice.call(o.querySelectorAll('.trc-av:not(.trc-on)')).filter(function (a) { return a !== last && a.dataset.roamed !== '1'; });
+        if (!pool.length) return;
+        var pick = pool[Math.floor(Math.random() * pool.length)]; pick.classList.add('trc-roam'); pick.dataset.roamed = '1';
+        setTimeout(function () { pick.classList.remove('trc-roam'); }, 4500);
       });
       setTimeout(roam, 1000);
     })();
