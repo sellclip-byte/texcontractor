@@ -845,7 +845,7 @@
   function ctKey(p) { return p.kind + ':' + p.id; }
   function ctMark(p, how) {
     var prev = CT[ctKey(p)]; if (how === 'seen' && prev && prev.h !== 'seen') return; // a text/call mark stays
-    CT[ctKey(p)] = { h: how, t: Date.now() }; try { localStorage.setItem('pr_ct', JSON.stringify(CT)); } catch (_) {}
+    CT[ctKey(p)] = { h: how, t: Date.now(), n: String(p.name || '').slice(0, 40), sv: String(LABEL[p.service] || p.service || '').slice(0, 40) }; try { localStorage.setItem('pr_ct', JSON.stringify(CT)); } catch (_) {}
     if (p.el) ctDecor(p.el, p); ctLine(p);
   }
   function ctDecor(b, p) {
@@ -1147,7 +1147,7 @@
 
   // ---------- profile ----------
   function closeProf() { show('prof', false); $('prof-btn').setAttribute('aria-expanded', 'false'); }
-  $('prof-btn').addEventListener('click', function (e) { e.stopPropagation(); var open = $('prof').hidden; show('prof', open); this.setAttribute('aria-expanded', String(open)); if (open) { renderProfile(); loadMyRequests(); } });
+  $('prof-btn').addEventListener('click', function (e) { e.stopPropagation(); var open = $('prof').hidden; show('prof', open); this.setAttribute('aria-expanded', String(open)); if (open) { renderProfile(); loadMyRequests(); loadMyRatings(); } });
   document.addEventListener('click', function (e) { if (!$('prof').hidden && !e.target.closest('#prof,#prof-btn')) closeProf(); });
   function renderProfile() {
     var u = session && session.user, md = (u && u.user_metadata) || {};
@@ -1165,6 +1165,27 @@
     } else $('prof-hello').textContent = 'My profile';
     $('prof-photo').innerHTML = pic ? '<img alt="My photo" src="' + esc(pic) + '">' : '<span>Add photo</span>';
     $('prof-pic').innerHTML = pic ? '<img alt="" src="' + esc(pic) + '">' : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+  }
+  // owner 12-10 19:54: signed-in customers rate the pros they texted/called (from their profile)
+  async function loadMyRatings() {
+    var box = $('my-rate-list'); if (!box) return;
+    var list = Object.keys(CT).filter(function (k) { return CT[k] && CT[k].h !== 'seen' && CT[k].n; }).sort(function (a, b) { return CT[b].t - CT[a].t; }).slice(0, 8);
+    show('my-rate', !!(session && list.length)); if (!session || !list.length) { box.innerHTML = ''; return; }
+    var mine = {}; try { (await rpc('prosring_my_ratings', {}, true) || []).forEach(function (r) { mine[r.listing_id] = r; }); } catch (_) {}
+    box.innerHTML = '';
+    list.forEach(function (k) {
+      var c = CT[k], kind = k.split(':')[0], id = k.slice(kind.length + 1), r = mine[id] || {};
+      var row = document.createElement('div'); row.className = 'rate-row';
+      row.innerHTML = '<p class="rate-n"></p><p class="rate-s"></p><div class="rate-stars"></div><div class="rate-rep"><span>Did they reply?</span><button type="button" data-v="1">Yes</button><button type="button" data-v="0">No</button></div><p class="rate-ok" hidden>Thanks!</p>';
+      row.querySelector('.rate-n').textContent = c.n; row.querySelector('.rate-s').textContent = c.sv || '';
+      var st = r.stars || 0, rep = (r.replied === true) ? 1 : (r.replied === false ? 0 : -1);
+      var sw = row.querySelector('.rate-stars');
+      function paint() { sw.querySelectorAll('button').forEach(function (b, i) { b.classList.toggle('on', i < st); }); row.querySelectorAll('.rate-rep button').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-v') === rep); }); }
+      async function save() { if (!st) return; try { await rpc('prosring_rate_pro', { p_id: id, p_kind: kind, p_stars: st, p_replied: rep < 0 ? null : !!rep }, true); var ok = row.querySelector('.rate-ok'); ok.hidden = false; setTimeout(function () { ok.hidden = true; }, 1800); track('pr_rate', { stars: st }); } catch (_) {} }
+      for (var i = 1; i <= 5; i++) (function (n) { var b = document.createElement('button'); b.type = 'button'; b.textContent = '★'; b.setAttribute('aria-label', n + ' stars'); b.addEventListener('click', function (e) { e.stopPropagation(); st = n; paint(); save(); }); sw.appendChild(b); })(i);
+      row.querySelectorAll('.rate-rep button').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); rep = +b.getAttribute('data-v'); paint(); save(); }); });
+      paint(); box.appendChild(row);
+    });
   }
   async function loadMyRequests() {
     var box = $('my-req-list');

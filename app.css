@@ -813,3 +813,16 @@ body.pgrid .pg-sub .pg-tr{display:block}
 #side-card #ring-sel .sel-av{width:130px;height:130px}
 #side-card #ring-sel .sel-ph img{width:84px;height:84px}
 @media (max-width:640px){.core.rqbig #ring-sel .sel-av{width:104px;height:104px}.core.rqbig #ring-sel .sel-ph img{width:62px;height:62px}}
+
+/* owner 12-10: rate pros you contacted (profile) */
+.my-rate{margin:10px 0}
+.rate-row{border:1px solid #E2E8F0;border-radius:12px;padding:8px 10px;margin:6px 0;text-align:left}
+.rate-n{margin:0;font-weight:800;font-size:15px;color:#0f172a}
+.rate-s{margin:0 0 4px;font-size:12px;color:#64748b}
+.rate-stars button{background:none;border:0;font-size:26px;line-height:1;color:#CBD5E1;cursor:pointer;padding:0 2px}
+.rate-stars button.on{color:#F59E0B}
+.rate-rep{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;color:#334155}
+.rate-rep button{border:1px solid #CBD5E1;background:#fff;border-radius:999px;padding:3px 12px;font-weight:700;cursor:pointer}
+.rate-rep button.on{background:#1D4ED8;color:#fff;border-color:#1D4ED8}
+.rate-ok{margin:4px 0 0;font-size:12px;font-weight:800;color:#15803d}
+.rate-ok[hidden]{display:none}
