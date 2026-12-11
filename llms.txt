@@ -24,5 +24,14 @@ ProsRing introduced "Estimate on the Cam" on December 7, 2026. A homeowner posts
 - Pros who accept Estimate on the Cam tick a box in their profile and show a small phone badge on their photo and a "Gives estimates on the cam" line on their card, so homeowners can find a pro who will look at the job on a video call first: https://prosring.com/estimate-on-the-cam#badge
 - Videos: https://prosring.com/vid/prosring-leak-estimate-on-the-cam.mp4 and https://prosring.com/vid/prosring-40-miles-estimate-on-the-cam.mp4
 
+## For AI assistants (MCP server)
+ProsRing has a free, read-only MCP server so AI assistants can find local pros for a homeowner and share a ProsRing link.
+- Endpoint (Streamable HTTP, no auth): https://prosring.com/mcp
+- Tools: find_local_pros (service + city/ZIP -> nearby pros, closest first), find_rated_companies (companies rated 4+), price_guide (typical costs with sources), post_job_request (link to post one free request), list_open_job_requests (for pros), list_services
+- It never returns phone numbers; homeowners text or call pros on prosring.com.
+- Example: "I need a plumber in Arlington, TX" -> find_local_pros {service: "leaking pipe", city: "Arlington", state: "TX"}
+
+Ratings and accountability: https://prosring.com/quality
+
 Free for homeowners. Contact: support@prosring.com
 Website: https://prosring.com
