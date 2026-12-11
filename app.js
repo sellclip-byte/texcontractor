@@ -694,16 +694,18 @@
     roamStart();
   }
   // owner 12-11: a second neon ring hops from one other (not signed-up) pro to the next every 7-9 s, like live activity; signed-up pros keep their own ring
-  var roamT = null, roamEl = null;
+  // owner 12-11: gold/orange neon ring visits 6 random other pros: stays ~4.5 s on each, next one every 8-10 s, then stops (signed-up pros keep their blue ring)
+  var roamT = null, roamOff = null, roamEl = null, roamN = 0;
   function roamStep() {
-    clearTimeout(roamT);
-    var orbit = $('orbit'); if (!orbit) return;
-    var pool = [].slice.call(orbit.querySelectorAll('.pro:not(.ring):not(.co)'));
-    if (roamEl) roamEl.classList.remove('roam');
-    if (pool.length) { var pick = pool[Math.floor(Math.random() * pool.length)]; if (pick === roamEl && pool.length > 1) pick = pool[(pool.indexOf(pick) + 1) % pool.length]; pick.classList.add('roam'); roamEl = pick; }
-    roamT = setTimeout(roamStep, 7000 + Math.random() * 2000);
+    clearTimeout(roamT); clearTimeout(roamOff);
+    var orbit = $('orbit'); if (!orbit || roamN >= 6) return;
+    var pool = [].slice.call(orbit.querySelectorAll('.pro:not(.ring):not(.co)')).filter(function (x) { return x !== roamEl; });
+    if (!pool.length) return;
+    roamEl = pool[Math.floor(Math.random() * pool.length)]; roamEl.classList.add('roam'); roamN++;
+    var el = roamEl; roamOff = setTimeout(function () { el.classList.remove('roam'); }, 4500);
+    roamT = setTimeout(roamStep, 8000 + Math.random() * 2000);
   }
-  function roamStart() { clearTimeout(roamT); roamT = setTimeout(roamStep, 1800); }
+  function roamStart() { clearTimeout(roamT); clearTimeout(roamOff); if (roamEl) roamEl.classList.remove('roam'); roamN = 0; roamT = setTimeout(roamStep, 2500); }
   // owner 12-11: once per ring, a tag pops next to signed-up pros ("Talk directly") and the top 2-3 rated companies ("Top rated 4.9"),
   // stays for one full turn of the neon ring (3.2s), then hides. No "recommended" (we don't vet pros).
   function popTags(list) {
