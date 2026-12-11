@@ -459,6 +459,8 @@
   });
 
   // ---------- 3. ring of real pros ----------
+  // owner 12-11: a slow/failed first load must not look like 'no pros' (that pulls in far neighbor states) -> retry twice
+  function fetchRetry(path, params) { return fetchAll(path, params).catch(function () { return new Promise(function (r) { setTimeout(r, 700); }).then(function () { return fetchAll(path, params); }); }).catch(function () { return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return fetchAll(path, params); }); }); }
   async function fetchAll(path, params) {
     var out = [];
     for (var off = 0; off < 5000; off += 1000) {
@@ -498,7 +500,7 @@
   var NEIGHBORS = {AL:'FL GA MS TN',AZ:'CA NV UT NM CO',AR:'LA MS TN MO OK TX',CA:'OR NV AZ',CO:'WY NE KS OK NM AZ UT',CT:'NY MA RI',DE:'MD PA NJ',DC:'MD VA',FL:'AL GA',GA:'FL AL TN NC SC',ID:'WA OR NV UT WY MT',IL:'WI IA MO KY IN',IN:'IL MI OH KY',IA:'MN WI IL MO NE SD',KS:'NE MO OK CO',KY:'IL IN OH WV VA TN MO',LA:'TX AR MS',ME:'NH',MD:'VA WV PA DE DC',MA:'RI CT NY VT NH',MI:'WI IN OH',MN:'ND SD IA WI',MS:'LA AR TN AL',MO:'IA IL KY TN AR OK KS NE',MT:'ID WY SD ND',NE:'SD IA MO KS CO WY',NV:'CA OR ID UT AZ',NH:'ME MA VT',NJ:'NY PA DE',NM:'AZ UT CO OK TX',NY:'PA NJ CT MA VT',NC:'VA TN GA SC',ND:'MN SD MT',OH:'PA WV KY IN MI',OK:'KS MO AR TX NM CO',OR:'WA ID NV CA',PA:'NY NJ DE MD WV OH',RI:'CT MA',SC:'NC GA',SD:'ND MN IA NE WY MT',TN:'KY VA NC GA AL MS AR MO',TX:'NM OK AR LA',UT:'ID WY CO NM AZ NV',VT:'NY NH MA',VA:'MD DC WV KY TN NC',WA:'ID OR',WV:'OH PA MD VA KY',WI:'MN IA IL MI',WY:'MT SD NE CO UT ID'};
   // owner 12-09: companies = rated 4+ only (owner 12-10), their public office number, call only
   async function loadCompanies(state) {
-    var rows = await fetchAll('texcontractor_public_services', { select: 'id,display_name,city,state,service,rating,logo_url,company_phone,company_address', is_published: 'eq.true', account_type: 'eq.company', rating: 'gte.4', service: 'eq.' + st.service, state: 'ilike.' + state, order: 'rating.desc' }).catch(function () { return []; });
+    var rows = await fetchRetry('texcontractor_public_services', { select: 'id,display_name,city,state,service,rating,logo_url,company_phone,company_address', is_published: 'eq.true', account_type: 'eq.company', rating: 'gte.4', service: 'eq.' + st.service, state: 'ilike.' + state, order: 'rating.desc' }).catch(function () { return []; });
     var blocked = new Set((load('texcontractor-blocked-providers', true) || []).map(String));
     var pros = rows.filter(function (p) { return p.company_phone && !blocked.has(String(p.id)); }).map(function (p) { return { kind: 'c', co: true, id: p.id, name: p.display_name || 'Local company', city: p.city || '', state: p.state || state, service: p.service, photo: '', logo: p.logo_url || '', rate: +p.rating, tel: String(p.company_phone), addr: p.company_address || '', tier: 1, es: false, about: '', work: [] }; });
     return withDistance(pros);
@@ -506,7 +508,7 @@
   async function loadPros(state) {
     var svc = st.service;
     if (st.mode === 'co') return loadCompanies(state);
-    var a = fetchAll('texcontractor_public_services', { select: 'id,owner_id,display_name,years,city,state,service,about,profile_photo_path,work_photo_paths,speaks_spanish,accepts_cam,avail_from,avail_to', is_published: 'eq.true', account_type: 'eq.independent', service: 'eq.' + svc, state: 'ilike.' + state, order: 'created_at.desc' }).catch(function () { return []; });
+    var a = fetchRetry('texcontractor_public_services', { select: 'id,owner_id,display_name,years,city,state,service,about,profile_photo_path,work_photo_paths,speaks_spanish,accepts_cam,avail_from,avail_to', is_published: 'eq.true', account_type: 'eq.independent', service: 'eq.' + svc, state: 'ilike.' + state, order: 'created_at.desc' }).catch(function () { return []; });
     var b = fetchAll('texcontractor_approved_imported_directory', { select: 'id,business_name,city,state,service,speaks_spanish', service: 'eq.' + svc, state: 'ilike.' + state, order: 'id.asc' }).catch(function () { return []; });
     var res = await Promise.all([a, b]);
     var blocked = new Set((load('texcontractor-blocked-providers', true) || []).map(String));
