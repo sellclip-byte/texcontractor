@@ -781,27 +781,45 @@
   var DEV = (function () { try { var v = localStorage.getItem('pr_dev'); if (!v) { v = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('pr_dev', v); } return v; } catch (_) { return 'd' + SID; } })();
   var repDone = {}; try { repDone = JSON.parse(localStorage.getItem('pr_rep') || '{}') || {}; } catch (_) {}
   function repClose() { show('rep-sheet', false); }
+  var repReason = '';
+  function repUI(done) {
+    document.querySelectorAll('#rep-sheet .rep-opt').forEach(function (x) { x.hidden = !!done; x.disabled = false; x.classList.remove('on'); });
+    show('rep-blk-l', !done); show('rep-send', !done); $('rep-blk').checked = false; $('rep-send').disabled = true; repReason = '';
+  }
   if ($('sel-rep')) $('sel-rep').addEventListener('click', function (e) {
     e.stopPropagation(); var p = st.sel; if (!p) return;
-    var done = repDone[p.kind + ':' + p.id];
-    document.querySelectorAll('#rep-sheet .rep-opt').forEach(function (b) { b.hidden = !!done; b.disabled = false; });
+    var done = repDone[p.kind + ':' + p.id]; repUI(done);
     var m = $('rep-msg'); m.textContent = done ? 'You already reported this pro. Thank you.' : ''; m.hidden = !done;
     $('rep-x').textContent = done ? 'Close' : 'Cancel';
     show('rep-sheet', true); track('pr_report_open', {});
   });
   if ($('rep-x')) $('rep-x').addEventListener('click', function (e) { e.stopPropagation(); repClose(); });
   if ($('rep-sheet')) $('rep-sheet').addEventListener('click', function (e) { e.stopPropagation(); if (e.target === this) repClose(); });
+  // owner 12-10 19:16: pick a reason (and/or block) -> then a clear "Send report" button
   document.querySelectorAll('#rep-sheet .rep-opt').forEach(function (b) {
-    b.addEventListener('click', async function (e) {
-      e.stopPropagation(); var p = st.sel; if (!p) return;
-      document.querySelectorAll('#rep-sheet .rep-opt').forEach(function (x) { x.disabled = true; });
-      var m = $('rep-msg');
-      try { await rpc('prosring_report_pro', { p_id: String(p.id), p_kind: p.kind, p_reason: b.getAttribute('data-r'), p_dev: DEV }, false); } catch (_) {}
-      repDone[p.kind + ':' + p.id] = 1; try { localStorage.setItem('pr_rep', JSON.stringify(repDone)); } catch (_) {}
-      track('pr_report', { reason: b.getAttribute('data-r') });
-      document.querySelectorAll('#rep-sheet .rep-opt').forEach(function (x) { x.hidden = true; });
-      m.textContent = "Thanks, we'll review it."; m.hidden = false; $('rep-x').textContent = 'Close';
+    b.addEventListener('click', function (e) {
+      e.stopPropagation(); repReason = b.getAttribute('data-r');
+      document.querySelectorAll('#rep-sheet .rep-opt').forEach(function (x) { x.classList.toggle('on', x === b); });
+      $('rep-send').disabled = false;
     });
+  });
+  if ($('rep-blk')) $('rep-blk').addEventListener('change', function (e) { e.stopPropagation(); $('rep-send').disabled = !repReason && !this.checked; });
+  if ($('rep-blk-l')) $('rep-blk-l').addEventListener('click', function (e) { e.stopPropagation(); });
+  if ($('rep-send')) $('rep-send').addEventListener('click', async function (e) {
+    e.stopPropagation(); var p = st.sel; if (!p) return; var blk = $('rep-blk').checked; if (!repReason && !blk) return;
+    this.disabled = true; var m = $('rep-msg');
+    if (repReason) {
+      try { await rpc('prosring_report_pro', { p_id: String(p.id), p_kind: p.kind, p_reason: repReason, p_dev: DEV }, false); } catch (_) {}
+      repDone[p.kind + ':' + p.id] = 1; try { localStorage.setItem('pr_rep', JSON.stringify(repDone)); } catch (_) {}
+      track('pr_report', { reason: repReason, blocked: blk ? 1 : 0 });
+    }
+    if (blk) { // this phone only: never show this pro again
+      var bl = load('texcontractor-blocked-providers', true) || []; if (bl.indexOf(String(p.id)) < 0) bl.push(String(p.id)); store('texcontractor-blocked-providers', bl);
+      if (!repReason) track('pr_block', {});
+    }
+    repUI(true);
+    m.textContent = blk ? "Thanks. This pro is blocked and won't show to you again." : "Thanks, we'll review it."; m.hidden = false; $('rep-x').textContent = 'Close';
+    if (blk) { $('rep-x').onclick = function () { $('rep-x').onclick = null; repClose(); try { ring.all = ring.all.filter(function (q) { return q !== p; }); unselect(); showPage(true); } catch (_) {} }; }
   });
   if ($('sel-far-post')) $('sel-far-post').addEventListener('click', function (e) { e.stopPropagation(); track('pr_far_post', {}); unselect(); openReq(); });
   $('sel-text').addEventListener('click', function () { contact('text'); });
