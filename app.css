@@ -807,3 +807,9 @@ body.pgrid .pg-sub .pg-tr{display:block}
 .rep-send{display:block;width:100%;padding:13px;border:0;border-radius:12px;background:#DC2626;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
 .rep-send:disabled{background:#CBD5E1;cursor:not-allowed}
 .rep-send[hidden]{display:none}
+/* owner 12-10 19:52: pro's own photo + work photos bigger on the card (they reassure customers) */
+.core.rqbig #ring-sel .sel-av{width:150px;height:150px}
+.core.rqbig #ring-sel .sel-ph img{width:96px;height:96px}
+#side-card #ring-sel .sel-av{width:130px;height:130px}
+#side-card #ring-sel .sel-ph img{width:84px;height:84px}
+@media (max-width:640px){.core.rqbig #ring-sel .sel-av{width:104px;height:104px}.core.rqbig #ring-sel .sel-ph img{width:62px;height:62px}}
