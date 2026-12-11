@@ -335,6 +335,8 @@
     if (!token) throw new Error('Your sign-in session expired. Please sign in again.');
     const params = new URLSearchParams({ select: '*', order: 'created_at.desc,id.desc' });
     if (status && status !== 'all') params.set('status', `eq.${status}`);
+    // Owner 12-10: admin was slow — ~41K company rows (Maps catalog) were loaded every time. Load independent pros only.
+    params.set('or', '(account_type.is.null,account_type.neq.company)');
     return requestAllRows(`/rest/v1/${TABLE}`, params, token);
   };
 
