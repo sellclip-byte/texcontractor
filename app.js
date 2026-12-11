@@ -685,7 +685,27 @@
         orbit.appendChild(b); p.el = b; ctDecor(b, p);
       }
       b.style.setProperty('--sz', sz + 'px'); b.style.left = x + 'px'; b.style.top = y + 'px';
+      b.classList.toggle('lft', x < S / 2);
     });
+    if (animate) popTags(list);
+  }
+  // owner 12-11: once per ring, a tag pops next to signed-up pros ("Talk directly") and the top 2-3 rated companies ("Top rated 4.9"),
+  // stays for one full turn of the neon ring (3.2s), then hides. No "recommended" (we don't vet pros).
+  function popTags(list) {
+    clearTimeout(st.tagTimer);
+    var cos = list.filter(function (p) { return p.co && p.rate >= 4.5 && p.el; }).sort(function (a, b) { return b.rate - a.rate; }).slice(0, 3);
+    var who = list.filter(function (p) { return p.tier === 0 && !p.co && p.el; }).concat(cos);
+    if (!who.length) return;
+    st.tagTimer = setTimeout(function () {
+      who.forEach(function (p) {
+        var c = p.el.querySelector('.counter'); if (!c || c.querySelector('.pr-tag')) return;
+        var t = document.createElement('i');
+        if (p.co) { t.className = 'pr-tag tr'; t.innerHTML = '<b>\u2605</b> Top rated ' + p.rate.toFixed(1); }
+        else { t.className = 'pr-tag td'; t.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z"/></svg>Talk directly'; }
+        c.appendChild(t);
+        setTimeout(function () { t.remove(); }, 3900);
+      });
+    }, 1300);
   }
   // owner 12-09: company tile = its logo, or its initials on a brand color
   var CO_COL = ['#1D4ED8', '#DC2626', '#059669', '#7C3AED', '#EA580C', '#0F766E', '#B91C1C', '#2563EB', '#9333EA', '#0369A1'];

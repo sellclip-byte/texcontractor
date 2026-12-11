@@ -834,3 +834,13 @@ body.pgrid .pg-sub .pg-tr{display:block}
 .pro.ring .badge,.pro.ring .cam-bd,.pro.ring .ct-bd{z-index:2}
 @keyframes prNeon{to{transform:rotate(360deg)}}
 .stage.paused .pro.ring .counter:before{animation-play-state:paused}
+
+/* owner 12-11: one-time tag next to signed-up pros / top-rated companies: in, one full ring turn (3.2s), out */
+.pro .pr-tag{position:absolute;left:calc(100% + 9px);top:50%;z-index:6;white-space:nowrap;pointer-events:none;display:flex;align-items:center;gap:5px;padding:5px 11px 5px 9px;border-radius:999px;font:800 13px/1.1 Inter,sans-serif;font-style:normal;box-shadow:0 6px 16px rgba(15,23,42,.25);animation:prTag 3.9s ease forwards;transform-origin:left center}
+.pro.lft .pr-tag{left:auto;right:calc(100% + 9px);transform-origin:right center}
+.pro .pr-tag.td{background:linear-gradient(90deg,#1d4ed8,#0891b2 60%,#16a34a);color:#fff}
+.pro .pr-tag.td svg{width:13px;height:13px;fill:#fff}
+.pro .pr-tag.tr{background:#fff;color:#0f172a;border:2px solid #f59e0b}
+.pro .pr-tag.tr b{color:#f59e0b}
+@keyframes prTag{0%{opacity:0;transform:translateY(-50%) scale(.6)}9%{opacity:1;transform:translateY(-50%) scale(1.06)}14%{transform:translateY(-50%) scale(1)}90%{opacity:1;transform:translateY(-50%) scale(1)}100%{opacity:0;transform:translateY(-50%) scale(.85)}}
+@media (max-width:640px){.pro .pr-tag{font-size:11px;padding:4px 8px 4px 7px;left:calc(100% + 6px)}.pro.lft .pr-tag{right:calc(100% + 6px)}}
