@@ -739,7 +739,8 @@
     show('sel-rep', !p.co && (p.kind === 's' || p.kind === 'i'));
     var tl = $('sel-tel'); if (!tl) {} else if (p.co && p.tel) { tl.innerHTML = ''; var ta = document.createElement('a'); ta.href = 'tel:+1' + p.tel; ta.textContent = fmtPhone(p.tel); ta.addEventListener('click', function () { track('pr_contact', { how: 'call', tier: 'co', src: 'num' }); }); tl.appendChild(ta); tl.hidden = false; } else { tl.innerHTML = ''; tl.hidden = true; }
     $('sel-x').textContent = p.co ? 'Pick another company' : 'Pick another pro';
-    ctLine(p);
+    ctLine(p); // owner 12-10: opening a pro's card already marks it red (eye badge) so you don't get lost between pros
+    if (!CT[ctKey(p)]) { CT[ctKey(p)] = { h: 'seen', t: Date.now() }; try { localStorage.setItem('pr_ct', JSON.stringify(CT)); } catch (_) {} if (p.el) ctDecor(p.el, p); }
     var ab = p.co ? '' : shortAbout(p.about); $('sel-about').textContent = ab; $('sel-about').hidden = !ab;
     var ph = $('sel-ph'); ph.innerHTML = '';
     (p.work || []).forEach(function (u) { var im = document.createElement('img'); im.src = u; im.alt = 'Work photo'; im.loading = 'lazy'; im.addEventListener('click', function (e) { e.stopPropagation(); var on = im.classList.contains('zoom'); ph.querySelectorAll('img').forEach(function (x) { x.classList.remove('zoom'); }); if (!on) im.classList.add('zoom'); }); ph.appendChild(im); });
@@ -825,19 +826,21 @@
   var CT = {}; try { CT = JSON.parse(localStorage.getItem('pr_ct') || '{}') || {}; } catch (_) {}
   function ctKey(p) { return p.kind + ':' + p.id; }
   function ctMark(p, how) {
+    var prev = CT[ctKey(p)]; if (how === 'seen' && prev && prev.h !== 'seen') return; // a text/call mark stays
     CT[ctKey(p)] = { h: how, t: Date.now() }; try { localStorage.setItem('pr_ct', JSON.stringify(CT)); } catch (_) {}
     if (p.el) ctDecor(p.el, p); ctLine(p);
   }
   function ctDecor(b, p) {
     var c = CT[ctKey(p)]; if (!c || !b) return;
     b.classList.add('ct');
-    if (!b.querySelector('.ct-bd')) { var i = document.createElement('i'); i.className = 'ct-bd'; i.title = c.h === 'call' ? 'You called' : 'You texted'; i.innerHTML = c.h === 'call' ? '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-4 3.5V15H4z"/></svg>'; (b.querySelector('.counter') || b).appendChild(i); }
+    var old = b.querySelector('.ct-bd'); if (old && old.getAttribute('data-h') !== c.h) { old.remove(); old = null; }
+    if (!old) { var i = document.createElement('i'); i.className = 'ct-bd'; i.setAttribute('data-h', c.h); i.title = c.h === 'call' ? 'You called' : c.h === 'seen' ? 'You opened this pro' : 'You texted'; i.innerHTML = c.h === 'seen' ? '<svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.7 9.4 1.5 12c1.2 2.6 5 7 10.5 7s9.3-4.4 10.5-7C21.3 9.4 17.5 5 12 5zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>' : c.h === 'call' ? '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-4 3.5V15H4z"/></svg>'; (b.querySelector('.counter') || b).appendChild(i); }
   }
   function ctLine(p) {
     var el = $('sel-ct'); if (!el) return; var c = p && CT[ctKey(p)];
     if (!c) { el.hidden = true; el.textContent = ''; return; }
     var d = new Date(c.t); var mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
-    el.textContent = (c.h === 'call' ? '✓ You called this pro · ' : '✓ You texted this pro · ') + mo + ' ' + d.getDate(); el.hidden = false;
+    el.textContent = (c.h === 'call' ? '✓ You called this pro · ' : c.h === 'seen' ? '✓ You opened this pro · ' : '✓ You texted this pro · ') + mo + ' ' + d.getDate(); el.hidden = false;
   }
   async function contact(how) {
     var p = st.sel; if (!p) return;
