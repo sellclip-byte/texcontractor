@@ -677,7 +677,7 @@
         var avEl = document.createElement('span'); avEl.className = 'avatar';
         avEl.style.animationDelay = (i * 0.21) + 's';
         if (p.co) { avEl.className = 'avatar co-logo'; avEl.appendChild(coLogo(p)); b.classList.add('co'); }
-        else { try { TexStateAvatar.apply(avEl, { name: p.name, state: p.state, photoUrl: p.photo, service: p.service, key: p.kind + p.id }); } catch (_) {} }
+        else { try { TexStateAvatar.apply(avEl, { name: p.name, state: p.state, photoUrl: p.photo, service: p.service, key: p.kind + p.id }); } catch (_) {} avEl.removeAttribute('title'); }
         c.appendChild(avEl);
         if (p.co && p.rate) { var rb = document.createElement('i'); rb.className = 'co-rate'; rb.innerHTML = p.rate.toFixed(1) + ' <b>★</b>'; c.appendChild(rb); }
         if (p.tier === 0) { var bd = document.createElement('i'); bd.className = 'badge'; bd.title = 'Signed up on ProsRing'; bd.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>'; c.appendChild(bd); }
