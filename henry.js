@@ -26,6 +26,8 @@
     if (t && sub && cr && innerWidth < 900) {
       top = (t.top + sub.bottom) / 2 - size / 2;
       left = cr.right - size - (innerWidth < 380 ? 8 : 16);
+    } else if (innerWidth < 900) {
+      btn.style.visibility = 'hidden'; if (!audio.paused) { audio.pause(); setState(''); } stopListen(); return;
     } else {
       var b = vis(document.querySelector('header.top .brand'));
       if (!b) { btn.style.visibility = 'hidden'; return; }
