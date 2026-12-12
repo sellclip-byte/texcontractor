@@ -710,30 +710,40 @@
   // owner 12-12: message bubbles pop on the pros around the ring (decoration only: no text, no numbers).
   // Busier in the morning, lighter in the evening, none at night (visitor's local time).
   var msgT = null;
+  // quiet time after each burst (ms) by visitor's local hour; 0 = none at night
   function msgGap() {
-    var h = new Date().getHours();
+    var h = new Date().getHours(), r = Math.random();
     if (h >= 22 || h < 6) return 0;
-    if (h === 6) return 8000 + Math.random() * 6000;
-    if (h <= 10) return 1200 + Math.random() * 1800;
-    if (h <= 16) return 3000 + Math.random() * 3000;
-    if (h <= 19) return 6000 + Math.random() * 4000;
-    return 12000 + Math.random() * 8000;
+    if (h === 6) return 15000 + r * 20000;
+    if (h <= 10) return 2500 + r * 11000;
+    if (h <= 16) return 5000 + r * 17000;
+    if (h <= 19) return 10000 + r * 22000;
+    return 20000 + r * 30000;
+  }
+  // bursts of 1-4 bubbles, each one a short random moment after the other, then a random quiet time
+  function msgBurst() {
+    var h = new Date().getHours(), sizes = h >= 7 && h <= 10 ? [1, 2, 2, 3, 3, 4, 4] : h <= 16 ? [1, 1, 2, 2, 3, 4] : [1, 1, 1, 2, 2, 3];
+    return sizes[Math.floor(Math.random() * sizes.length)];
+  }
+  function msgPop() {
+    var orbit = $('orbit'); if (!orbit || st.step !== 'ring' || !orbit.offsetParent || document.hidden) return;
+    if (orbit.querySelectorAll('.msgb').length >= 4) return;
+    var pool = [].slice.call(orbit.querySelectorAll('.pro')).filter(function (x) { return !x.querySelector('.msgb'); });
+    if (!pool.length) return;
+    var p = pool[Math.floor(Math.random() * pool.length)], b = document.createElement('span');
+    b.className = 'msgb'; b.setAttribute('aria-hidden', 'true'); b.innerHTML = '<i></i><i></i><i></i>';
+    var stay = 1800 + Math.random() * 1600;
+    p.appendChild(b); setTimeout(function () { b.classList.add('out'); }, stay); setTimeout(function () { b.remove(); }, stay + 500);
   }
   function msgStep() {
     clearTimeout(msgT);
     var orbit = $('orbit'); if (!orbit || st.step !== 'ring' || !orbit.offsetParent) return;
     var gap = msgGap(); if (!gap) return;
-    if (!document.hidden && orbit.querySelectorAll('.msgb').length < 3) {
-      var pool = [].slice.call(orbit.querySelectorAll('.pro')).filter(function (x) { return !x.querySelector('.msgb'); });
-      if (pool.length) {
-        var p = pool[Math.floor(Math.random() * pool.length)], b = document.createElement('span');
-        b.className = 'msgb'; b.setAttribute('aria-hidden', 'true'); b.innerHTML = '<i></i><i></i><i></i>';
-        p.appendChild(b); setTimeout(function () { b.classList.add('out'); }, 2300); setTimeout(function () { b.remove(); }, 2800);
-      }
-    }
-    msgT = setTimeout(msgStep, gap);
+    var n = msgBurst(), t = 0;
+    for (var i = 0; i < n; i++) { setTimeout(msgPop, t); t += 150 + Math.random() * 900; }
+    msgT = setTimeout(msgStep, t + gap);
   }
-  function msgStart() { clearTimeout(msgT); var g = msgGap(); if (g) msgT = setTimeout(msgStep, 1500 + Math.random() * 1500); }
+  function msgStart() { clearTimeout(msgT); if (msgGap()) msgT = setTimeout(msgStep, 1200 + Math.random() * 2500); }
   // owner 12-11: once per ring, a tag pops next to signed-up pros ("Talk directly") and the top 2-3 rated companies ("Top rated 4.9"),
   // stays for one full turn of the neon ring (3.2s), then hides. No "recommended" (we don't vet pros).
   function popTags(list) {
