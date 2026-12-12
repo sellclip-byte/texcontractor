@@ -39,13 +39,13 @@
   var started = false, listening = false, rec = null;
   var IDS = ['hello','pro','customer','what','where','free','contact','company','price','outscope','misheard','dowork','license','urgent'];
   // warm the cache so answers start instantly
-  IDS.forEach(function(id){ var a = new Audio(); a.preload = 'auto'; a.src = 'a/' + id + '.mp3'; });
+  IDS.forEach(function(id){ var a = new Audio(); a.preload = 'auto'; a.src = 'a/' + id + '.mp3?v=2'; });
 
   function setState(s){ btn.classList.remove('speak','listen'); if (s) btn.classList.add(s); }
 
   function play(id, then){
     stopListen();
-    audio.src = 'a/' + id + '.mp3';
+    audio.src = 'a/' + id + '.mp3?v=2';
     audio.onended = function(){ setState(''); if (then) then(); };
     audio.onerror = function(){ setState(''); };
     setState('speak');
