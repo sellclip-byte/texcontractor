@@ -97,7 +97,7 @@
   $('f-photo').addEventListener('change', async function () { var f = this.files[0]; this.value = ''; if (!f) return; try { photo = await readResized(f, 800); var b = $('ph-me'); b.innerHTML = ''; thumb(b, photo, function () { photo = null; }); } catch (e) { alert(e.message); } });
   $('f-work').addEventListener('change', async function () {
     var fs = [].slice.call(this.files); this.value = '';
-    for (var i = 0; i < fs.length && works.length < 4; i++) { try { var b = await readResized(fs[i], 1400); works.push(b); (function (bb) { thumb($('ph-work'), bb, function () { works = works.filter(function (x) { return x !== bb; }); }); })(b); } catch (e) { alert(e.message); } }
+    for (var i = 0; i < fs.length && works.length < 4; i++) { try { var b = await readResized(fs[i], 1400); works.push(b); (function (bb) { thumb($('ph-work'), bb, function () { works = works.filter(function (x) { return x !== bb; }); $('work-n').textContent = works.length + ' / 4'; }); })(b); } catch (e) { alert(e.message); } }
     $('work-n').textContent = works.length + ' / 4';
   });
   async function upload(t, path, blob) {
@@ -109,7 +109,7 @@
     ev.preventDefault();
     var m = $('f-msg'), btn = $('f-go'); m.className = 'msg';
     var name = $('f-name').value.trim(), svc = sel.value, about = $('f-about').value.trim().slice(0, 80), yrs = digits($('f-years').value).slice(0, 2);
-    var err = !name ? 'Enter your name or business name.' : (PHONE.test(name) || (name.match(/,/g) || []).length >= 2) ? 'Name only, please (no phone number or list of services).' : !svc ? 'Pick what you do.' : !place ? 'Enter your ZIP code.' : (LINK.test(name + ' ' + about)) ? 'Links are not allowed. Customers text or call you from ProsRing.' : PHONE.test(about) ? 'Your phone number is already on your profile. Please remove it from the text.' : !$('f-ok').checked ? 'Please tick the box to accept the terms.' : '';
+    var err = !name ? 'Enter your name or business name.' : (PHONE.test(name) || (name.match(/,/g) || []).length >= 2) ? 'Name only, please (no phone number or list of services).' : !svc ? 'Pick what you do.' : !place ? 'Enter your ZIP code.' : (LINK.test(name + ' ' + about)) ? 'Links are not allowed. Customers text or call you from ProsRing.' : PHONE.test(about) ? 'Your phone number is already on your profile. Please remove it from the text.' : !photo ? 'Add your photo. Customers want to see who is coming.' : works.length < 3 ? 'Add at least 3 photos of your work.' : !$('f-ok').checked ? 'Please tick the box to accept the terms.' : '';
     if (err) { m.className = 'msg err'; m.textContent = err; return; }
     btn.disabled = true; btn.textContent = 'Saving…';
     var t = await token(), u = session && session.user;
