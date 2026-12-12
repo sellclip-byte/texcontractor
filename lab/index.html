@@ -87,7 +87,7 @@ const KB = {
   offTopic:['weather','news','sport','game','movie','recipe','stock','bitcoin','joke','politic','song','homework','dating','clima','noticias','fútbol','futbol','película']
 };
 const T = {
-  hello:{en:n=>"Hi, I'm "+n+". Would you like to speak English, or Español?",es:n=>"Hola, soy "+n+"."},
+  hello:{en:n=>"Hi, I'm "+n+", your ProsRing assistant. How can I help you today? Would you like to speak English, or Español?",es:n=>"Hola, soy "+n+"."},
   help:{en:'Great. How can I help you today?',es:'Perfecto. ¿En qué le puedo ayudar hoy?'},
   gotit:{en:'Got it, ',es:'Entendido, '},
   needAgain:{en:'Tell me what needs fixing at home, like a leak, the AC, an outlet, or a tree.',es:'Dígame qué necesita arreglar en la casa, por ejemplo una fuga, el aire, un enchufe o un árbol.'},
@@ -187,72 +187,90 @@ function listText(list, company){
   return list.map((r,i)=>{ const d=r.mi<9999?(r.mi<1?(S.lang==='es'?'a menos de una milla':'less than a mile away'):(S.lang==='es'?'a unas '+Math.round(r.mi)+' millas':'about '+Math.round(r.mi)+' miles away')):(S.lang==='es'?'en '+r.city:'in '+r.city);
     const st=company&&r.rate?(S.lang==='es'?', con '+r.rate+' estrellas':', rated '+r.rate+' stars'):''; return (i+1)+'. '+r.name+', '+d+st; }).join('. ')+'. ';
 }
+const E = (en, es) => S.lang === 'es' ? es : en;
 function reply(input){
   const t = input.trim(); if (!t) return;
   const l = t.toLowerCase();
+  // language
   if (S.step === 'lang') {
-    if (has(l, ['spanish','español','espanol','espaÃ±ol','spanol'])) { S.lang = 'es'; }
-    S.step = 'greet'; return say(S.lang === 'es' ? 'Perfecto, hablamos en español. ¿En qué le puedo ayudar hoy?' : L('help'), t);
+    S.lang = has(l, ['spanish','español','espanol']) ? 'es' : 'en';
+    S.step = 'zip'; return say(E('Perfect. What is your ZIP code, so I can see who works near you?','Perfecto, hablamos en español. ¿Cuál es su código postal, para ver quién trabaja cerca de usted?'), t);
   }
-  if ((S.step === 'greet' || S.step === 'need') && S.lang === 'en' && (has(l, ['spanish','español','espanol']) || /\b(tengo|necesito|quiero|hola|ayuda|por favor)\b/.test(l))) {
-    S.lang = 'es'; if (has(l, ['spanish','español','espanol']) && !findSvc(l)) return say('Perfecto, hablamos en español. ¿En qué le puedo ayudar hoy?', t);
-  }
-  if (has(l, ['keyboard','type to you','escribir'])) { $('typebox').classList.add('on'); $('ti').focus(); return say(S.lang === 'es' ? 'Claro, puede escribirme.' : 'Sure, you can type to me now.', t); }
-  if (has(l, ['male assistant','a man','secretary man','james','talk to a man','hombre'])) { S.who = 'James'; $('photo').src = 'james.jpg'; $('picsrc').srcset = 'james.jpg'; return say(S.lang === 'es' ? 'Claro. Soy James, su asistente. ¿En qué le ayudo?' : "Of course. I'm James, your assistant. How can I help?", t); }
-  if (has(l, ['female assistant','a woman','mary','talk to a woman','mujer'])) { S.who = 'Mary'; $('photo').src = 'mary.jpg'; $('picsrc').srcset = 'mary-phone.jpg'; return say(S.lang === 'es' ? 'Soy Mary, su asistente. ¿En qué le ayudo?' : "I'm Mary, your assistant. How can I help?", t); }
-  const nm = l.match(/(?:call you|your name is|name you)\s+([a-z]+)/); if (nm) { S.who = nm[1][0].toUpperCase() + nm[1].slice(1); return say('Nice, call me ' + S.who + '. What can I help you with at home?', t); }
-  if (S.step === 'outq') { S.step = 'need'; return say(L('noted'), t); }
-  if (has(l, ['who are you','what is this','what are you','who is this','where are you','what is prosring','quién eres','quien eres','qué es esto','que es esto'])) return say(pick(L('whoWe')), t);
+  if (S.step === 'outq') { S.step = S.resume || 'need'; return say(L('noted'), t); }
+  if (has(l, ['keyboard','type to you','escribir'])) { $('typebox').classList.add('on'); $('ti').focus(); return say(E('Sure, you can type to me now.','Claro, puede escribirme.'), t); }
+  if (has(l, ['male assistant','a man','secretary man','james','talk to a man','hombre'])) { S.who = 'James'; $('photo').src = 'james.jpg'; $('picsrc').srcset = 'james.jpg'; return say(E("Of course. I'm James. Let's continue.",'Claro. Soy James. Sigamos.'), t); }
+  if (has(l, ['female assistant','a woman','talk to a woman','mujer'])) { S.who = 'Mary'; $('photo').src = 'mary.jpg'; $('picsrc').srcset = 'mary-phone.jpg'; return say(E("I'm Mary. Let's continue.",'Soy Mary. Sigamos.'), t); }
+  if (has(l, ['who are you','what is this','what are you','who is this','what is prosring','quién eres','quien eres','qué es esto','que es esto'])) return say(pick(L('whoWe')), t);
   if (has(l, ['who owns','owner','your address','where do you live','your phone number','are you married','how old are you','your boss','dueño','dónde vives','donde vives'])) return say(pick(L('personal')), t);
   if (has(l, ['how much','cost','price','cuánto','cuanto','precio'])) {
     const s = S.svc || findSvc(l);
-    if (!s) return say(S.lang === 'es' ? 'Dígame qué trabajo es y le digo el rango de precios normal.' : 'Tell me what the job is, and I will tell you the usual price range.', t);
+    if (!s) return say(E('Tell me what the job is, and I will tell you the usual price range.','Dígame qué trabajo es y le digo el rango de precios normal.'), t);
     const back = pending(); return say(priceAnswer(s) + (back ? ' ' + back : ''), t);
   }
-  if (S.step !== 'greet' && S.step !== 'need' && isQuestion(l)) {
+  if (!['greet','need','zip'].includes(S.step) && isQuestion(l)) {
     let a;
     if (has(l, ['name','who is coming','who will come','who comes','nombre','quién viene','quien viene'])) a = pick(L('proName'));
     else if (has(l, ['licens','insur','certif','licencia','seguro'])) a = pick(L('license'));
-    else a = S.lang==='es' ? 'Lo siento, eso no es algo que pueda contestar aquí. Si es importante, lo anoto y le respondemos.' : "I'm sorry, that's not something I can answer here. If it's important, I'll note it and we'll get back to you.";
+    else a = E("I'm sorry, that's not something I can answer here. If it's important, I'll note it and we'll get back to you.",'Lo siento, eso no lo puedo contestar aquí. Si es importante, lo anoto y le respondemos.');
     const back = pending(); return say(a + (back ? ' ' + L('meanwhile') + back.charAt(0).toLowerCase() + back.slice(1) : ''), t);
   }
+  // ZIP first
+  if (S.step === 'zip') {
+    const z = (t.replace(/[^0-9]/g,'').match(/\d{5}/)||[])[0];
+    if (!z) { if (findSvc(l)) S.svcEarly = findSvc(l); return say(L('zip'), t); }
+    show(t, L('looking'));
+    zipLookup(z).then(v => { if (!v) return say(L('zipBad'));
+      S.loc = v;
+      if (S.svcEarly) { const sv = S.svcEarly; S.svcEarly = null; return startSvc(sv, null, v); }
+      S.step = 'need'; say(E('Got it, ' + v.city + ', ' + v.state + '. What service do you need?','Listo, ' + v.city + ', ' + v.state + '. ¿Qué servicio necesita?')); });
+    return;
+  }
   if (S.step === 'greet' || S.step === 'need') {
-    const s = findSvc(l);
-    if (s) { S.svc = s; S.qi = 0; S.answers = []; S.step = 'ask'; S.tries = 0;
-      return say(L('gotit') + s.label[S.lang] + '. ' + s.safety[S.lang] + ' ' + s.ask[S.lang][0], t); }
-    if (has(l, KB.offTopic) || S.tries >= 1) { S.tries = 0; S.step = 'outq'; return say(pick(L('outScope')), t); }
+    const sv = findSvc(l);
+    if (sv) { if (!S.loc) { S.svcEarly = sv; S.step = 'zip'; return say(L('gotit') + sv.label[S.lang] + '. ' + L('zip'), t); } return startSvc(sv, t); }
+    if (has(l, KB.offTopic) || S.tries >= 1) { S.tries = 0; S.resume = 'need'; S.step = 'outq'; return say(pick(L('outScope')), t); }
     S.tries++; return say(L('needAgain'), t);
   }
   if (S.step === 'ask') {
     S.answers.push(t); S.qi++;
     if (S.qi < S.svc.ask[S.lang].length) return say(S.svc.ask[S.lang][S.qi], t);
-    S.step = 'zip'; return say(L('zip'), t);
-  }
-  if (S.step === 'zip') {
-    const z = (t.replace(/[^0-9]/g,'').match(/\d{5}/)||[])[0];
-    if (!z) return say(L('zipBad'), t);
-    show(t, L('looking'));
-    zipLookup(z).then(v => { if (!v) return say(L('zipBad')); S.loc = v; S.step = 'when'; say(L('when')); });
-    return;
+    S.step = 'when'; return say(L('when'), t);
   }
   if (S.step === 'when') { S.when = t; S.step = 'pref'; return say(L('pref'), t); }
-  if (S.step === 'pref') { const co = has(l, ['compan','empresa']); S.pref = co ? L('company') : L('indie'); S.step = 'call';
+  if (S.step === 'pref') { const co = has(l, ['compan','empresa']); S.co = co; S.pref = co ? L('company') : L('indie'); S.step = 'pick';
     show(t, L('looking'));
     nearest(S.svc.db, S.loc, co).then(list => { S.list = list;
-      if (!list.length) { S.step = 'done'; return say(L('none')); }
-      const kind = co ? (S.lang==='es'?'empresas':'companies') : (S.lang==='es'?'técnicos independientes':'independent pros');
-      say(L('found')(list.length, kind) + listText(list, co) + L('pickOne')); }).catch(() => say(L('none')));
+      if (!list.length) { S.step = 'need'; return say(L('none')); }
+      const kind = co ? E('companies','empresas') : E('independent pros','técnicos independientes');
+      say(L('found')(list.length, kind) + listText(list, co) + E('Which one would you like?','¿Cuál le gustaría?')); }).catch(() => { S.step = 'need'; say(L('none')); });
     return; }
-  if (S.step === 'call') {
-    const n = /\b(first|one|1|primer|uno)\b/.test(l) ? 0 : /\b(second|two|2|segund|dos)\b/.test(l) ? 1 : /\b(third|three|3|tercer|tres)\b/.test(l) ? 2 : -1;
-    if (n >= 0 && S.list && S.list[n]) { S.chosen = S.list[n].name;
-      if (!has(l, ['call','llame','llam'])) return say((S.lang==='es'?'Muy bien, '+S.chosen+'. ¿Quiere que yo les llame por usted, o prefiere hablar directamente?':'Good choice, '+S.chosen+'. Do you want me to call them for you, or would you rather talk to them yourself?'), t); }
-    S.step = 'done';
-    const who = S.chosen || S.pref;
-    const me = has(l, ['you call','call them','call for me','yes','you do it','sí','si ','usted','llame']);
-    return say(me ? L('willCall')(who, S.svc.label[S.lang], S.when) : L('selfCall')(who), t);
+  if (S.step === 'pick') {
+    let n = /\b(first|one|1|primer|uno)\b/.test(l) ? 0 : /\b(second|two|2|segund|dos)\b/.test(l) ? 1 : /\b(third|three|3|tercer|tres)\b/.test(l) ? 2 : -1;
+    if (n < 0) { const k = (S.list||[]).findIndex(r => l.includes(String(r.name).toLowerCase().split(' ')[0])); n = k; }
+    if (n < 0) n = 0;
+    S.chosen = S.list[n]; S.step = 'mode';
+    return say(E('Good choice, ' + S.chosen.name + '. Do you want me to explain the problem to them for you, or just connect you so you can talk to them yourself?','Buena elección, ' + S.chosen.name + '. ¿Quiere que yo les explique el problema, o solo le conecto para que hable usted?'), t);
   }
-  if (S.step === 'done') { S.step = 'need'; S.svc = null; return reply(t); }
+  if (S.step === 'mode') {
+    if (/\b(connect|myself|conect\w*|directo|yo mismo)\b/.test(l) && !/\b(explain|explique|you tell)\b/.test(l)) { S.step = 'done';
+      return say(E('Okay. In the real version I would connect you to ' + S.chosen.name + ' right now so you can talk to them directly. This is a test version, so no call goes out yet.','Muy bien. En la versión real le conectaría ahora mismo con ' + S.chosen.name + ' para que hable directamente. Esta es una prueba, todavía no se hace la llamada.'), t); }
+    S.step = 'perm'; return say(E('Sure. Do I have your permission to call ' + S.chosen.name + ' for you?','Claro. ¿Me da permiso para llamar a ' + S.chosen.name + ' por usted?'), t);
+  }
+  if (S.step === 'perm') {
+    if (/\b(no|not|don't|nope)\b/.test(l)) { S.step = 'need'; return say(E('No problem, I will not call anyone. Is there anything else I can help with?','No hay problema, no llamo a nadie. ¿Le ayudo con algo más?'), t); }
+    S.step = 'cam'; return say(E('Thank you. Would you like the pro to give you an estimate on a video call first, or do you want them to come and see it in person?','Gracias. ¿Prefiere que el técnico le dé un presupuesto por videollamada primero, o que vaya a verlo en persona?'), t);
+  }
+  if (S.step === 'cam') { S.visit = has(l, ['video','camera','cam','videollamada','cámara','camara']) ? E('a video estimate first','un presupuesto por video primero') : E('an in-person visit','una visita en persona');
+    S.step = 'done';
+    const prob = S.svc.label[S.lang] + (S.answers.length ? ' (' + S.answers.join(', ') + ')' : '');
+    return say(E('Perfect. Here is what I will say when I call: "Hello, my name is ' + S.who + ', I am the assistant for my client in ' + S.loc.city + '. They have ' + prob + '. They need someone ' + S.when + ', and would like ' + S.visit + '. Would you like to talk with them directly, or give them an estimate?" If ' + S.chosen.name + ' does not answer, I will leave a message and try the next pro, and I will let you know right away. This is a test version, so no real call goes out yet.',
+      'Perfecto. Esto es lo que voy a decir: "Hola, me llamo ' + S.who + ', soy la asistente de mi cliente en ' + S.loc.city + '. Tiene ' + prob + '. Necesita a alguien ' + S.when + ' y prefiere ' + S.visit + '. ¿Quiere hablar directamente con el cliente o darle un presupuesto?" Si ' + S.chosen.name + ' no contesta, le dejo un mensaje y llamo al siguiente técnico, y le aviso enseguida. Esta es una prueba, todavía no se hace la llamada.'), t);
+  }
+  if (S.step === 'done') { S.step = 'need'; S.svc = null; S.chosen = null; return reply(t); }
+}
+function startSvc(sv, t, v){
+  S.svc = sv; S.qi = 0; S.answers = []; S.step = 'ask'; S.tries = 0;
+  return say((v ? E('Got it, ' + v.city + ', ' + v.state + '. ','Listo, ' + v.city + ', ' + v.state + '. ') : L('gotit') + sv.label[S.lang] + '. ') + sv.safety[S.lang] + ' ' + sv.ask[S.lang][0], t || undefined);
 }
 function listen(){
   const R = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -274,7 +292,7 @@ $('tap').addEventListener('click', () => {
   listen(); });
 $('mic').addEventListener('click', e => { e.stopPropagation(); $('tap').click(); });
 $('kbd').addEventListener('click', () => { $('typebox').classList.toggle('on'); if ($('typebox').classList.contains('on')) $('ti').focus(); });
-$('typebox').addEventListener('submit', e => { e.preventDefault(); const v = $('ti').value; $('ti').value = ''; if (!greeted) { greeted = true; S.step = 'greet'; } reply(v); });
+$('typebox').addEventListener('submit', e => { e.preventDefault(); const v = $('ti').value; $('ti').value = ''; if (!greeted) { greeted = true; S.step = 'lang'; } reply(v); });
 </script>
 </body>
 </html>
