@@ -1418,21 +1418,7 @@
 
   layout(); renderProfile(); go('issue');
   window.__prReady = 1;
-  // owner 12-05 21:46: a soft welcome voice ('Welcome to ProsRing, with two clicks. Enjoy it.') on the visitor's first tap, once per visitor; tap the speaker to stop
-  (function () {
-    var KEYW = 'prosring_welcome_voice2'; try { if (/[?&]voice=1\b/.test(location.search)) localStorage.removeItem(KEYW); } catch (_) {} try { if (localStorage.getItem(KEYW) || /[?&]novoice\b/.test(location.search)) return; } catch (_) { return; }
-    var au = new Audio('img/welcome.mp3?v=3'); au.preload = 'none'; au.volume = 0.7; var done = false;
-    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'voice-x'; btn.setAttribute('aria-label', 'Stop the welcome voice'); btn.textContent = '🔊'; btn.hidden = true; document.body.appendChild(btn);
-    function stop() { try { au.pause(); } catch (_) {} btn.hidden = true; }
-    btn.addEventListener('click', function (e) { e.stopPropagation(); stop(); });
-    au.addEventListener('ended', function () { btn.hidden = true; });
-    var tries = 0;
-    function go1() { if (done) return; tries++;
-      var p; try { p = au.play(); } catch (er) { p = Promise.reject(er); }
-      Promise.resolve(p).then(function () { done = true; btn.hidden = false; ['click', 'touchend', 'keydown'].forEach(function (t) { removeEventListener(t, go1, true); }); try { localStorage.setItem(KEYW, '1'); } catch (_) {} logErr('voice ok'); })
-        .catch(function (er) { logErr('voice fail ' + (er && (er.name + ' ' + er.message)).slice(0, 80) + ' try' + tries); if (tries >= 3) { done = true; } }); }
-    ['click', 'touchend', 'keydown'].forEach(function (t) { addEventListener(t, go1, true); });
-  })();
+  // owner 12-12: welcome voice removed (owner: "ما بدنا اياه")
   rqCount(); if (/[?&]requests\b/.test(location.search)) setTimeout(function () { enterRequests(false); }, 0);
   (function () { var done = false, evs = isPhone ? ['pointerdown', 'scroll', 'keydown', 'touchstart'] : ['pointermove', 'pointerdown', 'keydown', 'wheel'];
     function fire() { if (done) return; done = true; evs.forEach(function (e) { removeEventListener(e, fire, true); }); track('pr_view'); }
