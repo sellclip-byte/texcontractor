@@ -82,7 +82,34 @@ const KB = {
      safety:{en:'If a tree or branch is touching power lines, stay away and call the power company.',es:'Si un árbol o una rama toca los cables de luz, aléjese y llame a la compañía de luz.'},
      ask:{en:['Do you want the tree removed, or trimmed?','About how tall is it, and how close is it to the house or power lines?','Do you want the wood and stump taken away too?'],
           es:['¿Quiere quitar el árbol o solo podarlo?','¿Más o menos qué tan alto es, y qué tan cerca está de la casa o de los cables?','¿Quiere que se lleven también la madera y el tronco?']},
-     price:null, nop:{en:'tree jobs depend a lot on the size of the tree and how close it is to the house',es:'los trabajos de árboles dependen mucho del tamaño y de qué tan cerca está de la casa'}}
+     price:null, nop:{en:'tree jobs depend a lot on the size of the tree and how close it is to the house',es:'los trabajos de árboles dependen mucho del tamaño y de qué tan cerca está de la casa'}},
+    {key:'handyman', db:'Handyman', words:['handyman', 'fix things', 'repairs around'], label:{en:'a handyman job',es:'un trabajo de handyman'}, safety:{en:'',es:''},
+     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
+    {key:'garagedoo', db:'Garage Door Repair', words:['garage door', 'garage'], label:{en:'a garage door problem',es:'un problema de puerta de garaje'}, safety:{en:'',es:''},
+     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
+    {key:'appliance', db:'Appliance Repair or Maintenance', words:['appliance', 'fridge', 'refrigerator', 'washer', 'dryer', 'dishwasher', 'oven', 'stove', 'nevera', 'lavadora', 'secadora', 'estufa'], label:{en:'an appliance problem',es:'un problema de electrodoméstico'}, safety:{en:'',es:''},
+     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
+    {key:'roofrepai', db:'Roof Repair or Maintenance', words:['roof', 'shingle', 'techo'], label:{en:'a roof problem',es:'un problema de techo'}, safety:{en:'',es:''},
+     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
+    {key:'pestcontr', db:'Pest Control Services', words:['pest', 'bug', 'roach', 'termite', 'rat', 'mice', 'ants', 'plaga', 'cucaracha'], label:{en:'a pest problem',es:'un problema de plagas'}, safety:{en:'',es:''},
+     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
+    {key:'interiorp', db:'Interior Painting', words:['paint', 'painting', 'painter', 'pintar', 'pintura'], label:{en:'a painting job',es:'un trabajo de pintura'}, safety:{en:'',es:''},
+     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
+    {key:'houseclea', db:'House Cleaning', words:['cleaning', 'clean my house', 'maid', 'limpieza'], label:{en:'a cleaning job',es:'un trabajo de limpieza'}, safety:{en:'',es:''},
+     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
+    {key:'mobileaut', db:'Mobile Auto Mechanic', words:['mechanic', 'car won', 'my car', 'brakes', 'battery', 'mecánico', 'mecanico', 'carro'], label:{en:'a car repair',es:'una reparación de carro'}, safety:{en:'',es:''},
+     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
+    {key:'lawnmower', db:'Lawn Mower, Water Pump & Outdoor Equipment Repair', words:['lawn mower', 'mower', 'podadora'], label:{en:'a lawn mower repair',es:'una reparación de podadora'}, safety:{en:'',es:''},
+     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
   ],
   offTopic:['weather','news','sport','game','movie','recipe','stock','bitcoin','joke','politic','song','homework','dating','clima','noticias','fútbol','futbol','película']
 };
@@ -258,13 +285,17 @@ function reply(input){
   }
   if (S.step === 'perm') {
     if (/\b(no|not|don't|nope)\b/.test(l)) { S.step = 'need'; return say(E('No problem, I will not call anyone. Is there anything else I can help with?','No hay problema, no llamo a nadie. ¿Le ayudo con algo más?'), t); }
-    S.step = 'cam'; return say(E('Thank you. Would you like the pro to give you an estimate on a video call first, or do you want them to come and see it in person?','Gracias. ¿Prefiere que el técnico le dé un presupuesto por videollamada primero, o que vaya a verlo en persona?'), t);
+    S.step = 'contact'; return say(E('Thank you. Should I give them your phone number so they can call or text you? And what time works best for you?','Gracias. ¿Le doy su número para que le llame o le escriba? ¿Y a qué hora le queda mejor?'), t);
+  }
+  if (S.step === 'contact') {
+    S.share = !/\b(no|don't|not)\b/.test(l); const tm = t.match(/\b\d{1,2}(:\d{2})?\s*(am|pm)?(\s*(-|to|a)\s*\d{1,2}(:\d{2})?\s*(am|pm)?)?/i); S.time = tm ? tm[0] : '';
+    S.step = 'cam'; return say(E('Got it' + (S.time ? ', around ' + S.time : '') + '. Would you like the pro to give you an estimate on a video call first, or come and see it in person?','Listo' + (S.time ? ', a eso de las ' + S.time : '') + '. ¿Prefiere un presupuesto por videollamada primero, o que vaya a verlo en persona?'), t);
   }
   if (S.step === 'cam') { S.visit = has(l, ['video','camera','cam','videollamada','cámara','camara']) ? E('a video estimate first','un presupuesto por video primero') : E('an in-person visit','una visita en persona');
     S.step = 'done';
     const prob = S.svc.label[S.lang] + (S.answers.length ? ' (' + S.answers.join(', ') + ')' : '');
-    return say(E('Perfect. Here is what I will say when I call: "Hello, my name is ' + S.who + ', I am the assistant for my client in ' + S.loc.city + '. They have ' + prob + '. They need someone ' + S.when + ', and would like ' + S.visit + '. Would you like to talk with them directly, or give them an estimate?" If ' + S.chosen.name + ' does not answer, I will leave a message and try the next pro, and I will let you know right away. This is a test version, so no real call goes out yet.',
-      'Perfecto. Esto es lo que voy a decir: "Hola, me llamo ' + S.who + ', soy la asistente de mi cliente en ' + S.loc.city + '. Tiene ' + prob + '. Necesita a alguien ' + S.when + ' y prefiere ' + S.visit + '. ¿Quiere hablar directamente con el cliente o darle un presupuesto?" Si ' + S.chosen.name + ' no contesta, le dejo un mensaje y llamo al siguiente técnico, y le aviso enseguida. Esta es una prueba, todavía no se hace la llamada.'), t);
+    return say(E('Perfect. Here is what I will say when I call: "Hello, my name is ' + S.who + ', I am the assistant for my client in ' + S.loc.city + '. They have ' + prob + '. They need someone ' + S.when + ', and would like ' + S.visit + '.' + (S.share ? ' You can call or text them' + (S.time ? ' at ' + S.time : '') + ', I will send you their number.' : '') + ' Would you like to talk with them directly, or give them an estimate?" If ' + S.chosen.name + ' does not answer, I will leave a message and try the next pro, and I will let you know right away. This is a test version, so no real call goes out yet.',
+      'Perfecto. Esto es lo que voy a decir: "Hola, me llamo ' + S.who + ', soy la asistente de mi cliente en ' + S.loc.city + '. Tiene ' + prob + '. Necesita a alguien ' + S.when + ' y prefiere ' + S.visit + '.' + (S.share ? ' Puede llamarle o escribirle' + (S.time ? ' a las ' + S.time : '') + ', le mando su número.' : '') + ' ¿Quiere hablar directamente con el cliente o darle un presupuesto?" Si ' + S.chosen.name + ' no contesta, le dejo un mensaje y llamo al siguiente técnico, y le aviso enseguida. Esta es una prueba, todavía no se hace la llamada.'), t);
   }
   if (S.step === 'done') { S.step = 'need'; S.svc = null; S.chosen = null; return reply(t); }
 }
