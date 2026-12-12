@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ProsRing lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2F2C28;--soft:#E7E1D8;--cap:rgba(30,28,25,.72)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--soft:#E7E1D8}}
+:root[data-theme="dark"]{--soft:#E7E1D8}
+html,body{margin:0;height:100%;background:var(--soft);font-family:Inter,system-ui,sans-serif}
+.stage{position:fixed;inset:0;overflow:hidden}
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 40%;transition:opacity .5s}
+@media (max-width:700px){.photo{object-position:84% 35%}}
+.brand{position:absolute;top:24px;left:28px;font:600 26px 'Space Grotesk',sans-serif;color:var(--ink);letter-spacing:-.5px;z-index:3}
+.tap{position:absolute;inset:0;background:transparent;border:0;cursor:pointer;z-index:2}
+.halo{position:absolute;right:16%;top:22%;width:220px;height:220px;border-radius:50%;pointer-events:none;z-index:1;
+ background:radial-gradient(circle,rgba(255,255,255,.0) 40%,rgba(120,170,160,.35) 62%,rgba(120,170,160,0) 72%);opacity:0;transition:opacity .3s}
+.listening .halo{opacity:1;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@media (max-width:700px){.halo{right:6%;top:20%;width:170px;height:170px}}
+.dock{position:absolute;left:16px;right:16px;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:4;pointer-events:none}
+.dock>*{pointer-events:auto}
+.cap{width:100%;max-width:640px;box-sizing:border-box;background:var(--cap);color:#fff;border-radius:16px;padding:12px 16px;font-size:16px;line-height:1.45;opacity:0;transition:opacity .4s}
+.cap.on{opacity:1}
+.cap .you{display:block;color:#CFE7E1;font-size:13px;margin-bottom:4px}
+.row{width:100%;max-width:640px;display:flex;gap:12px;justify-content:center}
+.mic{flex:none;width:64px;height:64px;border-radius:50%;border:0;background:#2F2C28;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.listening .mic{background:#3E7A6E;animation:pulse 1.2s ease-in-out infinite}
+.row{align-items:center}
+.kbd{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.8);cursor:pointer}
+.typebox{flex:1;min-width:0;display:none;gap:8px}
+.typebox.on{display:flex}
+.typebox input{flex:1;min-width:0;font:16px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid #bdb5a8;background:#fff;color:#222;min-height:44px}
+.typebox button{border:0;border-radius:12px;padding:0 16px;background:#2F2C28;color:#fff;font:500 15px Inter,sans-serif;min-height:44px}
+.lab{position:absolute;top:28px;right:24px;font-size:12px;color:#5c574f;background:rgba(255,255,255,.6);border-radius:999px;padding:4px 10px;z-index:3}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <img class="photo" id="photo" src="mary.jpg" alt="Your ProsRing assistant at the desk">
+  <span class="brand">ProsRing</span>
+  <span class="lab">test version</span>
+  <div class="halo"></div>
+  <button class="tap" id="tap" aria-label="Tap to talk to your assistant"></button>
+  <div class="dock">
+  <div class="cap" id="cap"></div>
+  <div class="row">
+  <form class="typebox" id="typebox"><label for="ti" style="position:absolute;left:-9999px">Type to your assistant</label><input id="ti" autocomplete="off" placeholder="Type here"><button>Send</button></form>
+  <button class="mic" id="mic" aria-label="Tap to talk"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button class="kbd" id="kbd" aria-label="Type instead"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F2C28" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
+  </div>
+  </div>
+</div>
+<script>
+const KB = {
+  services: [
+    {key:'plumbing', words:['plumb','leak','pipe','drain','clog','toilet','faucet','sink','water heater','fuga','tubo','baño'],
+     label:'a plumbing problem', safety:'If water is leaking right now, turn off the main water valve or the valve under the fixture.',
+     ask:['Is water leaking right now?','Where is it: kitchen, bathroom, outside?','Do you know which part it is: a pipe, faucet, toilet, drain, or the water heater?'],
+     price:'plumbers usually charge about $45 to $200 an hour, and many add a service call fee of about $100 to $250. Nights and weekends usually cost more'},
+    {key:'ac', words:['ac ','a/c','air condition','cooling','not cold','heater','heat','furnace','hvac','thermostat','aire'],
+     label:'an AC or heating problem', safety:'If you smell gas or burning, leave the house and call 911 or your gas company first.',
+     ask:['Is it the AC or the heat?','Is it not turning on, running but not cooling or heating, or making noise?','Did you check the thermostat and the breaker?'],
+     price:'most AC repairs run about $250 to $700, and the average is around $375'},
+    {key:'electrical', words:['electric','outlet','breaker','light','wiring','panel','switch','power','luz'],
+     label:'an electrical problem', safety:'If you see sparks, smoke or smell burning, turn off the breaker if it is safe and call 911.',
+     ask:['What is happening: no power, a breaker that keeps tripping, a dead outlet, or flickering lights?','Is it one room or the whole house?','Any sparks, burning smell, or warm outlets?'],
+     price:null, nop:'electrical work depends a lot on what is wrong, so prices vary from job to job'},
+    {key:'tree', words:['tree','branch','stump','árbol','arbol'],
+     label:'a tree job', safety:'If a tree or branch is touching power lines, stay away and call the power company.',
+     ask:['Do you want the tree removed, or trimmed?','About how tall is it, and how close is it to the house or power lines?','Do you want the wood and stump taken away too?'],
+     price:null, nop:'tree jobs depend a lot on the size of the tree and how close it is to the house'}
+  ],
+  offTopic:['weather','news','sport','game','movie','recipe','stock','bitcoin','joke','politic','song','homework','dating']
+};
+const S = {who:'Mary', step:'greet', svc:null, qi:0, answers:[], pref:null, when:null, tries:0};
+const $ = id => document.getElementById(id);
+let rec = null, voices = [];
+function loadVoices(){ voices = speechSynthesis ? speechSynthesis.getVoices() : []; }
+if ('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function pickVoice(){
+  const en = voices.filter(v => /^en(-|_)US/i.test(v.lang));
+  const want = S.who === 'Mary' ? /(female|samantha|zira|aria|jenny|google us english)/i : /(male|david|guy|alex|daniel|mark)/i;
+  return en.find(v => want.test(v.name)) || en[0] || voices[0];
+}
+function show(you, me){
+  const c = $('cap'); c.innerHTML = '';
+  if (you){ const y = document.createElement('span'); y.className = 'you'; y.textContent = 'You: ' + you; c.appendChild(y); }
+  c.appendChild(document.createTextNode(me)); c.classList.add('on');
+}
+function say(text, you){
+  show(you, text);
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); const v = pickVoice(); if (v) u.voice = v;
+  u.rate = 1.02; u.pitch = S.who === 'Mary' ? 1.08 : 0.92; speechSynthesis.speak(u);
+}
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function priceAnswer(s){
+  const open = pick(['Just so you have an idea, ','Generally speaking, ','To give you a rough picture, ']);
+  const body = s.price ? 'in the market ' + s.price + '.' : s.nop + '.';
+  const deal = pick([' The final price is between you and the pro, and you agree on it together.',' In the end, you and the pro agree on the price directly.',' The real price is something you settle with them directly.']);
+  const indie = ' Independent pros can sometimes cost less than companies, since they have less overhead, but it varies.';
+  const offer = pick([' Want me to ask them for a quote?',' I can ask them for a quote if you like.','']);
+  return open + body + deal + indie + offer;
+}
+function findSvc(t){ t = ' ' + t.toLowerCase() + ' '; return KB.services.find(s => s.words.some(w => t.includes(w))); }
+function has(t, arr){ t = t.toLowerCase(); return arr.some(w => t.includes(w)); }
+function reply(input){
+  const t = input.trim(); if (!t) return;
+  const l = t.toLowerCase();
+  if (has(l, ['type','keyboard','escribir'])) { $('typebox').classList.add('on'); $('ti').focus(); return say('Sure, you can type to me now.', t); }
+  if (has(l, ['male','a man','secretary man','james','hombre'])) { S.who = 'James'; $('photo').src = 'james.jpg'; return say("Of course. I'm James, your assistant. How can I help at home today?", t); }
+  if (has(l, ['female','a woman','mary','mujer'])) { S.who = 'Mary'; $('photo').src = 'mary.jpg'; return say("I'm Mary, your assistant. How can I help at home today?", t); }
+  const nm = l.match(/(?:call you|your name is|name you)\s+([a-z]+)/); if (nm) { S.who = nm[1][0].toUpperCase() + nm[1].slice(1); return say('Nice, call me ' + S.who + '. What can I help you with at home?', t); }
+  if (has(l, ['how much','cost','price','cuánto','cuanto','precio'])) {
+    const s = S.svc || findSvc(l);
+    if (!s) return say('Tell me what the job is, and I will tell you the usual price range.', t);
+    const back = S.step === 'ask' ? ' ' + S.svc.ask[S.qi] : S.step === 'when' ? ' So, when do you need someone?' : '';
+    return say(priceAnswer(s) + back, t);
+  }
+  if (S.step === 'greet' || S.step === 'need') {
+    const s = findSvc(l);
+    if (s) { S.svc = s; S.qi = 0; S.answers = []; S.step = 'ask';
+      return say('Got it, ' + s.label + '. ' + s.safety + ' ' + s.ask[0], t); }
+    if (has(l, KB.offTopic) || S.tries >= 1) { S.tries = 0;
+      return say("Sorry, that's outside what I can help with. But if anything at home needs fixing, I'm right here.", t); }
+    S.tries++; return say('Tell me what needs fixing at home, like a leak, the AC, an outlet, or a tree.', t);
+  }
+  if (S.step === 'ask') {
+    S.answers.push(t); S.qi++;
+    if (S.qi < S.svc.ask.length) return say(S.svc.ask[S.qi], t);
+    S.step = 'when'; return say('When do you need someone: today, tomorrow, or this week?', t);
+  }
+  if (S.step === 'when') { S.when = t; S.step = 'pref';
+    return say('Do you want a company, or an independent pro? For companies I only suggest 4 stars and up.', t); }
+  if (S.step === 'pref') { S.pref = has(l, ['compan','empresa']) ? 'a company with 4 stars or more' : 'an independent pro';
+    S.step = 'call'; return say('Okay, ' + S.pref + '. Do you want me to call them for you, or would you rather talk to them yourself?', t); }
+  if (S.step === 'call') { S.step = 'done';
+    const me = has(l, ['you','call them','yes','sí','si ']) ;
+    return say(me ? 'Perfect. I will call ' + S.pref + ' near you, explain ' + S.svc.label + ', ask if they can come ' + S.when + ', and let you know. If they want to talk with you, your phone will ring. This is a test version, so no real call goes out yet.'
+                  : 'No problem. I will show you ' + S.pref + ' near you so you can text or call them directly. This is a test version, so no real list yet.', t); }
+  if (S.step === 'done') { S.step = 'need'; S.svc = null; return reply(t); }
+}
+function listen(){
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R) { $('typebox').classList.add('on'); $('ti').focus(); return say("I can't hear you in this browser, so please type to me."); }
+  if (rec) { rec.stop(); return; }
+  rec = new R(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 1;
+  $('stage').classList.add('listening');
+  rec.onresult = e => { const r = e.results[0][0]; if (r.confidence && r.confidence < 0.55) return say(pick(["Sorry, I may have misheard. Could you say that again?","I'm not sure I got that right. Can you repeat it for me?"])); reply(r.transcript); };
+  rec.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { say("I need permission to use your microphone. Please allow it and tap the mic again."); } else { say(pick(["Sorry, I didn't catch that. Tap the mic and say it again.","I may have missed that. Could you repeat it?"])); } };
+  rec.onend = () => { $('stage').classList.remove('listening'); rec = null; };
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  rec.start();
+}
+let greeted = false;
+const HELLO = () => "Hi, I'm " + S.who + ". How can I help you today?";
+show(null, HELLO());
+$('tap').addEventListener('click', () => {
+  if (!greeted) { greeted = true; S.step = 'greet'; say(HELLO());
+    if ('speechSynthesis' in window) { const w = setInterval(() => { if (!speechSynthesis.speaking) { clearInterval(w); listen(); } }, 300); } else listen();
+    return; }
+  listen(); });
+$('mic').addEventListener('click', e => { e.stopPropagation(); $('tap').click(); });
+$('kbd').addEventListener('click', () => { $('typebox').classList.toggle('on'); if ($('typebox').classList.contains('on')) $('ti').focus(); });
+$('typebox').addEventListener('submit', e => { e.preventDefault(); const v = $('ti').value; $('ti').value = ''; if (!greeted) { greeted = true; } reply(v); });
+</script>
+</body>
+</html>
