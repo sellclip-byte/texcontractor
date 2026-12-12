@@ -97,13 +97,13 @@
   // an old copy of the page kept by the phone + today's script = missing parts: load a fresh copy once
   (function () { try { if (!document.getElementById('chips') || !document.getElementById('pb-req') || !document.getElementById('sel-far-post') || !document.getElementById('side-card') || !document.getElementById('mode-sw')) { logErr('stale html ' + navigator.userAgent.slice(0, 80)); if (!sessionStorage.getItem('pr_fresh')) { sessionStorage.setItem('pr_fresh', '1'); location.replace(location.pathname + '?fresh=' + Date.now() + (location.search ? '&' + location.search.slice(1) : '') + location.hash); } } } catch (_) {} })();
   setTimeout(function () { if (!window.__prReady) logErr('not ready after 6s ' + navigator.userAgent.slice(0, 90)); }, 6000);
-  var EV = { pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted', pr_far: 'far', pr_far_post: 'far_post' };
+  var EV = { pr_poll: 'poll', pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted', pr_far: 'far', pr_far_post: 'far_post' };
   function track(name, data) {
     try { if (window.gtag) gtag('event', name, data || {}); } catch (_) {}
     var ev = EV[name]; if (!ev) return;
     try {
       fetch(SB + '/rest/v1/rpc/prosring_log', { method: 'POST', keepalive: true, headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_sid: SID, p_ev: ev, p_service: st.service || null, p_state: st.state || null, p_city: st.city || null, p_detail: data ? (['how', 'tier', 'count', 'pref', 'shown', 'near', 'photos', 'cam'].filter(function (k) { return data[k] != null; }).map(function (k) { return k + '=' + data[k]; }).join(' ') || null) : null, p_device: DEVICE, p_src: SRC || null }) }).catch(function () {});
+        body: JSON.stringify({ p_sid: SID, p_ev: ev, p_service: st.service || null, p_state: st.state || null, p_city: st.city || null, p_detail: data ? (['how', 'tier', 'count', 'pref', 'shown', 'near', 'photos', 'cam', 'vote'].filter(function (k) { return data[k] != null; }).map(function (k) { return k + '=' + data[k]; }).join(' ') || null) : null, p_device: DEVICE, p_src: SRC || null }) }).catch(function () {});
     } catch (_) {}
   }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -1419,6 +1419,26 @@
   layout(); renderProfile(); go('issue');
   window.__prReady = 1;
   // owner 12-12: welcome voice removed (owner: "ما بدنا اياه")
+  // owner 12-12: quick poll like Claude's (computer only, once per visitor, bottom side, after page 2 or 40s; one tap and it goes away)
+  (function () {
+    var K = 'pr_poll_done';
+    try { if (/[?&]poll=1\b/.test(location.search)) localStorage.removeItem(K); if (localStorage.getItem(K)) return; } catch (_) { return; }
+    if (isPhone || innerWidth <= 700) return;
+    var css = '#prPoll{position:fixed;right:24px;bottom:96px;z-index:60;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #E2E8F0;border-radius:999px;box-shadow:0 8px 24px rgba(15,23,42,.16);padding:5px 6px 5px 14px;font:600 13px Inter,system-ui,sans-serif;color:#334155;white-space:nowrap;transform:translateY(16px);opacity:0;transition:opacity .4s,transform .4s}' +
+      '#prPoll.on{transform:none;opacity:1}#prPoll button{border:0;background:#F1F5F9;border-radius:999px;padding:5px 11px;font:700 13px Inter,system-ui,sans-serif;color:#0F172A;cursor:pointer}#prPoll button:hover{background:#E0E7FF}' +
+      '#prPoll .pp-x{background:none;color:#94A3B8;font-size:16px;padding:2px 6px}#prPoll .pp-x:hover{background:none;color:#0F172A}body.reqopen #prPoll{display:none}';
+    var shown = false, t0 = Date.now();
+    function done(v) { try { localStorage.setItem(K, v || 'x'); } catch (_) {} if (v) track('pr_poll', { vote: v }); var b = document.getElementById('prPoll'); if (b) { b.classList.remove('on'); setTimeout(function () { b.remove(); }, 450); } }
+    function open() {
+      if (shown) return; shown = true;
+      var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
+      var b = document.createElement('div'); b.id = 'prPoll'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Quick feedback');
+      b.innerHTML = '<span>How is ProsRing doing?</span><button type="button" data-v="bad">👎 Bad</button><button type="button" data-v="fine">😐 Fine</button><button type="button" data-v="good">👍 Good</button><button type="button" class="pp-x" aria-label="Close">×</button>';
+      b.addEventListener('click', function (e) { var x = e.target.closest('button'); if (!x) return; done(x.getAttribute('data-v') || ''); });
+      document.body.appendChild(b); requestAnimationFrame(function () { requestAnimationFrame(function () { b.classList.add('on'); }); });
+    }
+    (function wait() { if (shown) return; var page2 = st.step && st.step !== 'issue'; if (page2 || Date.now() - t0 > 40000) { setTimeout(open, page2 ? 4000 : 0); return; } setTimeout(wait, 1500); })();
+  })();
   rqCount(); if (/[?&]requests\b/.test(location.search)) setTimeout(function () { enterRequests(false); }, 0);
   (function () { var done = false, evs = isPhone ? ['pointerdown', 'scroll', 'keydown', 'touchstart'] : ['pointermove', 'pointerdown', 'keydown', 'wheel'];
     function fire() { if (done) return; done = true; evs.forEach(function (e) { removeEventListener(e, fire, true); }); track('pr_view'); }
