@@ -84,31 +84,31 @@ const KB = {
           es:['¿Quiere quitar el árbol o solo podarlo?','¿Más o menos qué tan alto es, y qué tan cerca está de la casa o de los cables?','¿Quiere que se lleven también la madera y el tronco?']},
      price:null, nop:{en:'tree jobs depend a lot on the size of the tree and how close it is to the house',es:'los trabajos de árboles dependen mucho del tamaño y de qué tan cerca está de la casa'}},
     {key:'handyman', db:'Handyman', words:['handyman', 'fix things', 'repairs around'], label:{en:'a handyman job',es:'un trabajo de handyman'}, safety:{en:'',es:''},
-     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     ask:{en:['What do you need done? You can tell me a few small jobs at once.', 'Inside the house, outside, or both?'],es:['¿Qué necesita hacer? Me puede decir varios trabajitos a la vez.', '¿Dentro de la casa, afuera, o los dos?']},
      price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
     {key:'garagedoo', db:'Garage Door Repair', words:['garage door', 'garage'], label:{en:'a garage door problem',es:'un problema de puerta de garaje'}, safety:{en:'',es:''},
-     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     ask:{en:['Is the door stuck, noisy, or off its track?', 'Is it the opener, or the door itself?', 'Do you hear the motor when you press the button?'],es:['¿La puerta está atorada, hace ruido o se salió del riel?', '¿Es el motor o la puerta?', '¿Se escucha el motor cuando aprieta el botón?']},
      price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
     {key:'appliance', db:'Appliance Repair or Maintenance', words:['appliance', 'fridge', 'refrigerator', 'washer', 'dryer', 'dishwasher', 'oven', 'stove', 'nevera', 'lavadora', 'secadora', 'estufa'], label:{en:'an appliance problem',es:'un problema de electrodoméstico'}, safety:{en:'',es:''},
-     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     ask:{en:['Which appliance is it: fridge, washer, dryer, dishwasher, oven or stove?', 'What is it doing, or not doing?', 'Do you know the brand?'],es:['¿Qué aparato es: nevera, lavadora, secadora, lavaplatos, horno o estufa?', '¿Qué está haciendo, o qué no hace?', '¿Sabe la marca?']},
      price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
     {key:'roofrepai', db:'Roof Repair or Maintenance', words:['roof', 'shingle', 'techo'], label:{en:'a roof problem',es:'un problema de techo'}, safety:{en:'',es:''},
-     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     ask:{en:['Is it a leak, missing shingles, or storm damage?', 'Do you want it repaired, or the whole roof replaced?', 'About how old is the roof?'],es:['¿Es una gotera, tejas que faltan, o daño por tormenta?', '¿Quiere repararlo o cambiar todo el techo?', '¿Más o menos cuántos años tiene el techo?']},
      price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
     {key:'pestcontr', db:'Pest Control Services', words:['pest', 'bug', 'roach', 'termite', 'rat', 'mice', 'ants', 'plaga', 'cucaracha'], label:{en:'a pest problem',es:'un problema de plagas'}, safety:{en:'',es:''},
-     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     ask:{en:['What kind of pests do you see: roaches, ants, rodents, termites, or something else?', 'Is it inside the house, outside, or both?', 'How long has it been going on?'],es:['¿Qué plaga ve: cucarachas, hormigas, ratones, termitas u otra?', '¿Es dentro de la casa, afuera, o los dos?', '¿Desde hace cuánto tiempo?']},
      price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
     {key:'interiorp', db:'Interior Painting', words:['paint', 'painting', 'painter', 'pintar', 'pintura'], label:{en:'a painting job',es:'un trabajo de pintura'}, safety:{en:'',es:''},
-     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     ask:{en:['Is it inside or outside?', 'How many rooms, or about how big is the area?', 'Do you already have the paint, or should the painter bring it?'],es:['¿Es por dentro o por fuera?', '¿Cuántos cuartos, o qué tan grande es el área?', '¿Ya tiene la pintura, o el pintor la lleva?']},
      price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
     {key:'houseclea', db:'House Cleaning', words:['cleaning', 'clean my house', 'maid', 'limpieza'], label:{en:'a cleaning job',es:'un trabajo de limpieza'}, safety:{en:'',es:''},
-     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     ask:{en:['Is it a regular cleaning, a deep cleaning, or a move-out cleaning?', 'How many bedrooms and bathrooms?', 'Do you want it one time, or every week or two?'],es:['¿Es limpieza normal, limpieza profunda, o de mudanza?', '¿Cuántas recámaras y baños?', '¿Lo quiere una vez, o cada semana o dos?']},
      price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
     {key:'mobileaut', db:'Mobile Auto Mechanic', words:['mechanic', 'car won', 'my car', 'brakes', 'battery', 'mecánico', 'mecanico', 'carro'], label:{en:'a car repair',es:'una reparación de carro'}, safety:{en:'',es:''},
-     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     ask:{en:['What is the car doing: won’t start, brakes, battery, or a noise?', 'What is the year, make and model?', 'Is the car at home, or somewhere else?'],es:['¿Qué le pasa al carro: no prende, frenos, batería o un ruido?', '¿Año, marca y modelo?', '¿El carro está en la casa o en otro lugar?']},
      price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
     {key:'lawnmower', db:'Lawn Mower, Water Pump & Outdoor Equipment Repair', words:['lawn mower', 'mower', 'podadora'], label:{en:'a lawn mower repair',es:'una reparación de podadora'}, safety:{en:'',es:''},
-     ask:{en:['Can you tell me a little more about what is going on?','Is it urgent, or can it wait a few days?'],es:['¿Me cuenta un poco más de lo que pasa?','¿Es urgente o puede esperar unos días?']},
+     ask:{en:['Is it a push mower or a riding mower?', 'What is it doing: won’t start, won’t cut, or making noise?', 'Do you know the brand?'],es:['¿Es podadora de empujar o de montar?', '¿Qué hace: no prende, no corta, o hace ruido?', '¿Sabe la marca?']},
      price:null, nop:{en:'it depends a lot on the job',es:'depende mucho del trabajo'}},
   ],
   offTopic:['weather','news','sport','game','movie','recipe','stock','bitcoin','joke','politic','song','homework','dating','clima','noticias','fútbol','futbol','película']
@@ -184,7 +184,7 @@ function priceAnswer(s){
   const body = s.price ? L('inMarket') + s.price[S.lang] + '.' : s.nop[S.lang] + '.';
   return pick(L('priceOpen')) + body + pick(L('priceDeal')) + L('priceIndie') + pick(L('priceOffer'));
 }
-function findSvc(t){ t = ' ' + t.toLowerCase() + ' '; return KB.services.find(s => s.words.some(w => t.includes(w))); }
+function findSvc(t){ t = ' ' + t.toLowerCase() + ' '; const m = KB.services.filter(s => s.words.some(w => t.includes(w))); return m.find(s => s.key !== 'plumbing') || m[0]; }
 function has(t, arr){ t = t.toLowerCase(); return arr.some(w => t.includes(w)); }
 function isQuestion(l){ return /\?$/.test(l) || /^(what|who|whose|when|where|why|how|can|could|will|would|is|are|do|does|qu[eé]|qui[eé]n|cu[aá]ndo|d[oó]nde|c[oó]mo|por qu[eé]|puede)\b/.test(l); }
 function pending(){
