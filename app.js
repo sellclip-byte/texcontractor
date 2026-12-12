@@ -620,9 +620,10 @@
       function busy() { return ['nudge', 'req', 'ring-sel', 'a2hs-sheet', 'cam-side'].some(function (id) { var e = document.getElementById(id); return e && !e.hidden && e.offsetParent !== null; }) || document.body.classList.contains('reqopen') || !!document.querySelector('.welcome.show, #welcome.show'); }
       function tryShow() {
         if (st.step !== 'ring' || st.mode === 'co') return;
+        var gap = 90000 - (Date.now() - (st.nudgeAt || 0)); if (gap > 0) { st.camTipT = setTimeout(tryShow, gap + 200); return; } // owner 12-12: at least 1.5 min between the request popup and the cam ad
         if (busy()) { if (++tries < 12) st.camTipT = setTimeout(tryShow, 3000); return; }
         try { sessionStorage.setItem('pr_camtip', '1'); } catch (_) {}
-        show('cam-toast', true); st.camTipT = setTimeout(function () { show('cam-toast', false); }, 9000);
+        st.camAt = Date.now(); show('cam-toast', true); st.camTipT = setTimeout(function () { show('cam-toast', false); }, 9000);
       }
       clearTimeout(st.camTipT); st.camTipT = setTimeout(tryShow, 9000);
       var x = t.querySelector('.ct-x'); if (x && !x._b) { x._b = 1; x.addEventListener('click', function () { clearTimeout(st.camTipT); show('cam-toast', false); }); }
@@ -990,7 +991,7 @@
   // ---------- nudge ----------
   // owner 12-02: on phones the 'Not sure who to pick?' box comes quickly and stays at the bottom (I'll pick only makes it smaller)
   // owner 12-06 16:02: 'Not sure who to pick?' shows on EVERY visit (once per page load) for ~7 s, then hides itself; a click also hides it
-  function showNudge() { if (st.mode === 'co') return; /* owner 12-10: companies get no requests */ if (st.step === 'ring' && !st.sel && $('req').hidden) { var n = $('nudge'); if (n.hidden) { if (st.nudgeShown) return; st.nudgeShown = 1; clearTimeout(st.nudgeHide); st.nudgeHide = setTimeout(hideNudge, 7000); show('nudge', true); track('pr_nudge'); n.classList.remove('flash'); setTimeout(function () { if (!n.hidden) { n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); } }, 2000); } } }
+  function showNudge() { if (st.mode === 'co') return; /* owner 12-10: companies get no requests */ if (st.step === 'ring' && !st.sel && $('req').hidden) { var n = $('nudge'); if (n.hidden) { if (st.nudgeShown) return; var gap = 90000 - (Date.now() - (st.camAt || 0)); if (gap > 0) { clearTimeout(st.nudgeTimer); st.nudgeTimer = setTimeout(showNudge, gap + 200); return; } st.nudgeShown = 1; st.nudgeAt = Date.now(); clearTimeout(st.nudgeHide); st.nudgeHide = setTimeout(hideNudge, 7000); show('nudge', true); track('pr_nudge'); n.classList.remove('flash'); setTimeout(function () { if (!n.hidden) { n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); } }, 2000); } } }
   function hideNudge() { clearTimeout(st.nudgeTimer); show('nudge', false); }
   $('nudge-x').addEventListener('click', function () { hideNudge(); track('pr_nudge_pick'); });
   $('nudge').querySelector('[data-open-req]').addEventListener('click', function () { setTimeout(hideNudge, 0); });
