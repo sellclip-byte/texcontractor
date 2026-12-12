@@ -41,7 +41,7 @@ html,body{margin:0;height:100%;background:var(--soft);font-family:Inter,system-u
 </head>
 <body>
 <div class="stage" id="stage">
-  <picture id="pic"><source id="picsrc" media="(max-width:700px)" srcset="mary-phone.jpg"><img class="photo" id="photo" src="mary.jpg" alt="Your ProsRing assistant at the desk"></picture>
+  <picture id="pic"><source id="picsrc" media="(max-width:700px)" srcset="james.jpg"><img class="photo" id="photo" src="james.jpg" alt="Your ProsRing assistant at the desk"></picture>
   <span class="brand">ProsRing</span>
   <span class="lab">test version</span>
   <div class="halo"></div>
@@ -114,13 +114,13 @@ const KB = {
   offTopic:['weather','news','sport','game','movie','recipe','stock','bitcoin','joke','politic','song','homework','dating','clima','noticias','fútbol','futbol','película']
 };
 const T = {
-  hello:{en:n=>"Hi, I'm "+n+", your ProsRing assistant. How can I help you today? Would you like to speak English, or Español?",es:n=>"Hola, soy "+n+"."},
+  hello:{en:n=>"Hello, welcome to ProsRing. I'm "+n+". Are you a pro who wants to join us, or a customer looking for a service? You can talk to me in English or Spanish.",es:n=>"Hola, soy "+n+"."},
   help:{en:'Great. How can I help you today?',es:'Perfecto. ¿En qué le puedo ayudar hoy?'},
   gotit:{en:'Got it, ',es:'Entendido, '},
   needAgain:{en:'Tell me what needs fixing at home, like a leak, the AC, an outlet, or a tree.',es:'Dígame qué necesita arreglar en la casa, por ejemplo una fuga, el aire, un enchufe o un árbol.'},
   decline:{en:["Sorry, that's outside what I can help with. But if anything at home needs fixing, I'm right here."],es:['Lo siento, eso no es algo en lo que pueda ayudar. Pero si algo de la casa necesita arreglo, aquí estoy.']},
   when:{en:'When do you need someone: today, tomorrow, or this week?',es:'¿Para cuándo necesita a alguien: hoy, mañana o esta semana?'},
-  pref:{en:'Do you want a company, or an independent pro? For companies I only suggest 4 stars and up.',es:'¿Prefiere una empresa o un técnico independiente? De empresas solo recomiendo las de 4 estrellas o más.'},
+  pref:{en:'Would you like an independent pro, or a company? For companies, we only list the ones with 4 stars and up.',es:'¿Prefiere un técnico independiente o una empresa? De empresas, solo tenemos las de 4 estrellas o más.'},
   callq:{en:p=>'Okay, '+p+'. Do you want me to call them for you, or would you rather talk to them yourself?',es:p=>'Muy bien, '+p+'. ¿Quiere que yo les llame por usted, o prefiere hablar con ellos directamente?'},
   company:{en:'a company with 4 stars or more',es:'una empresa con 4 estrellas o más'},
   indie:{en:'an independent pro',es:'un técnico independiente'},
@@ -139,7 +139,7 @@ const T = {
   inMarket:{en:'in the market ',es:'en el mercado '},
   priceDeal:{en:[' The final price is between you and the pro, and you agree on it together.',' In the end, you and the pro agree on the price directly.'],es:[' El precio final lo acuerdan usted y el técnico directamente.']},
   priceIndie:{en:' Independent pros can sometimes cost less than companies, since they have less overhead, but it varies.',es:' Los técnicos independientes a veces cobran menos que las empresas porque tienen menos gastos, pero varía.'},
-  zip:{en:'What is your ZIP code, so I can find who is closest to you?',es:'¿Cuál es su código postal, para buscar quién está más cerca?'},
+  zip:{en:'And what is your ZIP code, please?',es:'¿Cuál es su código postal, para buscar quién está más cerca?'},
   zipBad:{en:'Sorry, I could not find that ZIP code. Could you say the five numbers again?',es:'Perdón, no encontré ese código postal. ¿Me repite los cinco números?'},
   looking:{en:'One moment, let me look at who is near you.',es:'Un momento, déjeme ver quién está cerca.'},
   found:{en:(n,kind)=>'I found '+n+' '+kind+' close to you. ',es:(n,kind)=>'Encontré '+n+' '+kind+' cerca de usted. '},
@@ -151,7 +151,7 @@ const T = {
   noted:{en:'Got it. I saved your question, and we will get back to you. Anything at home I can help with?',es:'Listo. Guardé su pregunta y le respondemos. ¿Algo de la casa en que le pueda ayudar?'},
   priceOffer:{en:[' Want me to ask them for a quote?',''],es:[' ¿Quiere que les pida un presupuesto?','']}
 };
-const S = {who:'Mary', lang:'en', step:'lang', svc:null, qi:0, answers:[], pref:null, when:null, tries:0};
+const S = {who:'James', lang:'en', step:'lang', svc:null, qi:0, answers:[], pref:null, when:null, tries:0};
 const $ = id => document.getElementById(id);
 const L = k => T[k][S.lang];
 function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
@@ -208,7 +208,7 @@ async function nearest(svcDb, loc, company){
          const [x,y]=await Promise.all([a,b]); rows=x.map(r=>({name:r.display_name,city:r.city})).concat(y.map(r=>({name:r.business_name,city:r.city}))); }
   const g=await stateGeo(loc.state);
   rows.forEach(r=>{ const k=Object.keys(g).find(c=>c.toLowerCase()===String(r.city||'').toLowerCase()); const v=k?g[k]:null; const pt=Array.isArray(v)&&Array.isArray(v[0])?v[0]:v; r.mi=pt?miles(loc.lat,loc.lng,+pt[0],+pt[1]):9999; });
-  const seen=new Set(); return rows.filter(r=>r.name&&!seen.has(r.name)&&seen.add(r.name)).sort((a,b)=>a.mi-b.mi||(b.rate||0)-(a.rate||0)).slice(0,3);
+  const seen=new Set(); return rows.filter(r=>r.name&&!seen.has(r.name)&&seen.add(r.name)).sort((a,b)=>a.mi-b.mi||(b.rate||0)-(a.rate||0)).slice(0,5);
 }
 function listText(list, company){
   return list.map((r,i)=>{ const d=r.mi<9999?(r.mi<1?(S.lang==='es'?'a menos de una milla':'less than a mile away'):(S.lang==='es'?'a unas '+Math.round(r.mi)+' millas':'about '+Math.round(r.mi)+' miles away')):(S.lang==='es'?'en '+r.city:'in '+r.city);
@@ -220,8 +220,13 @@ function reply(input){
   const l = t.toLowerCase();
   // language
   if (S.step === 'lang') {
-    S.lang = has(l, ['spanish','español','espanol']) ? 'es' : 'en';
-    S.step = 'zip'; return say(E('Perfect. What is your ZIP code, so I can see who works near you?','Perfecto, hablamos en español. ¿Cuál es su código postal, para ver quién trabaja cerca de usted?'), t);
+    if (has(l, ['spanish','español','espanol']) || /\b(tengo|necesito|quiero|hola|cliente|soy)\b/.test(l)) S.lang = 'es';
+    if (/\b(pro|technician|contractor|join|plumber|electrician|handyman|técnico|tecnico|unirme|contratista)\b/.test(l) && !/\b(customer|cliente|need a|necesito un)\b/.test(l)) { S.step = 'need';
+      return say(E("That's great! Join the thousands of pros already on ProsRing and start getting calls from customers near you. It's free: no lead fees and no commission. Customers call or text you directly. Just go to prosring.com slash join. It takes two minutes. Thank you for visiting us!",
+        "¡Excelente! Únase a los miles de técnicos que ya están en ProsRing y empiece a recibir llamadas de clientes cerca de usted. Es gratis: sin cobro por clientes y sin comisión. Los clientes le llaman o le escriben directamente. Entre a prosring.com barra join. Toma dos minutos. ¡Gracias por visitarnos!"), t); }
+    S.step = 'need';
+    const sv = findSvc(l); if (sv) return startSvc(sv, t);
+    return say(E('Welcome! What service do you need today?','¡Bienvenido! ¿Qué servicio necesita hoy?'), t);
   }
   if (S.step === 'outq') { S.step = S.resume || 'need'; return say(L('noted'), t); }
   if (has(l, ['keyboard','type to you','escribir'])) { $('typebox').classList.add('on'); $('ti').focus(); return say(E('Sure, you can type to me now.','Claro, puede escribirme.'), t); }
@@ -247,8 +252,8 @@ function reply(input){
     else a = E("I'm sorry, that's not something I can answer here. If it's important, I'll note it and we'll get back to you.",'Lo siento, eso no lo puedo contestar aquí. Si es importante, lo anoto y le respondemos.');
     const back = pending(); return say(a + (back ? ' ' + L('meanwhile') + back.charAt(0).toLowerCase() + back.slice(1) : ''), t);
   }
-  // ZIP first
-  if (S.step === 'zip') {
+  // (old zip-first, disabled)
+  if (false && S.step === 'zip') {
     const z = (t.replace(/[^0-9]/g,'').match(/\d{5}/)||[])[0];
     if (!z) { if (findSvc(l)) S.svcEarly = findSvc(l); return say(L('zip'), t); }
     show(t, L('looking'));
@@ -260,7 +265,7 @@ function reply(input){
   }
   if (S.step === 'greet' || S.step === 'need') {
     const sv = findSvc(l);
-    if (sv) { if (!S.loc) { S.svcEarly = sv; S.step = 'zip'; return say(L('gotit') + sv.label[S.lang] + '. ' + L('zip'), t); } return startSvc(sv, t); }
+    if (sv) return startSvc(sv, t);
     if (has(l, KB.offTopic) || S.tries >= 1) { S.tries = 0; S.resume = 'need'; S.step = 'outq'; return say(pick(L('outScope')), t); }
     S.tries++; return say(L('needAgain'), t);
   }
@@ -270,15 +275,26 @@ function reply(input){
     S.step = 'when'; return say(L('when'), t);
   }
   if (S.step === 'when') { S.when = t; S.step = 'pref'; return say(L('pref'), t); }
-  if (S.step === 'pref') { const co = has(l, ['compan','empresa']); S.co = co; S.pref = co ? L('company') : L('indie'); S.step = 'pick';
+  if (S.step === 'pref') { const co = has(l, ['compan','empresa']); S.co = co; S.pref = co ? L('company') : L('indie');
+    if (!S.loc) { S.step = 'zip'; return say(L('zip'), t); }
+    return findNear(t); }
+  if (S.step === 'zip') {
+    const z = (t.replace(/[^0-9]/g,'').match(/\d{5}/)||[])[0];
+    if (!z) return say(L('zipBad'), t);
     show(t, L('looking'));
+    zipLookup(z).then(v => { if (!v) return say(L('zipBad')); S.loc = v; findNear(); });
+    return;
+  }
+  if (false) {
     nearest(S.svc.db, S.loc, co).then(list => { S.list = list;
       if (!list.length) { S.step = 'need'; return say(L('none')); }
       const kind = co ? E('companies','empresas') : E('independent pros','técnicos independientes');
       say(L('found')(list.length, kind) + listText(list, co) + E('Which one would you like?','¿Cuál le gustaría?')); }).catch(() => { S.step = 'need'; say(L('none')); });
     return; }
   if (S.step === 'pick') {
-    let n = /\b(first|one|1|primer|uno)\b/.test(l) ? 0 : /\b(second|two|2|segund|dos)\b/.test(l) ? 1 : /\b(third|three|3|tercer|tres)\b/.test(l) ? 2 : -1;
+    if (/\b(none|no one|nobody|neither|ninguno|nadie)\b/.test(l) || /^no\b/.test(l)) { S.step = 'done';
+      return say(E("No problem. You can go to prosring.com and choose the one you like. There are hundreds of pros and companies there, and you contact them directly. Thank you for visiting ProsRing, we're always here to make it easy for you!","No hay problema. Puede entrar a prosring.com y escoger el que le guste. Hay cientos de técnicos y empresas, y les contacta directamente. ¡Gracias por visitar ProsRing, siempre estamos aquí para hacérselo fácil!"), t); }
+    let n = /\b(first|one|1|primer|uno)\b/.test(l) ? 0 : /\b(second|two|2|segund|dos)\b/.test(l) ? 1 : /\b(third|three|3|tercer|tres)\b/.test(l) ? 2 : /\b(fourth|four|4|cuart|cuatro)\b/.test(l) ? 3 : /\b(fifth|five|5|quint|cinco)\b/.test(l) ? 4 : -1;
     if (n < 0) { const k = (S.list||[]).findIndex(r => l.includes(String(r.name).toLowerCase().split(' ')[0])); n = k; }
     if (n < 0) n = 0;
     S.chosen = S.list[n]; S.step = 'mode';
@@ -305,6 +321,13 @@ function reply(input){
   }
   if (S.step === 'done') { S.step = 'need'; S.svc = null; S.chosen = null; return reply(t); }
 }
+function findNear(t){
+  S.step = 'pick'; show(t, L('looking'));
+  nearest(S.svc.db, S.loc, S.co).then(list => { S.list = list;
+    if (!list.length) { S.step = 'done'; return say(E("We have thousands of pros, but I don't see one close enough for this job yet. You can post your request on prosring.com and pros near you will reach out. Thank you for visiting ProsRing!","Tenemos miles de técnicos, pero todavía no veo uno lo bastante cerca para este trabajo. Puede publicar su solicitud en prosring.com y los técnicos cercanos le contactarán. ¡Gracias por visitar ProsRing!")); }
+    const kind = S.co ? E('companies','empresas') : E('pros','técnicos');
+    say(E('We have thousands of ' + kind + ', and here are the ' + list.length + ' closest to you: ','Tenemos miles de ' + kind + ', y estos son los ' + list.length + ' más cercanos: ') + listText(list, S.co) + E('Which one would you like?','¿Cuál le gustaría?')); }).catch(() => { S.step = 'need'; say(L('none')); });
+}
 function startSvc(sv, t, v){
   S.svc = sv; S.qi = 0; S.answers = []; S.step = 'ask'; S.tries = 0;
   return say((v ? E('Got it, ' + v.city + ', ' + v.state + '. ','Listo, ' + v.city + ', ' + v.state + '. ') : L('gotit') + sv.label[S.lang] + '. ') + sv.safety[S.lang] + ' ' + sv.ask[S.lang][0], t || undefined);
@@ -323,7 +346,7 @@ function listen(){
 }
 function afterSpeech(fn){ if (!('speechSynthesis' in window)) return fn(); const w = setInterval(() => { if (!speechSynthesis.speaking) { clearInterval(w); fn(); } }, 300); }
 let greeted = false;
-show(null, "Hi, I'm Mary. How can I help you today?");
+show(null, "Hello, welcome to ProsRing.");
 $('tap').addEventListener('click', () => {
   if (!greeted) { greeted = true; S.step = 'lang'; say(T.hello.en(S.who)); afterSpeech(listen); return; }
   listen(); });
