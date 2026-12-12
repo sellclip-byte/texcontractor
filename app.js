@@ -1478,6 +1478,22 @@
     (function wait() { if (shown) return; var page2 = st.step && st.step !== 'issue'; if (page2 || Date.now() - t0 > 40000) { setTimeout(open, page2 ? 4000 : 0); return; } setTimeout(wait, 1500); })();
   })();
   rqCount(); if (/[?&]requests\b/.test(location.search)) setTimeout(function () { enterRequests(false); }, 0);
+  // owner 12-12: LIVE strip with the newest real open request (service · city · time ago) -> registered pros see it and open Requests
+  (function () {
+    function ago(ts) { var m = Math.max(1, Math.round((Date.now() - new Date(ts).getTime()) / 60000)); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+    async function live() {
+      var el = $('live-rq');
+      if (!el) { el = document.createElement('a'); el.id = 'live-rq'; el.className = 'live-rq'; el.href = '/?requests'; el.hidden = true; var hd = innerWidth <= 700 ? document.getElementById('pub-bar') : document.querySelector('header.top'); if (!hd) return; hd.insertAdjacentElement('afterend', el);
+        el.addEventListener('click', function (e) { e.preventDefault(); try { enterRequests(false); } catch (_) { location.href = '/?requests'; } }); }
+      var rows = []; try { rows = await api('/rest/v1/rpc/texcontractor_requests_list', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ p_limit: 5, p_offset: 0 }) }) || []; } catch (_) { rows = []; }
+      rows = rows.filter(function (r) { return r && r.created_at && Date.now() - new Date(r.created_at).getTime() < 7 * 864e5; }).sort(function (x, y) { return new Date(y.created_at) - new Date(x.created_at); });
+      if (!rows.length) { el.hidden = true; return; }
+      var r = rows[0];
+      el.innerHTML = '<span class="lv-dot"></span><b>LIVE</b><span class="lv-t">New request: ' + esc((LABEL[r.service] || r.service) + ' · ' + r.city + ', ' + r.state) + ' · ' + ago(r.created_at) + '</span><span class="lv-go">See it ›</span>';
+      el.hidden = false;
+    }
+    live(); setInterval(live, 60000);
+  })();
   (function () { var done = false, evs = isPhone ? ['pointerdown', 'scroll', 'keydown', 'touchstart'] : ['pointermove', 'pointerdown', 'keydown', 'wheel'];
     function fire() { if (done) return; done = true; evs.forEach(function (e) { removeEventListener(e, fire, true); }); track('pr_view'); }
     evs.forEach(function (e) { addEventListener(e, fire, true); }); })();
