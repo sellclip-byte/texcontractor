@@ -851,12 +851,14 @@ body.pgrid .pg-sub .pg-tr{display:block}
 .pro.roam .counter:before{content:"";position:absolute;inset:calc(var(--sz)*-.13);border-radius:50%;pointer-events:none;z-index:0;background:conic-gradient(#f59e0b,#fde047,#f97316,#fde047,#f59e0b,#fde047,#f97316,#fde047,#f59e0b);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - max(4px,var(--sz)*.085)),#000 calc(100% - max(4px,var(--sz)*.085) + 1px));mask:radial-gradient(farthest-side,transparent calc(100% - max(4px,var(--sz)*.085)),#000 calc(100% - max(4px,var(--sz)*.085) + 1px));filter:drop-shadow(0 0 5px #fde047) drop-shadow(0 0 9px #f97316);animation:prNeon 2.4s linear infinite,prRoamIn .6s ease-out}
 @keyframes prRoamIn{from{opacity:0}to{opacity:1}}
 
-/* owner 12-12: message bubble pops on ring pros (decoration) */
-.pro .msgb{position:absolute;left:-4px;top:-6px;z-index:5;width:26px;height:26px;border-radius:50%;background:#16A34A;color:#fff;font-size:14px;line-height:26px;text-align:center;box-shadow:0 0 0 3px #fff,0 4px 10px rgba(22,163,74,.45);pointer-events:none;animation:msgIn .35s cubic-bezier(.3,1.6,.6,1) both}
-.pro .msgb:after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #22C55E;animation:msgPing 1.1s ease-out .2s 2;opacity:0}
+/* owner 12-12: message bubble pops on ring pros (decoration) - SMS speech bubble with typing dots */
+.pro .msgb{position:absolute;left:-14px;top:-22px;z-index:5;width:40px;height:28px;border-radius:14px 14px 14px 4px;background:#22C55E;box-shadow:0 0 0 2px #fff,0 6px 14px rgba(22,163,74,.45);pointer-events:none;display:flex;align-items:center;justify-content:center;gap:4px;animation:msgIn .35s cubic-bezier(.3,1.6,.6,1) both;transform-origin:20% 100%}
+.pro .msgb:before{content:"";position:absolute;left:4px;bottom:-7px;border:7px solid transparent;border-top-color:#22C55E;border-left-color:#22C55E;border-radius:0 0 0 2px}
+.pro .msgb i{width:6px;height:6px;border-radius:50%;background:#fff;animation:msgDot 1s ease-in-out infinite}
+.pro .msgb i:nth-child(2){animation-delay:.15s}.pro .msgb i:nth-child(3){animation-delay:.3s}
 .pro .msgb.out{animation:msgOut .45s ease-in forwards}
-@keyframes msgIn{from{transform:scale(0) translateY(6px);opacity:0}to{transform:none;opacity:1}}
-@keyframes msgOut{to{transform:scale(.4) translateY(-10px);opacity:0}}
-@keyframes msgPing{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.9);opacity:0}}
-@media (max-width:700px){.pro .msgb{width:20px;height:20px;font-size:11px;line-height:20px;left:-3px;top:-4px}}
-@media (prefers-reduced-motion:reduce){.pro .msgb,.pro .msgb:after,.pro .msgb.out{animation:none}}
+@keyframes msgIn{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+@keyframes msgOut{to{transform:scale(.4) translateY(-12px);opacity:0}}
+@keyframes msgDot{0%,60%,100%{transform:translateY(0);opacity:.6}30%{transform:translateY(-4px);opacity:1}}
+@media (max-width:700px){.pro .msgb{width:30px;height:21px;left:-10px;top:-17px;gap:3px;border-radius:11px 11px 11px 3px}.pro .msgb:before{border-width:5px;bottom:-5px;left:3px}.pro .msgb i{width:4px;height:4px}}
+@media (prefers-reduced-motion:reduce){.pro .msgb,.pro .msgb i,.pro .msgb.out{animation:none}}

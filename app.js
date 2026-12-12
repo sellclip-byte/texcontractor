@@ -727,7 +727,7 @@
       var pool = [].slice.call(orbit.querySelectorAll('.pro')).filter(function (x) { return !x.querySelector('.msgb'); });
       if (pool.length) {
         var p = pool[Math.floor(Math.random() * pool.length)], b = document.createElement('span');
-        b.className = 'msgb'; b.setAttribute('aria-hidden', 'true'); b.textContent = '💬';
+        b.className = 'msgb'; b.setAttribute('aria-hidden', 'true'); b.innerHTML = '<i></i><i></i><i></i>';
         p.appendChild(b); setTimeout(function () { b.classList.add('out'); }, 2300); setTimeout(function () { b.remove(); }, 2800);
       }
     }
