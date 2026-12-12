@@ -14,7 +14,7 @@
 html,body{margin:0;height:100%;background:var(--soft);font-family:Inter,system-ui,sans-serif}
 .stage{position:fixed;inset:0;overflow:hidden}
 .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 40%;transition:opacity .5s}
-@media (max-width:700px){.photo{object-position:84% 35%}}
+@media (max-width:700px){.photo{object-position:60% 30%}}
 .brand{position:absolute;top:24px;left:28px;font:600 26px 'Space Grotesk',sans-serif;color:var(--ink);letter-spacing:-.5px;z-index:3}
 .tap{position:absolute;inset:0;background:transparent;border:0;cursor:pointer;z-index:2}
 .halo{position:absolute;right:16%;top:22%;width:220px;height:220px;border-radius:50%;pointer-events:none;z-index:1;
@@ -41,7 +41,7 @@ html,body{margin:0;height:100%;background:var(--soft);font-family:Inter,system-u
 </head>
 <body>
 <div class="stage" id="stage">
-  <img class="photo" id="photo" src="mary.jpg" alt="Your ProsRing assistant at the desk">
+  <picture id="pic"><source id="picsrc" media="(max-width:700px)" srcset="mary-phone.jpg"><img class="photo" id="photo" src="mary.jpg" alt="Your ProsRing assistant at the desk"></picture>
   <span class="brand">ProsRing</span>
   <span class="lab">test version</span>
   <div class="halo"></div>
@@ -58,26 +58,26 @@ html,body{margin:0;height:100%;background:var(--soft);font-family:Inter,system-u
 <script>
 const KB = {
   services: [
-    {key:'plumbing', words:['plumb','leak','pipe','drain','clog','toilet','faucet','sink','water heater','fuga','gotea','tubo','tubería','baño','fregadero','inodoro','plomer','calentador'],
+    {key:'plumbing', db:'Plumbing Pipe Repair', words:['plumb','leak','pipe','drain','clog','toilet','faucet','sink','water heater','fuga','gotea','tubo','tubería','baño','fregadero','inodoro','plomer','calentador'],
      label:{en:'a plumbing problem',es:'un problema de plomería'},
      safety:{en:'If water is leaking right now, turn off the main water valve or the valve under the fixture.',es:'Si está saliendo agua ahora, cierre la llave principal del agua o la llave debajo del mueble.'},
      ask:{en:['Is water leaking right now?','Where is it: kitchen, bathroom, or outside?','Do you know which part it is: a pipe, faucet, toilet, drain, or the water heater?'],
           es:['¿Está saliendo agua ahora mismo?','¿Dónde es: cocina, baño o afuera?','¿Sabe qué parte es: un tubo, la llave, el inodoro, el drenaje o el calentador?']},
      price:{en:'plumbers usually charge about $45 to $200 an hour, and many add a service call fee of about $100 to $250. Nights and weekends usually cost more',
             es:'los plomeros suelen cobrar entre 45 y 200 dólares por hora, y muchos cobran además una visita de 100 a 250 dólares. De noche y en fin de semana suele costar más'}},
-    {key:'ac', words:['ac ','a/c','air condition','cooling','not cold','heater','heat','furnace','hvac','thermostat','aire','calefacción','calefaccion','no enfría','no enfria'],
+    {key:'ac', db:'Central Air Conditioning Repair or Maintenance', words:['ac ','a/c','air condition','cooling','not cold','heater','heat','furnace','hvac','thermostat','aire','calefacción','calefaccion','no enfría','no enfria'],
      label:{en:'an AC or heating problem',es:'un problema de aire acondicionado o calefacción'},
      safety:{en:'If you smell gas or burning, leave the house and call 911 or your gas company first.',es:'Si huele a gas o a quemado, salga de la casa y llame al 911 o a la compañía de gas primero.'},
      ask:{en:['Is it the AC or the heat?','Is it not turning on, running but not cooling or heating, or making noise?','Did you check the thermostat and the breaker?'],
           es:['¿Es el aire acondicionado o la calefacción?','¿No prende, prende pero no enfría o no calienta, o hace ruido?','¿Ya revisó el termostato y el breaker?']},
      price:{en:'most AC repairs run about $250 to $700, and the average is around $375',es:'la mayoría de las reparaciones de aire cuestan entre 250 y 700 dólares, con un promedio de unos 375'}},
-    {key:'electrical', words:['electric','outlet','breaker','light','wiring','panel','switch','power','luz','eléctric','electric','enchufe','apagón','corriente'],
+    {key:'electrical', db:'Electrical and Wiring Repair', words:['electric','outlet','breaker','light','wiring','panel','switch','power','luz','eléctric','electric','enchufe','apagón','corriente'],
      label:{en:'an electrical problem',es:'un problema eléctrico'},
      safety:{en:'If you see sparks, smoke or smell burning, turn off the breaker if it is safe and call 911.',es:'Si ve chispas, humo o huele a quemado, apague el breaker si es seguro y llame al 911.'},
      ask:{en:['What is happening: no power, a breaker that keeps tripping, a dead outlet, or flickering lights?','Is it one room or the whole house?','Any sparks, burning smell, or warm outlets?'],
           es:['¿Qué está pasando: no hay luz, un breaker que se bota, un enchufe que no sirve, o luces que parpadean?','¿Es un cuarto o toda la casa?','¿Hay chispas, olor a quemado o enchufes calientes?']},
      price:null, nop:{en:'electrical work depends a lot on what is wrong, so prices vary from job to job',es:'el trabajo eléctrico depende mucho del problema, así que el precio cambia de un trabajo a otro'}},
-    {key:'tree', words:['tree','branch','stump','árbol','arbol','rama','tronco'],
+    {key:'tree', db:'Tree Trimming and Removal', words:['tree','branch','stump','árbol','arbol','rama','tronco'],
      label:{en:'a tree job',es:'un trabajo de árbol'},
      safety:{en:'If a tree or branch is touching power lines, stay away and call the power company.',es:'Si un árbol o una rama toca los cables de luz, aléjese y llame a la compañía de luz.'},
      ask:{en:['Do you want the tree removed, or trimmed?','About how tall is it, and how close is it to the house or power lines?','Do you want the wood and stump taken away too?'],
@@ -112,6 +112,16 @@ const T = {
   inMarket:{en:'in the market ',es:'en el mercado '},
   priceDeal:{en:[' The final price is between you and the pro, and you agree on it together.',' In the end, you and the pro agree on the price directly.'],es:[' El precio final lo acuerdan usted y el técnico directamente.']},
   priceIndie:{en:' Independent pros can sometimes cost less than companies, since they have less overhead, but it varies.',es:' Los técnicos independientes a veces cobran menos que las empresas porque tienen menos gastos, pero varía.'},
+  zip:{en:'What is your ZIP code, so I can find who is closest to you?',es:'¿Cuál es su código postal, para buscar quién está más cerca?'},
+  zipBad:{en:'Sorry, I could not find that ZIP code. Could you say the five numbers again?',es:'Perdón, no encontré ese código postal. ¿Me repite los cinco números?'},
+  looking:{en:'One moment, let me look at who is near you.',es:'Un momento, déjeme ver quién está cerca.'},
+  found:{en:(n,kind)=>'I found '+n+' '+kind+' close to you. ',es:(n,kind)=>'Encontré '+n+' '+kind+' cerca de usted. '},
+  none:{en:'I could not find anyone close enough for this yet. I can post your request so pros nearby can reach you. Would you like that?',es:'Todavía no encontré a nadie lo bastante cerca. Puedo publicar su solicitud para que los técnicos cercanos le contacten. ¿Le parece?'},
+  pickOne:{en:'Which one do you like? Or do you want me to call them for you?',es:'¿Cuál le gusta? ¿O quiere que yo les llame por usted?'},
+  whoWe:{en:['We are ProsRing, a home services company based in Texas. How can I help you today?'],es:['Somos ProsRing, una empresa de servicios para el hogar con sede en Texas. ¿En qué le puedo ayudar?']},
+  personal:{en:["I'm sorry, I can't share personal details. If you want to know more about us, you can search ProsRing on Google. How can I help you at home?"],es:['Lo siento, no puedo dar datos personales. Si quiere saber más de nosotros, busque ProsRing en Google. ¿En qué le ayudo en casa?']},
+  outScope:{en:["I'm sorry, that's not part of what I do. If you have an important question, tell me and I'll get back to you. Would you like the answer by email or by text message?"],es:['Lo siento, eso no es parte de lo que hago. Si tiene una pregunta importante, dígamela y le respondo. ¿Prefiere la respuesta por correo o por mensaje de texto?']},
+  noted:{en:'Got it. I saved your question, and we will get back to you. Anything at home I can help with?',es:'Listo. Guardé su pregunta y le respondemos. ¿Algo de la casa en que le pueda ayudar?'},
   priceOffer:{en:[' Want me to ask them for a quote?',''],es:[' ¿Quiere que les pida un presupuesto?','']}
 };
 const S = {who:'Mary', lang:'en', step:'lang', svc:null, qi:0, answers:[], pref:null, when:null, tries:0};
@@ -156,6 +166,27 @@ function pending(){
   if (S.step === 'pref') return L('pref');
   return '';
 }
+
+const SB='https://rryehtaskbjnfbodymjj.supabase.co', KEY='sb_publishable_10LgFmHximAplWyQXKNopw_2peqDb7r';
+async function rest(path, params){ const q=new URLSearchParams(params); q.set('limit','1000'); const r=await fetch(SB+'/rest/v1/'+path+'?'+q,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}}); if(!r.ok) throw new Error('db'); return r.json(); }
+const geo={};
+async function stateGeo(st){ st=st.toLowerCase(); if(geo[st]) return geo[st]; try{ const r=await fetch(SB+'/storage/v1/object/public/texcontractor-media/62ac5967-72fb-4a0d-8735-322b40d8ebb2/site-geo/'+st+'.json'); geo[st]=r.ok?await r.json():{}; }catch(_){ geo[st]={}; } return geo[st]; }
+function miles(a,b,c,d){const R=3958.8,t=Math.PI/180,x=(c-a)*t,y=(d-b)*t;const h=Math.sin(x/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+async function zipLookup(z){ try{ const r=await fetch('https://api.zippopotam.us/us/'+z); if(!r.ok) return null; const d=await r.json(); const p=d.places[0]; return {city:p['place name'], state:p['state abbreviation'], lat:+p.latitude, lng:+p.longitude}; }catch(_){ return null; } }
+async function nearest(svcDb, loc, company){
+  let rows=[];
+  if(company){ rows=(await rest('texcontractor_public_services',{select:'display_name,city,state,rating',is_published:'eq.true',account_type:'eq.company',rating:'gte.4',service:'eq.'+svcDb,state:'ilike.'+loc.state})).map(r=>({name:r.display_name,city:r.city,rate:+r.rating})); }
+  else { const a=rest('texcontractor_public_services',{select:'display_name,city,state',is_published:'eq.true',account_type:'eq.independent',service:'eq.'+svcDb,state:'ilike.'+loc.state}).catch(()=>[]);
+         const b=rest('texcontractor_approved_imported_directory',{select:'business_name,city,state',service:'eq.'+svcDb,state:'ilike.'+loc.state}).catch(()=>[]);
+         const [x,y]=await Promise.all([a,b]); rows=x.map(r=>({name:r.display_name,city:r.city})).concat(y.map(r=>({name:r.business_name,city:r.city}))); }
+  const g=await stateGeo(loc.state);
+  rows.forEach(r=>{ const k=Object.keys(g).find(c=>c.toLowerCase()===String(r.city||'').toLowerCase()); const v=k?g[k]:null; const pt=Array.isArray(v)&&Array.isArray(v[0])?v[0]:v; r.mi=pt?miles(loc.lat,loc.lng,+pt[0],+pt[1]):9999; });
+  const seen=new Set(); return rows.filter(r=>r.name&&!seen.has(r.name)&&seen.add(r.name)).sort((a,b)=>a.mi-b.mi||(b.rate||0)-(a.rate||0)).slice(0,3);
+}
+function listText(list, company){
+  return list.map((r,i)=>{ const d=r.mi<9999?(r.mi<1?(S.lang==='es'?'a menos de una milla':'less than a mile away'):(S.lang==='es'?'a unas '+Math.round(r.mi)+' millas':'about '+Math.round(r.mi)+' miles away')):(S.lang==='es'?'en '+r.city:'in '+r.city);
+    const st=company&&r.rate?(S.lang==='es'?', con '+r.rate+' estrellas':', rated '+r.rate+' stars'):''; return (i+1)+'. '+r.name+', '+d+st; }).join('. ')+'. ';
+}
 function reply(input){
   const t = input.trim(); if (!t) return;
   const l = t.toLowerCase();
@@ -167,9 +198,12 @@ function reply(input){
     S.lang = 'es'; if (has(l, ['spanish','español','espanol']) && !findSvc(l)) return say('Perfecto, hablamos en español. ¿En qué le puedo ayudar hoy?', t);
   }
   if (has(l, ['keyboard','type to you','escribir'])) { $('typebox').classList.add('on'); $('ti').focus(); return say(S.lang === 'es' ? 'Claro, puede escribirme.' : 'Sure, you can type to me now.', t); }
-  if (has(l, ['male assistant','a man','secretary man','james','talk to a man','hombre'])) { S.who = 'James'; $('photo').src = 'james.jpg'; return say(S.lang === 'es' ? 'Claro. Soy James, su asistente. ¿En qué le ayudo?' : "Of course. I'm James, your assistant. How can I help?", t); }
-  if (has(l, ['female assistant','a woman','mary','talk to a woman','mujer'])) { S.who = 'Mary'; $('photo').src = 'mary.jpg'; return say(S.lang === 'es' ? 'Soy Mary, su asistente. ¿En qué le ayudo?' : "I'm Mary, your assistant. How can I help?", t); }
+  if (has(l, ['male assistant','a man','secretary man','james','talk to a man','hombre'])) { S.who = 'James'; $('photo').src = 'james.jpg'; $('picsrc').srcset = 'james.jpg'; return say(S.lang === 'es' ? 'Claro. Soy James, su asistente. ¿En qué le ayudo?' : "Of course. I'm James, your assistant. How can I help?", t); }
+  if (has(l, ['female assistant','a woman','mary','talk to a woman','mujer'])) { S.who = 'Mary'; $('photo').src = 'mary.jpg'; $('picsrc').srcset = 'mary-phone.jpg'; return say(S.lang === 'es' ? 'Soy Mary, su asistente. ¿En qué le ayudo?' : "I'm Mary, your assistant. How can I help?", t); }
   const nm = l.match(/(?:call you|your name is|name you)\s+([a-z]+)/); if (nm) { S.who = nm[1][0].toUpperCase() + nm[1].slice(1); return say('Nice, call me ' + S.who + '. What can I help you with at home?', t); }
+  if (S.step === 'outq') { S.step = 'need'; return say(L('noted'), t); }
+  if (has(l, ['who are you','what is this','what are you','who is this','where are you','what is prosring','quién eres','quien eres','qué es esto','que es esto'])) return say(pick(L('whoWe')), t);
+  if (has(l, ['who owns','owner','your address','where do you live','your phone number','are you married','how old are you','your boss','dueño','dónde vives','donde vives'])) return say(pick(L('personal')), t);
   if (has(l, ['how much','cost','price','cuánto','cuanto','precio'])) {
     const s = S.svc || findSvc(l);
     if (!s) return say(S.lang === 'es' ? 'Dígame qué trabajo es y le digo el rango de precios normal.' : 'Tell me what the job is, and I will tell you the usual price range.', t);
@@ -179,26 +213,45 @@ function reply(input){
     let a;
     if (has(l, ['name','who is coming','who will come','who comes','nombre','quién viene','quien viene'])) a = pick(L('proName'));
     else if (has(l, ['licens','insur','certif','licencia','seguro'])) a = pick(L('license'));
-    else a = pick(L('callback'));
+    else a = S.lang==='es' ? 'Lo siento, eso no es algo que pueda contestar aquí. Si es importante, lo anoto y le respondemos.' : "I'm sorry, that's not something I can answer here. If it's important, I'll note it and we'll get back to you.";
     const back = pending(); return say(a + (back ? ' ' + L('meanwhile') + back.charAt(0).toLowerCase() + back.slice(1) : ''), t);
   }
   if (S.step === 'greet' || S.step === 'need') {
     const s = findSvc(l);
     if (s) { S.svc = s; S.qi = 0; S.answers = []; S.step = 'ask'; S.tries = 0;
       return say(L('gotit') + s.label[S.lang] + '. ' + s.safety[S.lang] + ' ' + s.ask[S.lang][0], t); }
-    if (has(l, KB.offTopic) || S.tries >= 1) { S.tries = 0; return say(pick(L('decline')), t); }
+    if (has(l, KB.offTopic) || S.tries >= 1) { S.tries = 0; S.step = 'outq'; return say(pick(L('outScope')), t); }
     S.tries++; return say(L('needAgain'), t);
   }
   if (S.step === 'ask') {
     S.answers.push(t); S.qi++;
     if (S.qi < S.svc.ask[S.lang].length) return say(S.svc.ask[S.lang][S.qi], t);
-    S.step = 'when'; return say(L('when'), t);
+    S.step = 'zip'; return say(L('zip'), t);
+  }
+  if (S.step === 'zip') {
+    const z = (t.replace(/[^0-9]/g,'').match(/\d{5}/)||[])[0];
+    if (!z) return say(L('zipBad'), t);
+    show(t, L('looking'));
+    zipLookup(z).then(v => { if (!v) return say(L('zipBad')); S.loc = v; S.step = 'when'; say(L('when')); });
+    return;
   }
   if (S.step === 'when') { S.when = t; S.step = 'pref'; return say(L('pref'), t); }
-  if (S.step === 'pref') { S.pref = has(l, ['compan','empresa']) ? L('company') : L('indie'); S.step = 'call'; return say(L('callq')(S.pref), t); }
-  if (S.step === 'call') { S.step = 'done';
+  if (S.step === 'pref') { const co = has(l, ['compan','empresa']); S.pref = co ? L('company') : L('indie'); S.step = 'call';
+    show(t, L('looking'));
+    nearest(S.svc.db, S.loc, co).then(list => { S.list = list;
+      if (!list.length) { S.step = 'done'; return say(L('none')); }
+      const kind = co ? (S.lang==='es'?'empresas':'companies') : (S.lang==='es'?'técnicos independientes':'independent pros');
+      say(L('found')(list.length, kind) + listText(list, co) + L('pickOne')); }).catch(() => say(L('none')));
+    return; }
+  if (S.step === 'call') {
+    const n = /\b(first|one|1|primer|uno)\b/.test(l) ? 0 : /\b(second|two|2|segund|dos)\b/.test(l) ? 1 : /\b(third|three|3|tercer|tres)\b/.test(l) ? 2 : -1;
+    if (n >= 0 && S.list && S.list[n]) { S.chosen = S.list[n].name;
+      if (!has(l, ['call','llame','llam'])) return say((S.lang==='es'?'Muy bien, '+S.chosen+'. ¿Quiere que yo les llame por usted, o prefiere hablar directamente?':'Good choice, '+S.chosen+'. Do you want me to call them for you, or would you rather talk to them yourself?'), t); }
+    S.step = 'done';
+    const who = S.chosen || S.pref;
     const me = has(l, ['you call','call them','call for me','yes','you do it','sí','si ','usted','llame']);
-    return say(me ? L('willCall')(S.pref, S.svc.label[S.lang], S.when) : L('selfCall')(S.pref), t); }
+    return say(me ? L('willCall')(who, S.svc.label[S.lang], S.when) : L('selfCall')(who), t);
+  }
   if (S.step === 'done') { S.step = 'need'; S.svc = null; return reply(t); }
 }
 function listen(){
