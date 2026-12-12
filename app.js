@@ -706,7 +706,34 @@
     var el = roamEl; roamOff = setTimeout(function () { el.classList.remove('roam'); }, 4500);
     roamT = setTimeout(roamStep, 8000 + Math.random() * 2000);
   }
-  function roamStart() { clearTimeout(roamT); clearTimeout(roamOff); if (roamEl) roamEl.classList.remove('roam'); roamN = 0; roamT = setTimeout(roamStep, 2500); }
+  function roamStart() { clearTimeout(roamT); clearTimeout(roamOff); if (roamEl) roamEl.classList.remove('roam'); roamN = 0; roamT = setTimeout(roamStep, 2500); msgStart(); }
+  // owner 12-12: message bubbles pop on the pros around the ring (decoration only: no text, no numbers).
+  // Busier in the morning, lighter in the evening, none at night (visitor's local time).
+  var msgT = null;
+  function msgGap() {
+    var h = new Date().getHours();
+    if (h >= 22 || h < 6) return 0;
+    if (h === 6) return 8000 + Math.random() * 6000;
+    if (h <= 10) return 1200 + Math.random() * 1800;
+    if (h <= 16) return 3000 + Math.random() * 3000;
+    if (h <= 19) return 6000 + Math.random() * 4000;
+    return 12000 + Math.random() * 8000;
+  }
+  function msgStep() {
+    clearTimeout(msgT);
+    var orbit = $('orbit'); if (!orbit || st.step !== 'ring' || !orbit.offsetParent) return;
+    var gap = msgGap(); if (!gap) return;
+    if (!document.hidden && orbit.querySelectorAll('.msgb').length < 3) {
+      var pool = [].slice.call(orbit.querySelectorAll('.pro')).filter(function (x) { return !x.querySelector('.msgb'); });
+      if (pool.length) {
+        var p = pool[Math.floor(Math.random() * pool.length)], b = document.createElement('span');
+        b.className = 'msgb'; b.setAttribute('aria-hidden', 'true'); b.textContent = '💬';
+        p.appendChild(b); setTimeout(function () { b.classList.add('out'); }, 2300); setTimeout(function () { b.remove(); }, 2800);
+      }
+    }
+    msgT = setTimeout(msgStep, gap);
+  }
+  function msgStart() { clearTimeout(msgT); var g = msgGap(); if (g) msgT = setTimeout(msgStep, 1500 + Math.random() * 1500); }
   // owner 12-11: once per ring, a tag pops next to signed-up pros ("Talk directly") and the top 2-3 rated companies ("Top rated 4.9"),
   // stays for one full turn of the neon ring (3.2s), then hides. No "recommended" (we don't vet pros).
   function popTags(list) {
