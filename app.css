@@ -874,3 +874,4 @@ body.pgrid .pg-sub .pg-tr{display:block}
 body.rq-mode .live-rq{display:none}
 @media (max-width:700px){.live-rq{font-size:11.5px;padding:6px 11px;gap:6px;max-width:100%;margin:8px auto 0;position:static}}
 @media (min-width:701px){.live-rq{position:fixed;top:64px;right:24px;margin:0}}
+#s-rq .rq-join{display:inline-block;margin:4px 0 6px;padding:9px 18px;border-radius:999px;background:#16A34A;color:#fff;font:800 14px Inter,sans-serif;text-decoration:none}

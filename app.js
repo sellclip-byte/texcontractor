@@ -1383,8 +1383,34 @@
     $('rq-count').textContent = n ? n + ' open' : ''; show('rq-count', n > 0);
     $('rq-hint').textContent = n ? 'Homeowners posted a job. Point at one to see where. Tap to read.' : (RQ.zip ? 'No open requests near ' + RQ.zip.city + ' right now. Post yours free, pros near you will see it.' : 'Pros near you are waiting. Post your request free.');
   }
-  function rqOpen(q) {
+  // owner 12-12: only signed-in pros with a listing (or the customer who posted it) can read a request
+  var rqPro = null;
+  async function rqCanSee() {
+    if (rqPro) return true;
+    var t = ''; try { t = await token(); } catch (_) {}
+    var uid = t && session && session.user ? session.user.id : '';
+    if (!uid) return false;
+    var ok = false;
+    try { ok = !!(await rpc('texcontractor_is_technician', { p_user: uid }, true)); } catch (_) {}
+    if (!ok) { try { ok = !!(await rpc('texcontractor_is_site_admin', { p_user: uid }, true)); } catch (_) {} }
+    if (ok) rqPro = true; return ok;
+  }
+  function rqGate(q) {
+    RQ.sel = q; stage.classList.add('paused');
+    RQ.list.forEach(function (x) { if (x.el) { x.el.classList.toggle('on', x === q); x.el.classList.toggle('dim', x !== q); } });
+    $('rq-chip').textContent = rqLabel(q) + (rqZip(q) ? ' ' + rqZip(q) : '');
+    $('rq-title').textContent = '🔒 For ProsRing pros only'; show('rq-cam', false);
+    $('rq-body').textContent = 'To see this request, add your phone number and get listed free as a pro.'; $('rq-body').hidden = false;
+    $('rq-ph').innerHTML = ''; $('rq-ph').hidden = true; show('rq-text', false); show('rq-call', false); show('rq-num', false);
+    var note = $('rq-note'); note.classList.remove('warn');
+    note.innerHTML = '<a class="rq-join" href="/join?from=request">Join as a pro, free ›</a><br><button type="button" class="link" id="rq-signin">Already listed? Sign in</button>';
+    var si = $('rq-signin'); if (si) si.addEventListener('click', function (e) { e.stopPropagation(); track('pr_rq_signin', {}); openAuth(); });
+    $('core').classList.add('rqbig'); show('rq-home', false); show('rq-one', true);
+    track('pr_rq_locked', { service: q.service });
+  }
+  async function rqOpen(q) {
     if (!$('req').hidden) closeReq(); // owner 12-05: a click on a request while the post form is open shows that request
+    if (!q.mine && !(await rqCanSee())) { rqGate(q); return; }
     RQ.sel = q; stage.classList.add('paused');
     RQ.list.forEach(function (x) { if (x.el) { x.el.classList.toggle('on', x === q); x.el.classList.toggle('dim', x !== q); } });
     $('rq-chip').textContent = rqLabel(q) + (rqZip(q) ? ' ' + rqZip(q) : '');
