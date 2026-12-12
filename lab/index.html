@@ -58,117 +58,170 @@ html,body{margin:0;height:100%;background:var(--soft);font-family:Inter,system-u
 <script>
 const KB = {
   services: [
-    {key:'plumbing', words:['plumb','leak','pipe','drain','clog','toilet','faucet','sink','water heater','fuga','tubo','baño'],
-     label:'a plumbing problem', safety:'If water is leaking right now, turn off the main water valve or the valve under the fixture.',
-     ask:['Is water leaking right now?','Where is it: kitchen, bathroom, outside?','Do you know which part it is: a pipe, faucet, toilet, drain, or the water heater?'],
-     price:'plumbers usually charge about $45 to $200 an hour, and many add a service call fee of about $100 to $250. Nights and weekends usually cost more'},
-    {key:'ac', words:['ac ','a/c','air condition','cooling','not cold','heater','heat','furnace','hvac','thermostat','aire'],
-     label:'an AC or heating problem', safety:'If you smell gas or burning, leave the house and call 911 or your gas company first.',
-     ask:['Is it the AC or the heat?','Is it not turning on, running but not cooling or heating, or making noise?','Did you check the thermostat and the breaker?'],
-     price:'most AC repairs run about $250 to $700, and the average is around $375'},
-    {key:'electrical', words:['electric','outlet','breaker','light','wiring','panel','switch','power','luz'],
-     label:'an electrical problem', safety:'If you see sparks, smoke or smell burning, turn off the breaker if it is safe and call 911.',
-     ask:['What is happening: no power, a breaker that keeps tripping, a dead outlet, or flickering lights?','Is it one room or the whole house?','Any sparks, burning smell, or warm outlets?'],
-     price:null, nop:'electrical work depends a lot on what is wrong, so prices vary from job to job'},
-    {key:'tree', words:['tree','branch','stump','árbol','arbol'],
-     label:'a tree job', safety:'If a tree or branch is touching power lines, stay away and call the power company.',
-     ask:['Do you want the tree removed, or trimmed?','About how tall is it, and how close is it to the house or power lines?','Do you want the wood and stump taken away too?'],
-     price:null, nop:'tree jobs depend a lot on the size of the tree and how close it is to the house'}
+    {key:'plumbing', words:['plumb','leak','pipe','drain','clog','toilet','faucet','sink','water heater','fuga','gotea','tubo','tubería','baño','fregadero','inodoro','plomer','calentador'],
+     label:{en:'a plumbing problem',es:'un problema de plomería'},
+     safety:{en:'If water is leaking right now, turn off the main water valve or the valve under the fixture.',es:'Si está saliendo agua ahora, cierre la llave principal del agua o la llave debajo del mueble.'},
+     ask:{en:['Is water leaking right now?','Where is it: kitchen, bathroom, or outside?','Do you know which part it is: a pipe, faucet, toilet, drain, or the water heater?'],
+          es:['¿Está saliendo agua ahora mismo?','¿Dónde es: cocina, baño o afuera?','¿Sabe qué parte es: un tubo, la llave, el inodoro, el drenaje o el calentador?']},
+     price:{en:'plumbers usually charge about $45 to $200 an hour, and many add a service call fee of about $100 to $250. Nights and weekends usually cost more',
+            es:'los plomeros suelen cobrar entre 45 y 200 dólares por hora, y muchos cobran además una visita de 100 a 250 dólares. De noche y en fin de semana suele costar más'}},
+    {key:'ac', words:['ac ','a/c','air condition','cooling','not cold','heater','heat','furnace','hvac','thermostat','aire','calefacción','calefaccion','no enfría','no enfria'],
+     label:{en:'an AC or heating problem',es:'un problema de aire acondicionado o calefacción'},
+     safety:{en:'If you smell gas or burning, leave the house and call 911 or your gas company first.',es:'Si huele a gas o a quemado, salga de la casa y llame al 911 o a la compañía de gas primero.'},
+     ask:{en:['Is it the AC or the heat?','Is it not turning on, running but not cooling or heating, or making noise?','Did you check the thermostat and the breaker?'],
+          es:['¿Es el aire acondicionado o la calefacción?','¿No prende, prende pero no enfría o no calienta, o hace ruido?','¿Ya revisó el termostato y el breaker?']},
+     price:{en:'most AC repairs run about $250 to $700, and the average is around $375',es:'la mayoría de las reparaciones de aire cuestan entre 250 y 700 dólares, con un promedio de unos 375'}},
+    {key:'electrical', words:['electric','outlet','breaker','light','wiring','panel','switch','power','luz','eléctric','electric','enchufe','apagón','corriente'],
+     label:{en:'an electrical problem',es:'un problema eléctrico'},
+     safety:{en:'If you see sparks, smoke or smell burning, turn off the breaker if it is safe and call 911.',es:'Si ve chispas, humo o huele a quemado, apague el breaker si es seguro y llame al 911.'},
+     ask:{en:['What is happening: no power, a breaker that keeps tripping, a dead outlet, or flickering lights?','Is it one room or the whole house?','Any sparks, burning smell, or warm outlets?'],
+          es:['¿Qué está pasando: no hay luz, un breaker que se bota, un enchufe que no sirve, o luces que parpadean?','¿Es un cuarto o toda la casa?','¿Hay chispas, olor a quemado o enchufes calientes?']},
+     price:null, nop:{en:'electrical work depends a lot on what is wrong, so prices vary from job to job',es:'el trabajo eléctrico depende mucho del problema, así que el precio cambia de un trabajo a otro'}},
+    {key:'tree', words:['tree','branch','stump','árbol','arbol','rama','tronco'],
+     label:{en:'a tree job',es:'un trabajo de árbol'},
+     safety:{en:'If a tree or branch is touching power lines, stay away and call the power company.',es:'Si un árbol o una rama toca los cables de luz, aléjese y llame a la compañía de luz.'},
+     ask:{en:['Do you want the tree removed, or trimmed?','About how tall is it, and how close is it to the house or power lines?','Do you want the wood and stump taken away too?'],
+          es:['¿Quiere quitar el árbol o solo podarlo?','¿Más o menos qué tan alto es, y qué tan cerca está de la casa o de los cables?','¿Quiere que se lleven también la madera y el tronco?']},
+     price:null, nop:{en:'tree jobs depend a lot on the size of the tree and how close it is to the house',es:'los trabajos de árboles dependen mucho del tamaño y de qué tan cerca está de la casa'}}
   ],
-  offTopic:['weather','news','sport','game','movie','recipe','stock','bitcoin','joke','politic','song','homework','dating']
+  offTopic:['weather','news','sport','game','movie','recipe','stock','bitcoin','joke','politic','song','homework','dating','clima','noticias','fútbol','futbol','película']
 };
-const S = {who:'Mary', step:'greet', svc:null, qi:0, answers:[], pref:null, when:null, tries:0};
+const T = {
+  hello:{en:n=>"Hi, I'm "+n+". Would you like to speak English, or Español?",es:n=>"Hola, soy "+n+"."},
+  help:{en:'Great. How can I help you today?',es:'Perfecto. ¿En qué le puedo ayudar hoy?'},
+  gotit:{en:'Got it, ',es:'Entendido, '},
+  needAgain:{en:'Tell me what needs fixing at home, like a leak, the AC, an outlet, or a tree.',es:'Dígame qué necesita arreglar en la casa, por ejemplo una fuga, el aire, un enchufe o un árbol.'},
+  decline:{en:["Sorry, that's outside what I can help with. But if anything at home needs fixing, I'm right here."],es:['Lo siento, eso no es algo en lo que pueda ayudar. Pero si algo de la casa necesita arreglo, aquí estoy.']},
+  when:{en:'When do you need someone: today, tomorrow, or this week?',es:'¿Para cuándo necesita a alguien: hoy, mañana o esta semana?'},
+  pref:{en:'Do you want a company, or an independent pro? For companies I only suggest 4 stars and up.',es:'¿Prefiere una empresa o un técnico independiente? De empresas solo recomiendo las de 4 estrellas o más.'},
+  callq:{en:p=>'Okay, '+p+'. Do you want me to call them for you, or would you rather talk to them yourself?',es:p=>'Muy bien, '+p+'. ¿Quiere que yo les llame por usted, o prefiere hablar con ellos directamente?'},
+  company:{en:'a company with 4 stars or more',es:'una empresa con 4 estrellas o más'},
+  indie:{en:'an independent pro',es:'un técnico independiente'},
+  willCall:{en:(p,l,w)=>'Perfect. I will call '+p+' near you, explain '+l+', ask if they can come '+w+', and let you know. If they want to talk with you, your phone will ring. This is a test version, so no real call goes out yet.',
+            es:(p,l,w)=>'Perfecto. Voy a llamar a '+p+' cerca de usted, explicarle '+l+', preguntar si puede ir '+w+', y le aviso. Si quieren hablar con usted, le va a sonar el teléfono. Esta es una versión de prueba, así que todavía no se hace la llamada.'},
+  selfCall:{en:p=>'No problem. I will show you '+p+' near you so you can text or call them directly. This is a test version, so no real list yet.',es:p=>'Claro. Le muestro '+p+' cerca de usted para que les escriba o llame directamente. Esta es una versión de prueba, todavía sin lista real.'},
+  proName:{en:['Once a pro confirms, I will send you their name, a photo and the time they are coming, before they arrive.','As soon as someone says yes, I will text you who is coming, with their name and photo, before they get there.'],
+           es:['Cuando un técnico confirme, le mando su nombre, una foto y la hora en que llega, antes de que vaya.']},
+  license:{en:['I will ask the pro to confirm that for you before they come.'],es:['Le pido al técnico que se lo confirme antes de ir.']},
+  callback:{en:['Good question. Let me check on that and get back to you with a call or a text.','I want to give you the right answer, so let me check and call or text you back.'],
+            es:['Buena pregunta. Déjeme averiguarlo y le respondo con una llamada o un mensaje.']},
+  meanwhile:{en:'Meanwhile, ',es:'Mientras tanto, '},
+  misheard:{en:["Sorry, I may have misheard. Could you say that again?","I'm not sure I got that right. Can you repeat it for me?"],es:['Perdón, creo que no le entendí bien. ¿Me lo puede repetir?']},
+  noMic:{en:'I need permission to use your microphone. Please allow it and tap the mic again.',es:'Necesito permiso para usar su micrófono. Por favor permítalo y toque el micrófono otra vez.'},
+  priceOpen:{en:['Just so you have an idea, ','Generally speaking, ','To give you a rough picture, '],es:['Para que tenga una idea, ','En general, ']},
+  inMarket:{en:'in the market ',es:'en el mercado '},
+  priceDeal:{en:[' The final price is between you and the pro, and you agree on it together.',' In the end, you and the pro agree on the price directly.'],es:[' El precio final lo acuerdan usted y el técnico directamente.']},
+  priceIndie:{en:' Independent pros can sometimes cost less than companies, since they have less overhead, but it varies.',es:' Los técnicos independientes a veces cobran menos que las empresas porque tienen menos gastos, pero varía.'},
+  priceOffer:{en:[' Want me to ask them for a quote?',''],es:[' ¿Quiere que les pida un presupuesto?','']}
+};
+const S = {who:'Mary', lang:'en', step:'lang', svc:null, qi:0, answers:[], pref:null, when:null, tries:0};
 const $ = id => document.getElementById(id);
+const L = k => T[k][S.lang];
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
 let rec = null, voices = [];
-function loadVoices(){ voices = speechSynthesis ? speechSynthesis.getVoices() : []; }
+function loadVoices(){ voices = 'speechSynthesis' in window ? speechSynthesis.getVoices() : []; }
 if ('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 function pickVoice(){
-  const en = voices.filter(v => /^en(-|_)US/i.test(v.lang));
-  const want = S.who === 'Mary' ? /(female|samantha|zira|aria|jenny|google us english)/i : /(male|david|guy|alex|daniel|mark)/i;
-  return en.find(v => want.test(v.name)) || en[0] || voices[0];
+  const es = S.lang === 'es';
+  const pool = voices.filter(v => es ? /^es/i.test(v.lang) : /^en(-|_)US/i.test(v.lang));
+  const fem = S.who !== 'James';
+  const pref = es
+    ? (fem ? ['Dalia Online','Paloma Online','Elvira Online','Google español de Estados Unidos','Paulina','Monica','Google español'] : ['Jorge Online','Alonso Online','Google español de Estados Unidos','Juan','Diego'])
+    : (fem ? ['Ava Online','Jenny Online','Aria Online','Michelle Online','Emma Online','Samantha','Google US English','Zira'] : ['Andrew Online','Brian Online','Guy Online','Christopher Online','Eric Online','Daniel','Alex','Google US English','David']);
+  for (const n of pref){ const v = pool.find(x => x.name.includes(n)); if (v) return v; }
+  return pool.find(v => /natural|online/i.test(v.name)) || pool[0] || voices[0];
 }
 function show(you, me){
   const c = $('cap'); c.innerHTML = '';
-  if (you){ const y = document.createElement('span'); y.className = 'you'; y.textContent = 'You: ' + you; c.appendChild(y); }
+  if (you){ const y = document.createElement('span'); y.className = 'you'; y.textContent = (S.lang === 'es' ? 'Usted: ' : 'You: ') + you; c.appendChild(y); }
   c.appendChild(document.createTextNode(me)); c.classList.add('on');
 }
 function say(text, you){
   show(you, text);
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text); const v = pickVoice(); if (v) u.voice = v;
-  u.rate = 1.02; u.pitch = S.who === 'Mary' ? 1.08 : 0.92; speechSynthesis.speak(u);
+  const u = new SpeechSynthesisUtterance(text); const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
+  u.rate = 0.98; u.pitch = 1; speechSynthesis.speak(u);
 }
-function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
 function priceAnswer(s){
-  const open = pick(['Just so you have an idea, ','Generally speaking, ','To give you a rough picture, ']);
-  const body = s.price ? 'in the market ' + s.price + '.' : s.nop + '.';
-  const deal = pick([' The final price is between you and the pro, and you agree on it together.',' In the end, you and the pro agree on the price directly.',' The real price is something you settle with them directly.']);
-  const indie = ' Independent pros can sometimes cost less than companies, since they have less overhead, but it varies.';
-  const offer = pick([' Want me to ask them for a quote?',' I can ask them for a quote if you like.','']);
-  return open + body + deal + indie + offer;
+  const body = s.price ? L('inMarket') + s.price[S.lang] + '.' : s.nop[S.lang] + '.';
+  return pick(L('priceOpen')) + body + pick(L('priceDeal')) + L('priceIndie') + pick(L('priceOffer'));
 }
 function findSvc(t){ t = ' ' + t.toLowerCase() + ' '; return KB.services.find(s => s.words.some(w => t.includes(w))); }
 function has(t, arr){ t = t.toLowerCase(); return arr.some(w => t.includes(w)); }
+function isQuestion(l){ return /\?$/.test(l) || /^(what|who|whose|when|where|why|how|can|could|will|would|is|are|do|does|qu[eé]|qui[eé]n|cu[aá]ndo|d[oó]nde|c[oó]mo|por qu[eé]|puede)\b/.test(l); }
+function pending(){
+  if (S.step === 'ask') return S.svc.ask[S.lang][S.qi];
+  if (S.step === 'when') return L('when');
+  if (S.step === 'pref') return L('pref');
+  return '';
+}
 function reply(input){
   const t = input.trim(); if (!t) return;
   const l = t.toLowerCase();
-  if (has(l, ['type','keyboard','escribir'])) { $('typebox').classList.add('on'); $('ti').focus(); return say('Sure, you can type to me now.', t); }
-  if (has(l, ['male','a man','secretary man','james','hombre'])) { S.who = 'James'; $('photo').src = 'james.jpg'; return say("Of course. I'm James, your assistant. How can I help at home today?", t); }
-  if (has(l, ['female','a woman','mary','mujer'])) { S.who = 'Mary'; $('photo').src = 'mary.jpg'; return say("I'm Mary, your assistant. How can I help at home today?", t); }
+  if (S.step === 'lang') {
+    if (has(l, ['spanish','español','espanol','espaÃ±ol','spanol'])) { S.lang = 'es'; }
+    S.step = 'greet'; return say(S.lang === 'es' ? 'Perfecto, hablamos en español. ¿En qué le puedo ayudar hoy?' : L('help'), t);
+  }
+  if ((S.step === 'greet' || S.step === 'need') && S.lang === 'en' && (has(l, ['spanish','español','espanol']) || /\b(tengo|necesito|quiero|hola|ayuda|por favor)\b/.test(l))) {
+    S.lang = 'es'; if (has(l, ['spanish','español','espanol']) && !findSvc(l)) return say('Perfecto, hablamos en español. ¿En qué le puedo ayudar hoy?', t);
+  }
+  if (has(l, ['keyboard','type to you','escribir'])) { $('typebox').classList.add('on'); $('ti').focus(); return say(S.lang === 'es' ? 'Claro, puede escribirme.' : 'Sure, you can type to me now.', t); }
+  if (has(l, ['male assistant','a man','secretary man','james','talk to a man','hombre'])) { S.who = 'James'; $('photo').src = 'james.jpg'; return say(S.lang === 'es' ? 'Claro. Soy James, su asistente. ¿En qué le ayudo?' : "Of course. I'm James, your assistant. How can I help?", t); }
+  if (has(l, ['female assistant','a woman','mary','talk to a woman','mujer'])) { S.who = 'Mary'; $('photo').src = 'mary.jpg'; return say(S.lang === 'es' ? 'Soy Mary, su asistente. ¿En qué le ayudo?' : "I'm Mary, your assistant. How can I help?", t); }
   const nm = l.match(/(?:call you|your name is|name you)\s+([a-z]+)/); if (nm) { S.who = nm[1][0].toUpperCase() + nm[1].slice(1); return say('Nice, call me ' + S.who + '. What can I help you with at home?', t); }
   if (has(l, ['how much','cost','price','cuánto','cuanto','precio'])) {
     const s = S.svc || findSvc(l);
-    if (!s) return say('Tell me what the job is, and I will tell you the usual price range.', t);
-    const back = S.step === 'ask' ? ' ' + S.svc.ask[S.qi] : S.step === 'when' ? ' So, when do you need someone?' : '';
-    return say(priceAnswer(s) + back, t);
+    if (!s) return say(S.lang === 'es' ? 'Dígame qué trabajo es y le digo el rango de precios normal.' : 'Tell me what the job is, and I will tell you the usual price range.', t);
+    const back = pending(); return say(priceAnswer(s) + (back ? ' ' + back : ''), t);
+  }
+  if (S.step !== 'greet' && S.step !== 'need' && isQuestion(l)) {
+    let a;
+    if (has(l, ['name','who is coming','who will come','who comes','nombre','quién viene','quien viene'])) a = pick(L('proName'));
+    else if (has(l, ['licens','insur','certif','licencia','seguro'])) a = pick(L('license'));
+    else a = pick(L('callback'));
+    const back = pending(); return say(a + (back ? ' ' + L('meanwhile') + back.charAt(0).toLowerCase() + back.slice(1) : ''), t);
   }
   if (S.step === 'greet' || S.step === 'need') {
     const s = findSvc(l);
-    if (s) { S.svc = s; S.qi = 0; S.answers = []; S.step = 'ask';
-      return say('Got it, ' + s.label + '. ' + s.safety + ' ' + s.ask[0], t); }
-    if (has(l, KB.offTopic) || S.tries >= 1) { S.tries = 0;
-      return say("Sorry, that's outside what I can help with. But if anything at home needs fixing, I'm right here.", t); }
-    S.tries++; return say('Tell me what needs fixing at home, like a leak, the AC, an outlet, or a tree.', t);
+    if (s) { S.svc = s; S.qi = 0; S.answers = []; S.step = 'ask'; S.tries = 0;
+      return say(L('gotit') + s.label[S.lang] + '. ' + s.safety[S.lang] + ' ' + s.ask[S.lang][0], t); }
+    if (has(l, KB.offTopic) || S.tries >= 1) { S.tries = 0; return say(pick(L('decline')), t); }
+    S.tries++; return say(L('needAgain'), t);
   }
   if (S.step === 'ask') {
     S.answers.push(t); S.qi++;
-    if (S.qi < S.svc.ask.length) return say(S.svc.ask[S.qi], t);
-    S.step = 'when'; return say('When do you need someone: today, tomorrow, or this week?', t);
+    if (S.qi < S.svc.ask[S.lang].length) return say(S.svc.ask[S.lang][S.qi], t);
+    S.step = 'when'; return say(L('when'), t);
   }
-  if (S.step === 'when') { S.when = t; S.step = 'pref';
-    return say('Do you want a company, or an independent pro? For companies I only suggest 4 stars and up.', t); }
-  if (S.step === 'pref') { S.pref = has(l, ['compan','empresa']) ? 'a company with 4 stars or more' : 'an independent pro';
-    S.step = 'call'; return say('Okay, ' + S.pref + '. Do you want me to call them for you, or would you rather talk to them yourself?', t); }
+  if (S.step === 'when') { S.when = t; S.step = 'pref'; return say(L('pref'), t); }
+  if (S.step === 'pref') { S.pref = has(l, ['compan','empresa']) ? L('company') : L('indie'); S.step = 'call'; return say(L('callq')(S.pref), t); }
   if (S.step === 'call') { S.step = 'done';
-    const me = has(l, ['you','call them','yes','sí','si ']) ;
-    return say(me ? 'Perfect. I will call ' + S.pref + ' near you, explain ' + S.svc.label + ', ask if they can come ' + S.when + ', and let you know. If they want to talk with you, your phone will ring. This is a test version, so no real call goes out yet.'
-                  : 'No problem. I will show you ' + S.pref + ' near you so you can text or call them directly. This is a test version, so no real list yet.', t); }
+    const me = has(l, ['you call','call them','call for me','yes','you do it','sí','si ','usted','llame']);
+    return say(me ? L('willCall')(S.pref, S.svc.label[S.lang], S.when) : L('selfCall')(S.pref), t); }
   if (S.step === 'done') { S.step = 'need'; S.svc = null; return reply(t); }
 }
 function listen(){
   const R = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!R) { $('typebox').classList.add('on'); $('ti').focus(); return say("I can't hear you in this browser, so please type to me."); }
+  if (!R) { $('typebox').classList.add('on'); $('ti').focus(); return say(S.lang === 'es' ? 'No le puedo escuchar en este navegador, por favor escríbame.' : "I can't hear you in this browser, so please type to me."); }
   if (rec) { rec.stop(); return; }
-  rec = new R(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 1;
+  rec = new R(); rec.lang = S.lang === 'es' ? 'es-US' : 'en-US'; rec.interimResults = false; rec.maxAlternatives = 1;
   $('stage').classList.add('listening');
-  rec.onresult = e => { const r = e.results[0][0]; if (r.confidence && r.confidence < 0.55) return say(pick(["Sorry, I may have misheard. Could you say that again?","I'm not sure I got that right. Can you repeat it for me?"])); reply(r.transcript); };
-  rec.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { say("I need permission to use your microphone. Please allow it and tap the mic again."); } else { say(pick(["Sorry, I didn't catch that. Tap the mic and say it again.","I may have missed that. Could you repeat it?"])); } };
+  rec.onresult = e => { const r = e.results[0][0]; if (r.confidence && r.confidence < 0.5) return say(pick(L('misheard'))); reply(r.transcript); };
+  rec.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') say(L('noMic')); else if (ev.error !== 'aborted') say(pick(L('misheard'))); };
   rec.onend = () => { $('stage').classList.remove('listening'); rec = null; };
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   rec.start();
 }
+function afterSpeech(fn){ if (!('speechSynthesis' in window)) return fn(); const w = setInterval(() => { if (!speechSynthesis.speaking) { clearInterval(w); fn(); } }, 300); }
 let greeted = false;
-const HELLO = () => "Hi, I'm " + S.who + ". How can I help you today?";
-show(null, HELLO());
+show(null, "Hi, I'm Mary. How can I help you today?");
 $('tap').addEventListener('click', () => {
-  if (!greeted) { greeted = true; S.step = 'greet'; say(HELLO());
-    if ('speechSynthesis' in window) { const w = setInterval(() => { if (!speechSynthesis.speaking) { clearInterval(w); listen(); } }, 300); } else listen();
-    return; }
+  if (!greeted) { greeted = true; S.step = 'lang'; say(T.hello.en(S.who)); afterSpeech(listen); return; }
   listen(); });
 $('mic').addEventListener('click', e => { e.stopPropagation(); $('tap').click(); });
 $('kbd').addEventListener('click', () => { $('typebox').classList.toggle('on'); if ($('typebox').classList.contains('on')) $('ti').focus(); });
-$('typebox').addEventListener('submit', e => { e.preventDefault(); const v = $('ti').value; $('ti').value = ''; if (!greeted) { greeted = true; } reply(v); });
+$('typebox').addEventListener('submit', e => { e.preventDefault(); const v = $('ti').value; $('ti').value = ''; if (!greeted) { greeted = true; S.step = 'greet'; } reply(v); });
 </script>
 </body>
 </html>
