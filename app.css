@@ -883,3 +883,11 @@ body.rq-mode .live-rq{display:none}
 /* owner 12-13: 'Choose your pro' line over the stars, shows a few seconds then fades */
 .arc .arc-c{transition:opacity 1.2s ease}.arc .arc-c[hidden]{display:none}.arc .arc-c.gone{opacity:0}
 #s-rq .sel-ph{flex-wrap:wrap}
+/* owner 12-13: on phones the Requests pill lights up bright yellow and blinks on/off like a lamp */
+@media (max-width:640px){.pb-req.live{position:relative;overflow:hidden;isolation:isolate;animation:rqhalo 1.2s steps(1,end) infinite}
+.pb-req.live::before{display:none}
+.pb-req.live::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 50%,#FFFFFF 0%,#FEF9C3 35%,#FDE047 100%);z-index:-1;animation:rqlamp 1.2s steps(1,end) infinite}
+.pb-req.live span{animation:rqtxt 1.2s steps(1,end) infinite}}
+@keyframes rqlamp{0%{opacity:1}50%{opacity:0}}
+@keyframes rqtxt{0%{color:#0F172A;text-shadow:none}50%{color:#fff}}
+@keyframes rqhalo{0%{filter:drop-shadow(0 0 8px rgba(250,204,21,1))}50%{filter:none}}
