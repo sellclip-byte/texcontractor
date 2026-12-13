@@ -1391,9 +1391,7 @@
     var t = ''; try { t = await token(); } catch (_) {}
     var uid = t && session && session.user ? session.user.id : '';
     if (!uid) return false;
-    var ok = false;
-    try { ok = !!(await rpc('texcontractor_is_technician', { p_user: uid }, true)); } catch (_) {}
-    if (!ok) { try { ok = !!(await rpc('texcontractor_is_site_admin', { p_user: uid }, true)); } catch (_) {} }
+    var ok = true; // owner 12-13: any signed-in member reads the request (photos + details); the customer's number stays for listed pros only (DB)
     if (ok) rqPro = true; return ok;
   }
   function rqGate(q) {
@@ -1401,7 +1399,7 @@
     RQ.list.forEach(function (x) { if (x.el) { x.el.classList.toggle('on', x === q); x.el.classList.toggle('dim', x !== q); } });
     $('rq-chip').textContent = rqLabel(q) + (rqZip(q) ? ' ' + rqZip(q) : '');
     $('rq-title').textContent = '🔒 For ProsRing pros only'; show('rq-cam', false);
-    $('rq-body').textContent = 'To see this request, add your phone number and get listed free as a pro.'; $('rq-body').hidden = false;
+    $('rq-body').textContent = 'To see this request, sign in with your phone number (free).'; $('rq-body').hidden = false;
     $('rq-ph').innerHTML = ''; $('rq-ph').hidden = true; show('rq-text', false); show('rq-call', false); show('rq-num', false);
     var note = $('rq-note'); note.classList.remove('warn');
     note.innerHTML = '<a class="rq-join" href="/join?from=request">Join as a pro, free ›</a><br><button type="button" class="link" id="rq-signin">Already listed? Sign in</button>';
