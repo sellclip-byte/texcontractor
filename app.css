@@ -879,3 +879,7 @@ body.rq-mode .live-rq{display:none}
 #s-rq .rq-join{display:inline-block;margin:4px 0 6px;padding:9px 18px;border-radius:999px;background:#16A34A;color:#fff;font:800 14px Inter,sans-serif;text-decoration:none}
 
 /* owner 12-12 23:05: site felt heavy. Measured in owner's Chrome: every frame ~1s (ring hue filter animation repainting each frame). Removed hue filter + footer blur; halos on their own GPU layer. */
+
+/* owner 12-13: 'Choose your pro' line over the stars, shows a few seconds then fades */
+.arc .arc-c{transition:opacity 1.2s ease}.arc .arc-c[hidden]{display:none}.arc .arc-c.gone{opacity:0}
+#ring-hint.tag .hchoose{display:block;font-size:15px;color:#0F172A;font-weight:800;margin-bottom:2px;transition:opacity 1.2s ease,max-height 1.2s ease;max-height:30px;overflow:hidden}#ring-hint.tag .hchoose.gone{opacity:0;max-height:0}

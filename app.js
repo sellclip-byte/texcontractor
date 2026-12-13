@@ -306,21 +306,22 @@
     b.classList.add('fx'); b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px';
   }
   // big gradient words that wrap over the top of the big ring, stay a few seconds, then fade
-  var ARC = { issue: 'Top Rated Local Pros', zip: 'Thousands of pros across the US', zipM: 'No calls or texts until you message a pro', zipCo: 'Top Rated Companies', ringM: 'Talk to the pro directly. No middleman.', ringCo: 'Top Rated Companies · Tap to call', req: 'Almost ready! Expect a message from your pros.' };
+  var ARC = { issue: 'Top Rated Local Pros', zip: 'Thousands of pros across the US', zipM: 'No calls or texts until you message a pro', zipCo: 'Top Rated Companies', ringM: 'Talk to the pro directly. No middleman.', ringCo: 'Top Rated Companies · Tap to call', req: 'Almost ready! Expect a message from your pros.', pickM: 'Choose your pro. Text or call them directly.', pickCo: 'Choose a company. Call them directly.' };
   function showArc(txt, step) {
     var isReq = step === 'req', ring = isReq ? $('req-form') : document.querySelector('.h2'); if (!ring) return;
     var r = ring.getBoundingClientRect(), mob = innerWidth <= 640, stars = step === 'zip' || step === 'ring' || step === 'issue', fs = isReq ? (mob ? 17 : 27) : (stars ? (mob ? 17 : 28) : (mob ? 21 : 34));
-    var R = r.width / 2 + (mob ? 12 : 22) + fs * 0.25, R2 = R + fs * 1.35, size = Math.ceil(2 * (stars ? R2 : R) + fs * 2 + 20), c = size / 2;
+    var pick = step === 'ring', R = r.width / 2 + (mob ? 12 : 22) + fs * 0.25, R2 = R + fs * 1.35, R3 = R2 + fs * 1.55, RO = pick ? R3 : (stars ? R2 : R), size = Math.ceil(2 * RO + fs * 2 + 20), c = size / 2; // owner 12-13: a line over the stars on the ring, a few seconds
     // tall oval (request form on phones): curve the words around its rounded top
     var cy = r.height > r.width + 4 ? r.top + r.width / 2 : r.top + r.height / 2;
     var a = $('arc'); a.setAttribute('width', size); a.setAttribute('height', size); a.setAttribute('viewBox', '0 0 ' + size + ' ' + size);
     a.classList.toggle('dark', isReq);
-    var nv = document.querySelector('.tnav'), nb = (!isReq && nv) ? nv.getBoundingClientRect().bottom + 4 : 0, top0 = cy - c, apex = cy - (stars ? R2 + fs * 0.4 : R) - fs; if (nb && apex < nb) top0 += nb - apex; // keep the words under the top menu
+    var nv = document.querySelector('.tnav'), nb = (!isReq && nv) ? nv.getBoundingClientRect().bottom + 4 : 0, top0 = cy - c, apex = cy - (pick ? R3 + fs * 0.3 : (stars ? R2 + fs * 0.4 : R)) - fs; if (nb && apex < nb) top0 += nb - apex; // keep the words under the top menu
     a.style.left = Math.round(r.left + r.width / 2 - c) + 'px'; a.style.top = Math.round(top0) + 'px';
     $('arcp').setAttribute('d', 'M ' + (c - R) + ' ' + c + ' A ' + R + ' ' + R + ' 0 0 1 ' + (c + R) + ' ' + c);
     var g = $('arcg'); g.setAttribute('x1', c - R); g.setAttribute('x2', c + R);
     $('arc-x').style.fontSize = fs + 'px'; $('arc-t').textContent = txt;
     var as = $('arc-s'); if (as) { if (stars) { $('arcp2').setAttribute('d', 'M ' + (c - R2) + ' ' + c + ' A ' + R2 + ' ' + R2 + ' 0 0 1 ' + (c + R2) + ' ' + c); as.style.fontSize = Math.round(fs * 1.5) + 'px'; as.removeAttribute('hidden'); } else as.setAttribute('hidden', ''); } // owner 12-10: gold stars over the phone ZIP words
+    var ac = $('arc-c'); if (ac) { clearTimeout(st.pickT); ac.classList.remove('gone'); if (pick) { $('arcp3').setAttribute('d', 'M ' + (c - R3) + ' ' + c + ' A ' + R3 + ' ' + R3 + ' 0 0 1 ' + (c + R3) + ' ' + c); ac.style.fontSize = Math.round(fs * 1.05) + 'px'; $('arc-ct').textContent = st.mode === 'co' ? ARC.pickCo : ARC.pickM; ac.removeAttribute('hidden'); st.pickT = setTimeout(function () { ac.classList.add('gone'); }, 4500); } else ac.setAttribute('hidden', ''); }
     a.removeAttribute('hidden'); a.classList.remove('out', 'in'); void a.getBoundingClientRect(); a.classList.add('in');
     if (step !== 'ring') hintT.push(setTimeout(hideArc, isReq ? 15000 : 6500)); // owner 12-10: ring words stay while the pros turn
   }
@@ -605,7 +606,7 @@
       if (st.step !== 'ring' || st.sel) return;
       var txt = st.mode === 'co' ? ARC.ringCo : ARC.ringM;
       // computers: the pros circle around the words, so the line goes inside the circle under the count (gold stars + words)
-      if (innerWidth > 640) { var h = $('ring-hint'); if (h) { h.innerHTML = '<span class="hstars">★★★★★</span><span class="htxt"></span>'; h.lastChild.textContent = txt; h.classList.add('tag'); } return; }
+      if (innerWidth > 640) { var h = $('ring-hint'); if (h) { h.innerHTML = '<span class="hchoose"></span><span class="hstars">★★★★★</span><span class="htxt"></span>'; h.firstChild.textContent = st.mode === 'co' ? ARC.pickCo : ARC.pickM; h.lastChild.textContent = txt; h.classList.add('tag'); var hc = h.firstChild; clearTimeout(st.pickT); st.pickT = setTimeout(function () { hc.classList.add('gone'); }, 4500); } return; }
       var ap = $('a2hs-pill'); if (ap && !ap.hidden) { st.ringArcT = setTimeout(ringArc, 700); return; }
       showArc(txt, 'ring');
     } catch (_) {}
