@@ -1075,6 +1075,8 @@
     if (needWhere) { var rs = $('req-svc'); if (rs.options.length < 2) SERVICES.slice().sort(function (a, b) { return a[1].localeCompare(b[1]); }).forEach(function (x) { var o = document.createElement('option'); o.value = x[0]; o.textContent = x[1]; rs.appendChild(o); }); if (st.service) rs.value = st.service; $('req-zip').value = $('rq-zip').value || load('prosring_zip') || ''; }
     $('req-sub').textContent = needWhere ? 'Pros near you will see it.' : (LABEL[st.service] || st.service) + ' · ' + st.city + ', ' + st.state;
     $('req-phone').value = fmtPhone(myPhone() || load('prosring_phone') || '');
+    // owner 12-13: customer's name so the pro knows who to ask for (saved to the account's full_name)
+    if ($('req-name')) $('req-name').value = ((session && session.user && session.user.user_metadata) || {}).full_name || load('prosring_name') || '';
     show('req-fields', true); show('req-code', false); $('req-msg').textContent = ''; $('req-go').textContent = 'Post';
     renderSlots(); show('req', true); document.body.classList.add('reqopen'); $('core').classList.add('away'); show('orbit-wrap', false); landSync();
     track('pr_req_open');
@@ -1131,7 +1133,7 @@
           if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { show('req-email', true); msg.textContent = 'A landline cannot get a text code. Enter your email and we send you a sign-in link.'; $('req-email').focus(); return; }
           btn.disabled = true;
           try {
-            store(REQ_DRAFT, { at: Date.now(), service: st.service, zip: st.zip, city: st.city, state: st.state, lat: st.lat, lng: st.lng, note: $('note').value, phone: $('req-phone').value, cnt: st.cnt, fromRq: st.step === 'rq' });
+            store(REQ_DRAFT, { at: Date.now(), service: st.service, zip: st.zip, city: st.city, state: st.state, lat: st.lat, lng: st.lng, note: $('note').value, phone: $('req-phone').value, name: ($('req-name') || {}).value || '', cnt: st.cnt, fromRq: st.step === 'rq' });
             await sendEmailLink(em);
             msg.className = 'msg good'; msg.textContent = 'Check your email and tap the link. Your request will be ready to post.';
           } catch (err2) { msg.textContent = err2.message; }
@@ -1189,6 +1191,7 @@
     for (var i = 0; i < st.photos.length; i++) paths.push(await upload(await shrink(st.photos[i].file)));
     var id = await rpc('texcontractor_request_create', { p_service: st.service, p_state: st.state, p_city: st.city, p_title: title, p_body: askLine + '\n\n' + note + '\n\nZIP: ' + st.zip + ' · via ProsRing', p_photo_paths: paths, p_contact_chat: false, p_contact_text: text, p_contact_call: call, p_phone: reqPhone }, true);
     var rid = String(Array.isArray(id) ? id[0] : id);
+    try { var nm = (($('req-name') || {}).value || '').trim().replace(/\s+/g, ' ').slice(0, 40); if (nm) { store('prosring_name', nm); var md0 = (session && session.user && session.user.user_metadata) || {}; if (md0.full_name !== nm) { var uu = await api('/auth/v1/user', { method: 'PUT', headers: authHeaders(await token()), body: JSON.stringify({ data: { full_name: nm } }) }); if (uu && uu.id) { session.user = uu; store(SESSION_KEY, session); } } } } catch (_) {}
     try { await rpc('texcontractor_request_set_boom', { p_request_id: rid, p_wanted_pros: st.cnt }, true); } catch (_) {}
     track('pr_request_posted', { service: st.service, state: st.state, count: st.cnt, pref: st.pref, photos: paths.length, ask: ask, budget: bud || '', cam: cam ? 1 : 0 });
     if ($('req-budget')) $('req-budget').value = '';
@@ -1643,7 +1646,7 @@
       st.service = d.service; st.zip = d.zip; st.city = d.city; st.state = d.state; st.lat = d.lat; st.lng = d.lng; st.cnt = d.cnt || st.cnt;
       if (d.fromRq) { try { enterRequests(false); } catch (_) {} }
       openReq();
-      $('note').value = d.note || ''; $('req-phone').value = d.phone || ''; $('req-land').checked = true; $('req-agree').checked = true; landSync();
+      $('note').value = d.note || ''; $('req-phone').value = d.phone || ''; if ($('req-name') && d.name) $('req-name').value = d.name; $('req-land').checked = true; $('req-agree').checked = true; landSync();
       try { pickIn('[data-cnt]', 'cnt', st.cnt); } catch (_) {}
       $('req-msg').className = 'msg good'; $('req-msg').textContent = 'You are signed in. Tap Post to send your request.';
       return;
