@@ -263,7 +263,7 @@
     try { var sc0 = $('side-card'); if (sc0 && $('ring-sel').parentNode === sc0) sc0.hidden = !(step === 'ring' && st.sel); } catch (_) {}
     try { $('trades').classList.toggle('off', /^(ring|auth|done)$/.test(step)); } catch (_) {}
     try { if (!dims.mobile) layout(); } catch (_) {}
-    if (step !== 'ring') { try { var hb = $('hello-pros'); if (hb) hb.querySelectorAll('img.stay').forEach(function (im) { im.classList.remove('on'); setTimeout(function () { im.remove(); }, 2800); }); } catch (_) {} }
+    if (step !== 'ring') { try { var hb = $('hello-pros'); if (hb) hb.querySelectorAll('img.stay').forEach(function (im) { im.classList.remove('on'); setTimeout(function () { im.remove(); }, im.classList.contains('cam-ad') ? 3400 : 2800); }); } catch (_) {} }
     if (step === 'zip' || step === 'ring') { try { hello(step); } catch (_) {} }
     $('core').classList.toggle('wide', step === 'auth');
     $('core').classList.remove('rqbig');
@@ -1579,7 +1579,8 @@
     // owner 12-04: show every visit (was first visit only)
     try { localStorage.setItem(k, '1'); } catch (_) {}
     var box = $('hello-pros'); if (!box) return;
-    while (box.firstChild) box.firstChild.remove(); box.hidden = false;
+    // owner 12-13: the cam photo fades out slowly when the visitor moves on (do not cut it)
+    Array.prototype.slice.call(box.children).forEach(function (c) { if (c.classList.contains('cam-ad')) { c.classList.remove('on'); setTimeout(function () { c.remove(); }, 3400); } else c.remove(); }); box.hidden = false;
     var t = 800;
     HELLO[key].forEach(function (h) {
       var fig = h[0];
@@ -1590,6 +1591,8 @@
       if (key === 'home' && h[1] === 'l') { im.src = 'img/cam/water-heater.jpg'; im.alt = 'Estimate on the Cam: a homeowner shows a leaking water heater to a pro on a video call'; im.className = 'h-l cam-ad'; im.addEventListener('click', function () { track('pr_cam_hello_click'); location.href = '/estimate-on-the-cam'; }); }
       var on = t, off = t + h[2];
       setTimeout(function () { im.classList.add('on'); }, on);
+      // owner 12-13: the cam photo stays until the visitor moves to the next step; the right figure still comes and goes on its usual timing
+      if (im.classList.contains('cam-ad')) { im.classList.add('stay'); t = off + 3000; return; }
       if (!h[2]) { im.classList.add('stay'); if (key === 'ring') ringJoin(box, im); return; }
       setTimeout(function () { im.classList.remove('on'); }, off);
       setTimeout(function () { im.remove(); }, off + 2800);
