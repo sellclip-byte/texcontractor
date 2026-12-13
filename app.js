@@ -310,7 +310,7 @@
   function showArc(txt, step) {
     var isReq = step === 'req', ring = isReq ? $('req-form') : document.querySelector('.h2'); if (!ring) return;
     var r = ring.getBoundingClientRect(), mob = innerWidth <= 640, stars = step === 'zip' || step === 'ring' || step === 'issue', fs = isReq ? (mob ? 17 : 27) : (stars ? (mob ? 17 : 28) : (mob ? 21 : 34));
-    var pick = step === 'ring', R = r.width / 2 + (mob ? 12 : 22) + fs * 0.25, R2 = R + fs * 1.35, R3 = R2 + fs * 1.55, RO = pick ? R3 : (stars ? R2 : R), size = Math.ceil(2 * RO + fs * 2 + 20), c = size / 2; // owner 12-13: a line over the stars on the ring, a few seconds
+    var pick = step === 'ring' && innerWidth <= 640, R = r.width / 2 + (mob ? 12 : 22) + fs * 0.25, R2 = R + fs * 1.35, R3 = R2 + fs * 1.55, RO = pick ? R3 : (stars ? R2 : R), size = Math.ceil(2 * RO + fs * 2 + 20), c = size / 2; // owner 12-13: a line over the stars on the ring, a few seconds
     // tall oval (request form on phones): curve the words around its rounded top
     var cy = r.height > r.width + 4 ? r.top + r.width / 2 : r.top + r.height / 2;
     var a = $('arc'); a.setAttribute('width', size); a.setAttribute('height', size); a.setAttribute('viewBox', '0 0 ' + size + ' ' + size);
@@ -606,7 +606,7 @@
       if (st.step !== 'ring' || st.sel) return;
       var txt = st.mode === 'co' ? ARC.ringCo : ARC.ringM;
       // computers: the pros circle around the words, so the line goes inside the circle under the count (gold stars + words)
-      if (innerWidth > 640) { var h = $('ring-hint'); if (h) { h.innerHTML = '<span class="hchoose"></span><span class="hstars">★★★★★</span><span class="htxt"></span>'; h.firstChild.textContent = st.mode === 'co' ? ARC.pickCo : ARC.pickM; h.lastChild.textContent = txt; h.classList.add('tag'); var hc = h.firstChild; clearTimeout(st.pickT); st.pickT = setTimeout(function () { hc.classList.add('gone'); }, 4500); } return; }
+      if (innerWidth > 640) { var h = $('ring-hint'); if (h) { h.innerHTML = '<span class="hstars">★★★★★</span><span class="htxt"></span>'; h.lastChild.textContent = txt; h.classList.add('tag'); } return; }
       var ap = $('a2hs-pill'); if (ap && !ap.hidden) { st.ringArcT = setTimeout(ringArc, 700); return; }
       showArc(txt, 'ring');
     } catch (_) {}
