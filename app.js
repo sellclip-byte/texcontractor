@@ -1292,8 +1292,13 @@
     }).join('');
   }
   $('my-req-list').addEventListener('click', async function (e) {
+    var sb = e.target.closest('[data-star]'); // owner 12-14: "Got a pro" -> stars (kept private) -> closed
+    if (sb) { var rw = sb.closest('.rq'); rw.querySelectorAll('[data-star]').forEach(function (x) { x.disabled = true; });
+      try { await rpc('texcontractor_request_got_pro', { p_request_id: rw.dataset.id, p_rating: +sb.dataset.star || null }, true); track('pr_req_got_pro'); } catch (err) { $('prof-msg').className = 'msg'; $('prof-msg').textContent = err.message; }
+      loadMyRequests(); return; }
     var b = e.target.closest('[data-close]'); if (!b) return;
     var row = b.closest('.rq'), id = row.dataset.id, why = b.dataset.close;
+    if (why === 'got') { var ra = row.querySelector('.rq-a'); ra.className = 'rq-stars'; ra.innerHTML = '<span>Great! How was ProsRing?</span><div>' + [5, 4, 3, 2, 1].map(function (n) { return '<button type="button" data-star="' + n + '" aria-label="' + n + ' star' + (n > 1 ? 's' : '') + '">★</button>'; }).join('') + '</div><small>Tap a star to close your request.</small>'; return; }
     if (!row.classList.contains('confirm')) { row.classList.add('confirm'); b.textContent = why === 'got' ? 'Tap again to close' : 'Tap again to cancel'; setTimeout(function () { if (row.isConnected) { row.classList.remove('confirm'); loadMyRequests(); } }, 4000); return; }
     b.disabled = true;
     try { await rpc('texcontractor_request_close', { p_request_id: id }, true); track(why === 'got' ? 'pr_req_got_pro' : 'pr_req_cancel'); } catch (err) { $('prof-msg').className = 'msg'; $('prof-msg').textContent = err.message; }
