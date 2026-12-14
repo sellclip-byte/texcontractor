@@ -1125,6 +1125,7 @@
         if (!v0) { msg.textContent = 'We could not find this ZIP code.'; $('req-zip').focus(); return; }
         st.service = svc0; st.zip = z0; st.city = v0.city; st.state = v0.state; st.lat = v0.lat; st.lng = v0.lng; store('prosring_zip', z0);
       }
+      if ($('req-name') && !$('req-name').value.trim()) { msg.className = 'msg'; msg.textContent = 'Enter your name so the pro knows who to call.'; $('req-name').focus(); return; } // owner 12-14: name required
       if (!agreed('req-agree', 'req-agree-l', msg)) return;
       if (land) {
         st.pref = 'call';
