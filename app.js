@@ -260,6 +260,7 @@
     ['s-issue', 's-zip', 's-ring', 's-auth', 's-done', 's-rq'].forEach(function (s) { show(s, s === 's-' + step); });
     if (step !== 'rq') { try { show('rq-wrap', false); document.body.classList.remove('rq-mode'); } catch (_) {} }
     st.step = step;
+    try { var fc0 = $('full-card'); if (fc0 && FULL && FULL.el) { fc0.hidden = !((step === 'ring' && st.sel && FULL.el === $('ring-sel')) || (step === 'rq' && FULL.el === $('rq-one'))); document.body.classList.toggle('full-on', !fc0.hidden); } } catch (_) {}
     try { var sc0 = $('side-card'); if (sc0 && $('ring-sel').parentNode === sc0) sc0.hidden = !(step === 'ring' && st.sel); } catch (_) {}
     try { $('trades').classList.toggle('off', /^(ring|auth|done)$/.test(step)); } catch (_) {}
     try { if (!dims.mobile) layout(); } catch (_) {}
@@ -810,6 +811,28 @@
     document.body.classList.toggle('side-on', on);
     return on;
   }
+  // owner 12-15: on phones a pro card or a request opens FULL screen under the top buttons, with a Back button
+  var FULL = { el: null, home: null, back: null };
+  function fullOpen(id, backFn) {
+    var fc = $('full-card'), el = $(id); if (!fc || !el) return false;
+    if (!(isPhone || dims.mobile || window.innerWidth < 900)) return false;
+    if (FULL.el && FULL.el !== el) fullClose();
+    if (el.parentNode !== fc) { FULL.home = el.parentNode; FULL.next = el.nextSibling; fc.appendChild(el); }
+    var b2 = $('full-back2'); if (!b2) { b2 = document.createElement('button'); b2.id = 'full-back2'; b2.type = 'button'; b2.className = 'full-back2'; b2.textContent = '‹ Back'; b2.addEventListener('click', function (e) { e.stopPropagation(); var f = FULL.back; if (f) f(); else fullClose(); }); }
+    fc.appendChild(b2);
+    FULL.el = el; FULL.back = backFn;
+    if (fc.parentNode !== document.body) document.body.appendChild(fc);
+    var tp = 0; document.querySelectorAll('header.top, header.top .tnav').forEach(function (h) { var r = h.getBoundingClientRect(); if (r.height && r.bottom > tp) tp = r.bottom; }); fc.style.top = Math.round(tp) + 'px';
+    fc.hidden = false; fc.scrollTop = 0; try { hideNudge(); } catch (_) {}
+    document.body.classList.add('full-on'); return true;
+  }
+  function fullClose() {
+    var fc = $('full-card'); if (!fc) return;
+    if (FULL.el && FULL.el.parentNode === fc && FULL.home) FULL.home.insertBefore(FULL.el, FULL.next && FULL.next.parentNode === FULL.home ? FULL.next : null);
+    FULL.el = null; FULL.back = null; fc.hidden = true; document.body.classList.remove('full-on');
+  }
+  function fullSel(on) { if (!on) { if (FULL.el === $('ring-sel')) fullClose(); return false; } return fullOpen('ring-sel', function () { unselect(); }); }
+  if ($('full-back')) $('full-back').addEventListener('click', function (e) { e.stopPropagation(); var f = FULL.back; if (f) f(); else fullClose(); });
   function selectPro(p) {
     st.sel = p; hideNudge(); try { hideArc(); } catch (_) {}
     ring.list.forEach(function (q) { if (q.el) { q.el.classList.toggle('on', q === p); q.el.classList.toggle('dim', q !== p); } });
@@ -836,6 +859,8 @@
     if (st.step !== 'ring') go('ring');
     if (dockSel(true)) { show('ring-sel', true); $('core').classList.remove('rqbig'); track('pr_pick', { tier: p.tier }); return; }
     show('ring-pick', false); show('ring-none', false); show('ring-sel', true);
+    // owner 12-15: on phones the pro card opens full screen under the top buttons, with a Back button
+    if (fullSel(true)) { if (!p.co && p.about && !/^Contact .{1,80} directly for /i.test(p.about)) { $('sel-about').textContent = String(p.about).trim(); $('sel-about').hidden = false; } track('pr_pick', { tier: p.tier, full: 1 }); return; }
     $('core').classList.add('rqbig'); // owner 12-05: the pro card fills the whole ring while it is open
     track('pr_pick', { tier: p.tier });
   }
@@ -849,7 +874,7 @@
   document.addEventListener('click', function (e) {
     if (st.step !== 'ring') return;
     var t = e.target; if (!t || !t.closest) return;
-    if (t.closest('#ring-sel, #side-card, .pro, button, a, input, select, textarea, label, [role=dialog], .modal, .sheet, header, footer, .top, .pills, .req, .proc, #prof')) return;
+    if (t.closest('#ring-sel, #side-card, #full-card, .pro, button, a, input, select, textarea, label, [role=dialog], .modal, .sheet, header, footer, .top, .pills, .req, .proc, #prof')) return;
     if (st.sel) { unselect(); return; }
     // owner 12-05 20:23: no pro open -> a click on the empty page goes back to the catalog
     if (t.closest('#core')) return;
@@ -858,7 +883,7 @@
   function unselect() {
     st.sel = null; stage.classList.remove('paused');
     ring.list.forEach(function (q) { if (q.el) q.el.classList.remove('on', 'dim'); });
-    show('ring-sel', false); dockSel(false); show('ring-pick', true); $('core').classList.remove('rqbig');
+    show('ring-sel', false); dockSel(false); fullSel(false); show('ring-pick', true); $('core').classList.remove('rqbig');
     if (isPhone) setTimeout(showNudge, 400);
     ringArc();
   }
@@ -1387,7 +1412,7 @@
     RQ.shown = RQ.list.filter(function (q) { var gk = (q.state + "|" + q.city).toLowerCase(), g = staticGeo[gk] || geoCache[gk]; if (!g || !g.length) return q.state === z.state; return Math.min.apply(null, g.map(function (p) { return miles(z.lat, z.lng, p[0], p[1]); })) <= 75; });
   }
   function rqHome() {
-    RQ.sel = null; show('rq-one', false); show('rq-home', true); stage.classList.remove('paused'); $('core').classList.remove('rqbig');
+    RQ.sel = null; if (FULL.el === $('rq-one')) fullClose(); show('rq-one', false); show('rq-home', true); stage.classList.remove('paused'); $('core').classList.remove('rqbig');
     RQ.list.forEach(function (q) { if (q.el) q.el.classList.remove('on', 'dim'); });
     var n = RQ.shown.length;
     $('rq-count').textContent = n ? n + ' open' : ''; show('rq-count', n > 0);
@@ -1413,7 +1438,7 @@
     var note = $('rq-note'); note.classList.remove('warn');
     note.innerHTML = '<a class="rq-join" href="/join?from=request">Join as a pro, free ›</a><br><button type="button" class="link" id="rq-signin">Already listed? Sign in</button>';
     var si = $('rq-signin'); if (si) si.addEventListener('click', function (e) { e.stopPropagation(); track('pr_rq_signin', {}); openAuth(); });
-    $('core').classList.add('rqbig'); show('rq-home', false); show('rq-one', true);
+    $('core').classList.add('rqbig'); show('rq-home', false); show('rq-one', true); fullOpen('rq-one', function () { rqHome(); });
     track('pr_rq_locked', { service: q.service });
   }
   async function rqOpen(q) {
@@ -1432,7 +1457,7 @@
     $('rq-text').querySelector('span:last-child').textContent = chatOnly ? 'I can help' : 'Text';
     $('rq-note').textContent = chatOnly ? 'Send the customer a short offer. They get your name and number.' : q.contact_text && q.contact_call ? 'The customer asked for a text or a call. Pros confirm their phone once.' : q.contact_call ? 'The customer asked for a call. Pros confirm their phone once.' : 'The customer asked for a text. Pros confirm their phone once.';
     show('rq-num', false); $('rq-note').classList.remove('warn');
-    $('core').classList.add('rqbig'); show('rq-home', false); show('rq-one', true);
+    $('core').classList.add('rqbig'); show('rq-home', false); show('rq-one', true); fullOpen('rq-one', function () { rqHome(); });
   }
   async function rqContact(how) {
     var q = RQ.sel; if (!q) return; var note = $('rq-note');
@@ -1461,7 +1486,7 @@
   $('rq-text').addEventListener('click', function (e) { e.stopPropagation(); rqContact('text'); });
   $('rq-call').addEventListener('click', function (e) { e.stopPropagation(); rqContact('call'); });
   $('rq-back').addEventListener('click', function (e) { e.stopPropagation(); rqHome(); });
-  document.addEventListener('click', function (e) { if (st.step !== 'rq' || !RQ.sel) return; var t = e.target; if (!t || !t.closest || t.closest('#rq-one, .rqb, button, a, input, select, textarea, header, footer, .tnav')) return; rqHome(); });
+  document.addEventListener('click', function (e) { if (st.step !== 'rq' || !RQ.sel) return; var t = e.target; if (!t || !t.closest || t.closest('#rq-one, #full-card, .rqb, button, a, input, select, textarea, header, footer, .tnav')) return; rqHome(); });
   async function rqNear() {
     var z = digits($('rq-zip').value).slice(0, 5); $('rq-zip').value = z; var area = $('rq-area');
     if (z.length < 5) { RQ.zip = null; area.textContent = ''; rqFilter(); rqPlace(); rqHome(); return; }
