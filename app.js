@@ -1594,6 +1594,7 @@
       var fig = h[0];
       if (key === 'ring' && FIG[st.service]) fig = 'fig-' + FIG[st.service];
       else if (key !== 'ring') fig = 'fig-' + pickFig();  // owner 12-04: a different person every visit (59 figures)
+      if (h[1] === 'l') return; // owner 12-15: the left side is now the fixed 'why ProsRing was built' technician
       var im = document.createElement('img'); im.src = 'img/' + fig + '.webp'; im.alt = ''; im.className = 'h-' + h[1]; if (fig !== h[0]) im.className += ' fig'; box.appendChild(im);
       // owner 12-12 21:33: on the home page the first (left) figure is the Estimate on the Cam water-heater photo, square corners, slow fade in/out
       if (key === 'home' && h[1] === 'l') { im.src = 'img/cam/water-heater.jpg'; im.alt = 'Estimate on the Cam: a homeowner shows a leaking water heater to a pro on a video call'; im.className = 'h-l cam-ad'; im.addEventListener('click', function () { track('pr_cam_hello_click'); location.href = '/estimate-on-the-cam'; }); }
