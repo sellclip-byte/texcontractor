@@ -1695,3 +1695,6 @@
   } catch (_) {}
 } if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', camStrip); else camStrip();
 })();
+
+/* owner 12-14: holiday tree hides itself after New Year */
+try{if(Date.now()>=Date.parse('2027-01-02T06:00:00Z')){const x=document.querySelector('.xtree');if(x)x.remove();}}catch(e){}

@@ -892,3 +892,12 @@ body.rq-mode .live-rq{display:none}
 @keyframes rqlamp{0%{opacity:1}50%{opacity:0}}
 @keyframes rqtxt{0%{color:#0F172A;text-shadow:none}50%{color:#fff}}
 @keyframes rqhalo{0%{filter:drop-shadow(0 0 8px rgba(250,204,21,1))}50%{filter:none}}
+
+/* holiday tree, owner 12-14 — auto-removed by app.js from 2027-01-02 */
+.top .brand{position:relative}
+.xtree{position:absolute;left:-9px;bottom:-5px;width:22px;height:27px;z-index:2;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.xtree .xl circle{animation:xtw 1.6s infinite ease-in-out}
+.xtree .xl circle:nth-child(2n){animation-delay:.8s}
+.xtree .xl circle:nth-child(3n){animation-delay:.4s}
+@keyframes xtw{0%,100%{opacity:1}50%{opacity:.25}}
+@media (min-width:900px){.xtree{left:-12px;width:26px;height:32px}}
