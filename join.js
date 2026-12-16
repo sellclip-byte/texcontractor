@@ -109,7 +109,7 @@
     ev.preventDefault();
     var m = $('f-msg'), btn = $('f-go'); m.className = 'msg';
     var name = $('f-name').value.trim(), svc = sel.value, about = $('f-about').value.trim().slice(0, 80), yrs = digits($('f-years').value).slice(0, 2);
-    var err = !name ? 'Enter your name or business name.' : (PHONE.test(name) || (name.match(/,/g) || []).length >= 2) ? 'Name only, please (no phone number or list of services).' : !svc ? 'Pick what you do.' : !place ? 'Enter your ZIP code.' : (LINK.test(name + ' ' + about)) ? 'Links are not allowed. Customers text or call you from ProsRing.' : PHONE.test(about) ? 'Your phone number is already on your profile. Please remove it from the text.' : !photo ? 'Add your photo. Customers want to see who is coming.' : works.length < 3 ? 'Add at least 3 photos of your work.' : !$('f-ok').checked ? 'Please tick the box to accept the terms.' : '';
+    var err = !name ? 'Enter your name or business name.' : (PHONE.test(name) || (name.match(/,/g) || []).length >= 2) ? 'Name only, please (no phone number or list of services).' : !svc ? 'Pick what you do.' : !place ? 'Enter your ZIP code.' : (LINK.test(name + ' ' + about)) ? 'Links are not allowed. Customers text or call you from ProsRing.' : PHONE.test(about) ? 'Your phone number is already on your profile. Please remove it from the text.' : !photo ? 'Add your photo. Customers want to see who is coming.' : works.length < 3 ? 'Add at least 3 photos of your work.' : !$('f-ok').checked ? 'Please tick the box to accept the terms.' : ($('f-sms') && !$('f-sms').checked) ? 'Please tick the box to get new jobs by text.' : '';
     if (err) { m.className = 'msg err'; m.textContent = err; return; }
     btn.disabled = true; btn.textContent = 'Saving…';
     var t = await token(), u = session && session.user;
@@ -121,7 +121,7 @@
       for (var i = 0; i < works.length; i++) { var w = u.id + '/' + id + '/work-' + (i + 1) + '.jpg'; await upload(t, w, works[i]); wp.push(w); }
       var rec = { id: id, owner_id: u.id, owner_email: u.email || '', real_name: name, email: u.email || '', phone: fmt(u.phone || ''), display_name: name, years: yrs, city: place.city, state: place.state, service: svc,
         about: about || ('Contact ' + name + ' directly for ' + svc + ' in ' + place.city + ', ' + place.state + '. Send a text to get a quote.'),
-        speaks_spanish: $('f-es').checked, accepts_cam: !!($('f-cam') && $('f-cam').checked), contact_methods: ['text', 'call'], terms_accepted_at: new Date().toISOString(), profile_photo_path: pp, work_photo_paths: wp, status: 'approved' };
+        speaks_spanish: $('f-es').checked, accepts_cam: !!($('f-cam') && $('f-cam').checked), contact_methods: ['text', 'call'], terms_accepted_at: new Date().toISOString(), sms_alerts_consent_at: ($('f-sms') && $('f-sms').checked) ? new Date().toISOString() : null, profile_photo_path: pp, work_photo_paths: wp, status: 'approved' };
       await api('/rest/v1/texcontractor_submissions', { method: 'POST', headers: Object.assign(H(t), { Prefer: 'return=minimal' }), body: JSON.stringify(rec) });
       track('pr_join_done', { p_service: svc, p_state: place.state, p_city: place.city });
       $('step-form').hidden = true; $('step-done').hidden = false;
