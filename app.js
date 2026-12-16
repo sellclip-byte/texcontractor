@@ -1626,13 +1626,32 @@
       if (key === 'home' && h[1] === 'l') { im.src = 'img/cam/water-heater.jpg'; im.alt = 'Estimate on the Cam: a homeowner shows a leaking water heater to a pro on a video call'; im.className = 'h-l cam-ad'; im.addEventListener('click', function () { track('pr_cam_hello_click'); location.href = '/estimate-on-the-cam'; }); }
       var on = t, off = t + h[2];
       setTimeout(function () { im.classList.add('on'); }, on);
+      var say = (h[1] === 'r' && key !== 'ring') ? nbSay(box, im, on) : null;
       // owner 12-13: the cam photo stays until the visitor moves to the next step; the right figure still comes and goes on its usual timing
       if (im.classList.contains('cam-ad')) { im.classList.add('stay'); t = off + 3000; return; }
       if (!h[2]) { im.classList.add('stay'); if (key === 'ring') ringJoin(box, im); return; }
-      setTimeout(function () { im.classList.remove('on'); }, off);
+      setTimeout(function () { im.classList.remove('on'); if (say) say.alone(); }, off);
       setTimeout(function () { im.remove(); }, off + 2800);
       t = off + 3000;
     });
+  }
+  // owner 12-16: a line beside the right figure (two lines, take turns); when the figure fades out the line stays in its place
+  var NB = ['Find your neighbor pro', 'Give the job to your neighbor pro'];
+  function nbSay(box, im, on) {
+    var i = 0; try { i = (+localStorage.getItem('prosring_nb') || 0) % 2; localStorage.setItem('prosring_nb', String((i + 1) % 2)); } catch (_) { i = Math.floor(Math.random() * 2); }
+    var s = document.createElement('div'); s.className = 'nb-say'; s.textContent = NB[i]; box.appendChild(s);
+    var alone = false;
+    function pos() {
+      if (!s.isConnected || !im.isConnected) return;
+      var w = im.getBoundingClientRect(), b = box.getBoundingClientRect(), fw = w.width, fh = w.height;
+      if (im.naturalWidth && im.naturalHeight) { var k = Math.min(w.width / im.naturalWidth, w.height / im.naturalHeight); fw = im.naturalWidth * k; fh = im.naturalHeight * k; }
+      var x = w.left - b.left + fw / 2; x = Math.max(140, Math.min(x, b.width - 140));
+      var y = alone ? (w.bottom - b.top - fh * .55) : (w.bottom - b.top - fh - 14);
+      s.style.left = x + 'px'; s.style.top = Math.max(10, y) + 'px';
+    }
+    if (im.complete) pos(); im.addEventListener('load', pos); addEventListener('resize', pos);
+    setTimeout(function () { pos(); s.classList.add('on'); }, on + 1400);
+    return { alone: function () { pos(); alone = true; s.classList.add('alone'); pos(); } };
   }
   // owner 12-03: the ring figure invites pros (desktop) — short, our own words
   function ringJoin(box, im) {
