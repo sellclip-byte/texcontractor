@@ -939,3 +939,8 @@ body.full-on{overflow:hidden}
 .full-card #sel-x,.full-card #rq-back{display:none}
 .full-card .cam-also{max-width:none;width:100%}
 .full-back2{display:block;width:100%;max-width:560px;margin:22px auto 0;height:54px;border-radius:999px;border:2px solid #1D4ED8;background:#fff;color:#1D4ED8;font-family:inherit;font-weight:800;font-size:19px;cursor:pointer}
+/* owner 12-16: the white circle grows to the inside of the blue ring while the pros list shows; bigger, clearer text */
+.core:not(.rqbig):not(.wide):has(#s-ring:not([hidden]) #ring-pick:not([hidden])){--K:calc(var(--C) + var(--band) - var(--av) - 6px);width:var(--K);height:var(--K);margin:calc(var(--K)/-2) 0 0 calc(var(--K)/-2);transition:width .3s ease,height .3s ease,margin .3s ease}
+.core:has(#s-ring:not([hidden]) #ring-pick:not([hidden])) #ring-pick{transform:scale(1.07);transform-origin:center}
+.core:has(#s-ring:not([hidden]) #ring-pick:not([hidden])) #ring-count{font-size:clamp(22px,5.4vw,28px)}
+.core:has(#s-ring:not([hidden]) #ring-pick:not([hidden])) #ring-hint{font-size:15px}
