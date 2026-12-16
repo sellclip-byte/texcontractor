@@ -735,6 +735,8 @@
     var p = pool[Math.floor(Math.random() * pool.length)], b = document.createElement('span');
     b.className = 'msgb'; b.setAttribute('aria-hidden', 'true'); b.innerHTML = '<i></i><i></i><i></i>';
     var stay = 1800 + Math.random() * 1600;
+    // owner 12-16: about 2 of every 7 pops are an incoming phone call (ringing phone), then it goes away
+    if (Math.random() < 2 / 7) { b.className = 'msgb callb'; b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>'; stay = 2600 + Math.random() * 1800; }
     p.appendChild(b); setTimeout(function () { b.classList.add('out'); }, stay); setTimeout(function () { b.remove(); }, stay + 500);
   }
   function msgStep() {

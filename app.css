@@ -963,3 +963,13 @@ body.full-on{overflow:hidden}
 .app-ad .aa-b{font:900 30px/1.2 Inter,system-ui,sans-serif;background:linear-gradient(90deg,#1D4ED8,#16A34A);-webkit-background-clip:text;background-clip:text;color:transparent}
 .app-ad .aa-go{margin-top:16px;padding:12px 22px;border:0;border-radius:999px;background:#0F172A;color:#fff;font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
 .app-ad .aa-go:hover{background:#1D4ED8}
+
+/* owner 12-16: incoming call pop on ring pros (decoration) */
+.pro .msgb.callb{width:32px;height:32px;border-radius:50%;left:-12px;top:-20px}
+.pro .msgb.callb:before{display:none}
+.pro .msgb.callb:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #22C55E;animation:callWave 1s ease-out infinite}
+.pro .msgb.callb svg{width:18px;height:18px;fill:#fff;animation:callRing .9s ease-in-out infinite;transform-origin:50% 50%}
+.pro .msgb.callb.out{animation:msgOut .45s ease-in forwards}
+@keyframes callRing{0%,40%,100%{transform:rotate(0)}5%,15%,25%{transform:rotate(-18deg)}10%,20%,30%{transform:rotate(18deg)}}
+@keyframes callWave{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.9);opacity:0}}
+@media (max-width:700px){.pro .msgb.callb{width:25px;height:25px;left:-9px;top:-15px}.pro .msgb.callb svg{width:14px;height:14px}}
