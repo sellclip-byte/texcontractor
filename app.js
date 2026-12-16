@@ -1150,7 +1150,7 @@
         if (!v0) { msg.textContent = 'We could not find this ZIP code.'; $('req-zip').focus(); return; }
         st.service = svc0; st.zip = z0; st.city = v0.city; st.state = v0.state; st.lat = v0.lat; st.lng = v0.lng; store('prosring_zip', z0);
       }
-      if ($('req-name') && !$('req-name').value.trim()) { msg.className = 'msg'; msg.textContent = 'Your name or nickname is required, so the pro knows who to call.'; $('req-name').focus(); return; } // owner 12-14: name required
+      if ($('req-name')) { var fn0 = $('req-name').value.trim().split(/\s+/)[0].replace(/[^A-Za-z\u00C0-\u024F'-]/g, ''); if (fn0.length < 2) { msg.className = 'msg'; msg.textContent = 'Enter your first name (one name), so the pro knows who to call.'; $('req-name').focus(); return; } $('req-name').value = fn0; } // owner 12-14: name required
       if (!agreed('req-agree', 'req-agree-l', msg)) return;
       if (land) {
         st.pref = 'call';
@@ -1217,6 +1217,7 @@
     for (var i = 0; i < st.photos.length; i++) paths.push(await upload(await shrink(st.photos[i].file)));
     var id = await rpc('texcontractor_request_create', { p_service: st.service, p_state: st.state, p_city: st.city, p_title: title, p_body: askLine + '\n\n' + note + '\n\nZIP: ' + st.zip + ' · via ProsRing', p_photo_paths: paths, p_contact_chat: false, p_contact_text: text, p_contact_call: call, p_phone: reqPhone }, true);
     var rid = String(Array.isArray(id) ? id[0] : id);
+    try { var fnm = (($('req-name') || {}).value || '').trim(); if (fnm) await rpc('texcontractor_request_set_name', { p_request_id: rid, p_name: fnm }, true); } catch (_) {} // owner 12-15: one first name on the request; pro alerts say it instead of 'the customer'
     try { var nm = (($('req-name') || {}).value || '').trim().replace(/\s+/g, ' ').slice(0, 40); if (nm) { store('prosring_name', nm); var md0 = (session && session.user && session.user.user_metadata) || {}; if (md0.full_name !== nm) { var uu = await api('/auth/v1/user', { method: 'PUT', headers: authHeaders(await token()), body: JSON.stringify({ data: { full_name: nm } }) }); if (uu && uu.id) { session.user = uu; store(SESSION_KEY, session); } } } } catch (_) {}
     try { await rpc('texcontractor_request_set_boom', { p_request_id: rid, p_wanted_pros: st.cnt }, true); } catch (_) {}
     track('pr_request_posted', { service: st.service, state: st.state, count: st.cnt, pref: st.pref, photos: paths.length, ask: ask, budget: bud || '', cam: cam ? 1 : 0 });
