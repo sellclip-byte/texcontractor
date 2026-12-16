@@ -952,3 +952,14 @@ body.full-on{overflow:hidden}
 .hello .nb-say.on{opacity:1}
 .hello .nb-say.alone{transform:translate(-50%,-50%);font-size:24px;padding:14px 20px;max-width:300px}
 .hello .nb-say.alone::after{opacity:0}
+
+/* owner 12-16: desktop ring step ad (right side) until a pro is picked */
+.app-ad{--Z:380px;width:var(--Z);margin:0 0 0 calc(var(--Z)/-2);transform:translateY(-50%);padding:28px 26px;border-radius:28px;background:linear-gradient(160deg,#EEF3FB,#fff 60%);border:3px solid #1D4ED8;box-shadow:0 20px 60px rgba(15,23,42,.16);text-align:center;z-index:29;animation:fadeUp .5s ease-out;color:#0F172A}
+.app-ad[hidden]{display:none!important}
+.app-ad svg{width:46px;height:46px;fill:none;stroke:#1D4ED8;stroke-width:1.8;stroke-linecap:round;margin-bottom:6px}
+.app-ad p{margin:0}
+.app-ad .aa-l{font:800 26px/1.25 Inter,system-ui,sans-serif}
+.app-ad .aa-m{font:600 18px/1.35 Inter,system-ui,sans-serif;color:#334155;margin:12px 0 8px}
+.app-ad .aa-b{font:900 30px/1.2 Inter,system-ui,sans-serif;background:linear-gradient(90deg,#1D4ED8,#16A34A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.app-ad .aa-go{margin-top:16px;padding:12px 22px;border:0;border-radius:999px;background:#0F172A;color:#fff;font:800 16px Inter,system-ui,sans-serif;cursor:pointer}
+.app-ad .aa-go:hover{background:#1D4ED8}
