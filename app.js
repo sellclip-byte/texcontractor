@@ -821,11 +821,15 @@
   // owner 12-16: desktop ring step, no pro picked yet -> an 'add to home screen' ad on the right; it hides when a pro card opens there
   function appAd() {
     var ad = $('app-ad'); if (!ad) return;
+    // owner 12-17 13:12: shows once (about 12 seconds), then gone for the rest of the visit
+    var done = false; try { done = !!sessionStorage.getItem('pr_appad_done'); } catch (_) { done = !!appAd.d; }
+    if (done) { ad.hidden = true; return; }
+    if (!ad.hidden && appAd.t && Date.now() - appAd.t > 12000) { appAd.d = 1; try { sessionStorage.setItem('pr_appad_done', '1'); } catch (_) {} ad.classList.add('bye'); setTimeout(function () { ad.hidden = true; ad.classList.remove('bye'); }, 900); return; }
     var z = (st.step === 'ring' && !st.sel && ring.list.length && !document.body.classList.contains('side-on') && !document.body.classList.contains('reqopen')) ? sideSize() : 0;
-    if (!z) { ad.hidden = true; return; }
+    if (!z) { if (!ad.hidden && appAd.t) { appAd.d = 1; try { sessionStorage.setItem('pr_appad_done', '1'); } catch (_) {} } ad.hidden = true; return; }
     z = Math.min(z, 400); var w0 = stage.clientWidth;
     ad.style.setProperty('--Z', z + 'px'); ad.style.left = Math.round(Math.min(proEdge() + 16 + z / 2, w0 - z / 2 - 24)) + 'px';
-    if (ad.hidden) { ad.hidden = false; track('pr_appad_show'); }
+    if (ad.hidden) { ad.hidden = false; appAd.t = Date.now(); track('pr_appad_show'); }
   }
   (function () { var b = $('app-ad-go'); if (b) b.addEventListener('click', function (e) { e.preventDefault(); track('pr_appad_click'); var l = $('a2hs'); if (l) l.click(); }); if (!isPhone) setInterval(function () { try { appAd(); } catch (_) {} }, 700); })();
   // owner 12-15: on phones a pro card or a request opens FULL screen under the top buttons, with a Back button
