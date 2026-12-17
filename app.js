@@ -107,6 +107,7 @@
     } catch (_) {}
   }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  var NAV0 = (function () { try { return JSON.parse(sessionStorage.getItem('pr_nav') || 'null'); } catch (_) { return null; } })(); // read before the first go() overwrites it
   function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (_) {} }
   function load(k, json) { try { var v = localStorage.getItem(k); return json ? (v ? JSON.parse(v) : null) : v; } catch (_) { return null; } }
 
@@ -256,10 +257,13 @@
   var st = { mode: (function(){ try { return localStorage.getItem('pr-mode') === 'co' ? 'co' : 'ind'; } catch (_) { return 'ind'; } })(), service: '', zip: '', city: '', state: '', lat: null, lng: null, sel: null, cnt: 5, pref: 'both', photos: [], afterAuth: null, nudgeTimer: null };
   var ring = { list: [], all: [], page: 0, states: [], token: 0 };
 
+  // owner 12-16: a refresh keeps the visitor on the same screen (same tab only; a new visit starts at the first page)
+  function saveNav() { try { var rq = document.getElementById('req'); sessionStorage.setItem('pr_nav', JSON.stringify({ step: st.step, service: st.service, zip: st.zip, sel: st.sel ? String(st.sel.id) + '|' + st.sel.kind : '', req: !!(rq && !rq.hidden) })); } catch (_) {} }
   function go(step) {
     ['s-issue', 's-zip', 's-ring', 's-auth', 's-done', 's-rq'].forEach(function (s) { show(s, s === 's-' + step); });
     if (step !== 'rq') { try { show('rq-wrap', false); document.body.classList.remove('rq-mode'); } catch (_) {} }
     st.step = step;
+    saveNav();
     try { var fc0 = $('full-card'); if (fc0 && FULL && FULL.el) { fc0.hidden = !((step === 'ring' && st.sel && FULL.el === $('ring-sel')) || (step === 'rq' && FULL.el === $('rq-one'))); document.body.classList.toggle('full-on', !fc0.hidden); } } catch (_) {}
     try { var sc0 = $('side-card'); if (sc0 && $('ring-sel').parentNode === sc0) sc0.hidden = !(step === 'ring' && st.sel); } catch (_) {}
     try { $('trades').classList.toggle('off', /^(ring|auth|done)$/.test(step)); } catch (_) {}
@@ -575,7 +579,7 @@
     $('ring-more').textContent = co ? 'More companies ›' : 'More pros ›';
     $('ring-more').disabled = false;
     show('ring-back', !first);
-    stage.classList.remove('paused'); st.sel = null; show('ring-sel', false); dockSel(false); show('ring-pick', true);
+    stage.classList.remove('paused'); st.sel = null; setTimeout(saveNav, 0); show('ring-sel', false); dockSel(false); show('ring-pick', true);
     placePros(true);
   }
   // add the closest pros from the states next door (once per state), keeping what was already shown in place
@@ -846,6 +850,7 @@
   function fullSel(on) { if (!on) { if (FULL.el === $('ring-sel')) fullClose(); return false; } return fullOpen('ring-sel', function () { unselect(); }); }
   if ($('full-back')) $('full-back').addEventListener('click', function (e) { e.stopPropagation(); var f = FULL.back; if (f) f(); else fullClose(); });
   function selectPro(p) {
+    setTimeout(saveNav, 0);
     st.sel = p; hideNudge(); try { hideArc(); } catch (_) {}
     ring.list.forEach(function (q) { if (q.el) { q.el.classList.toggle('on', q === p); q.el.classList.toggle('dim', q !== p); } });
     stage.classList.add('paused');
@@ -893,7 +898,7 @@
     var b = document.querySelector('#s-ring [data-back="issue"]'); if (b) b.click();
   });
   function unselect() {
-    st.sel = null; stage.classList.remove('paused');
+    st.sel = null; setTimeout(saveNav, 0); stage.classList.remove('paused');
     ring.list.forEach(function (q) { if (q.el) q.el.classList.remove('on', 'dim'); });
     show('ring-sel', false); dockSel(false); fullSel(false); show('ring-pick', true); $('core').classList.remove('rqbig');
     if (isPhone) setTimeout(showNudge, 400);
@@ -1106,6 +1111,7 @@
   $('req-cam').addEventListener('change', function () { var on = this.checked; $('req-cam-l').classList.toggle('on', on); show('cam-side', on); $('photo-lbl').textContent = on ? 'Photos (optional) — you will show it on camera' : 'Add 3–6 photos of the job (required)'; });
   var REQ_DRAFT = 'prosring_req_draft';
   function openReq() {
+    setTimeout(saveNav, 0);
     hideNudge(); closeProf(); setTimeout(function () { hintFor('req'); }, 50);
     var needWhere = st.step === 'rq' || !st.service || !st.zip || !st.city;
     show('req-where', needWhere);
@@ -1118,7 +1124,7 @@
     renderSlots(); show('req', true); document.body.classList.add('reqopen'); $('core').classList.add('away'); show('orbit-wrap', false); landSync();
     track('pr_req_open');
   }
-  function closeReq() { hintT.forEach(clearTimeout); hideHint(); show('req', false); try { show('cam-side', false); $('req-cam').checked = false; $('req-cam-l').classList.remove('on'); } catch (_) {} document.body.classList.remove('reqopen'); $('core').classList.remove('away'); show('orbit-wrap', st.step !== 'rq' && ring.list.length > 0); if (st.step === 'rq') show('rq-wrap', RQ.shown.length > 0); }
+  function closeReq() { setTimeout(saveNav, 0); hintT.forEach(clearTimeout); hideHint(); show('req', false); try { show('cam-side', false); $('req-cam').checked = false; $('req-cam-l').classList.remove('on'); } catch (_) {} document.body.classList.remove('reqopen'); $('core').classList.remove('away'); show('orbit-wrap', st.step !== 'rq' && ring.list.length > 0); if (st.step === 'rq') show('rq-wrap', RQ.shown.length > 0); }
   document.querySelectorAll('[data-open-req]').forEach(function (b) { b.addEventListener('click', openReq); });
   $('req-x').addEventListener('click', closeReq);
 
@@ -1722,6 +1728,26 @@
     }
   })();
 
+  (async function () {
+    if (location.hash && location.hash.indexOf('access_token=') >= 0) return;
+    try { var q0 = new URLSearchParams(location.search); if (q0.has('service') || q0.has('rq') || q0.has('req')) return; } catch (_) {}
+      var nv = NAV0;
+      try {
+        if (nv && nv.step === 'rq') { enterRequests(false); }
+        else if (nv && nv.service && /^(zip|ring|auth|done)$/.test(nv.step)) {
+          if (nv.zip) $('zip').value = nv.zip;
+          pickService(nv.service);
+          if (nv.step !== 'zip' && nv.zip) {
+            await checkZip();
+            if (!$('show-btn').disabled) {
+              await startRing();
+              if (nv.sel) { var sp = ring.list.filter(function (x) { return String(x.id) + '|' + x.kind === nv.sel; })[0]; if (sp) selectPro(sp); }
+              if (nv.req) openReq();
+            }
+          }
+        }
+      } catch (_) {}
+      })();
   // welcome message under the ring: once per visitor (?hello=1 replays)
   (function () {
     var w = document.getElementById('welcome'); if (!w) return;
