@@ -965,8 +965,9 @@
     // owner 12-05 18:29: brand first, no TexContractor, short; the customer adds the details
     var svc = String(LABEL[p.service] || p.service); if (!/^[A-Z]{2}/.test(svc)) svc = svc.charAt(0).toLowerCase() + svc.slice(1);
     // owner 12-10: NO link (the link preview made pros think it was an ad); just say we found them on ProsRing
-    var where = st.city ? ' in ' + st.city : '';
-    return 'Hi, I am looking for ' + svc + ' service' + where + '. Do you do free estimates? I found you on ProsRing. Thank you.';
+    // owner 12-16 20:13: new wording, with ProsRing.com
+    var where = st.city ? ' My area is ' + st.city + '.' : '';
+    return 'Hello, I am looking for ' + svc + ' service.' + where + ' Do you do free estimates? I found your service on ProsRing.com. Please let me know. Thank you.';
   }
   // owner 12-10: on this phone, remember which pros you already texted/called -> red ring + badge on their icon and a line on their card
   var CT = {}; try { CT = JSON.parse(localStorage.getItem('pr_ct') || '{}') || {}; } catch (_) {}
