@@ -1243,7 +1243,7 @@
   function startProc() {
     proc.ok = false; proc.timers.forEach(clearTimeout); proc.timers = [];
     $('core').classList.add('away'); show('orbit-wrap', false); show('rq-wrap', false); show('proc', true); $('proc').classList.remove('done');
-    var msgs = ['It’s going through…', 'Processing your request inside the system…', 'Matching the ' + st.cnt + ' closest pros…', 'When a pro ' + (st.pref === 'call' ? 'calls' : st.pref === 'text' ? 'texts' : 'texts or calls') + ' you, please pick up your phone.', 'Done. Your request is in the system.', 'Thank you! Let us know when a pro reaches you, so the system stops sending you reminders.'];
+    var msgs = ['It’s going through…', 'Processing your request inside the system…', 'Matching the closest pros…', 'When a pro ' + (st.pref === 'call' ? 'calls' : st.pref === 'text' ? 'texts' : 'texts or calls') + ' you, please pick up your phone.', 'Done. Your request is in the system.', 'Thank you! Let us know when a pro reaches you, so the system stops sending you reminders.'];
     var el = $('proc-msg'), bar = $('proc-bar'); bar.style.width = '0';
     var k = 0;
     function step() {
@@ -1711,7 +1711,7 @@
       if (d.fromRq) { try { enterRequests(false); } catch (_) {} }
       openReq();
       $('note').value = d.note || ''; $('req-phone').value = d.phone || ''; if ($('req-name') && d.name) $('req-name').value = d.name; $('req-land').checked = true; $('req-agree').checked = true; landSync();
-      try { pickIn('[data-cnt]', 'cnt', st.cnt); } catch (_) {}
+      
       $('req-msg').className = 'msg good'; $('req-msg').textContent = 'You are signed in. Tap Post to send your request.';
       return;
     }
