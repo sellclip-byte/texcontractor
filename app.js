@@ -1527,7 +1527,8 @@
   (function () {
     var q = null; try { q = new URLSearchParams(location.search); } catch (_) {}
     var deep = (location.hash && location.hash.indexOf('access_token=') >= 0) || (q && (q.has('service') || q.has('requests') || q.has('rq') || q.has('zip')));
-    if (!deep && (!NAV0 || NAV0.step === 'split')) splitShow(true);
+    // owner 12-17 13:07: computer opens the site directly (no two cards); 'Are you a pro?' shows on the right instead. Phone keeps the two cards.
+    if (!deep && isPhone && (!NAV0 || NAV0.step === 'split')) splitShow(true);
     $('sp-cust').addEventListener('click', function () { track('pr_split_cust'); splitShow(false); go('issue'); });
     $('sp-pro').addEventListener('click', function () { track('pr_split_pro'); });
     addEventListener('resize', function () { if (document.body.classList.contains('split-on')) splitShow(true); });
@@ -1641,6 +1642,14 @@
       if (key === 'ring' && FIG[st.service]) fig = 'fig-' + FIG[st.service];
       else if (key !== 'ring') fig = 'fig-' + pickFig();  // owner 12-04: a different person every visit (59 figures)
       if (h[1] === 'l') return; // owner 12-15: the left side is now the fixed 'why ProsRing was built' technician
+      // owner 12-17: on the computer home page the right side is the 'Are you a pro?' card (fades in like the figures, then stays)
+      if (key === 'home' && h[1] === 'r') {
+        var pc = document.createElement('div'); pc.className = 'pro-side';
+        pc.innerHTML = '<p class="sp-t">Are you a pro?</p><p class="sp-s">Get jobs near you by text.<br>No lead fees. Free.</p><a class="sp-btn sp-p" href="join?from=home_side">Join \u203A</a>';
+        pc.querySelector('a').addEventListener('click', function () { track('pr_split_pro'); });
+        box.appendChild(pc); setTimeout(function () { pc.classList.add('on'); }, t);
+        return;
+      }
       var im = document.createElement('img'); im.src = 'img/' + fig + '.webp'; im.alt = ''; im.className = 'h-' + h[1]; if (fig !== h[0]) im.className += ' fig'; box.appendChild(im);
       // owner 12-12 21:33: on the home page the first (left) figure is the Estimate on the Cam water-heater photo, square corners, slow fade in/out
       if (key === 'home' && h[1] === 'l') { im.src = 'img/cam/water-heater.jpg'; im.alt = 'Estimate on the Cam: a homeowner shows a leaking water heater to a pro on a video call'; im.className = 'h-l cam-ad'; im.addEventListener('click', function () { track('pr_cam_hello_click'); location.href = '/estimate-on-the-cam'; }); }
