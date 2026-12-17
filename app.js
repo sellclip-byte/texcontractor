@@ -737,13 +737,34 @@
     if (orbit.querySelectorAll('.msgb').length >= 4) return;
     var pool = [].slice.call(orbit.querySelectorAll('.pro')).filter(function (x) { return !x.querySelector('.msgb'); });
     if (!pool.length) return;
-    var p = pool[Math.floor(Math.random() * pool.length)], b = document.createElement('span');
+    popOn(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  function popOn(p) {
+    var b = document.createElement('span');
     b.className = 'msgb'; b.setAttribute('aria-hidden', 'true'); b.innerHTML = '<i></i><i></i><i></i>';
     var stay = 1800 + Math.random() * 1600;
     // owner 12-16: about 2 of every 7 pops are an incoming phone call (ringing phone), then it goes away
     if (Math.random() < 2 / 7) { b.className = 'msgb callb'; b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>'; stay = 2600 + Math.random() * 1800; }
     p.appendChild(b); setTimeout(function () { b.classList.add('out'); }, stay); setTimeout(function () { b.remove(); }, stay + 500);
   }
+  // owner 12-17 13:44: the same messages and calls also pop on the technicians around the home-page circle
+  var tradeT = null;
+  function tradePop() {
+    var box = $('trades'); if (!box || st.step === 'ring' || box.classList.contains('off') || !box.classList.contains('ready') || document.body.classList.contains('split-on') || document.hidden || !box.offsetParent) return;
+    if (box.querySelectorAll('.msgb').length >= 3) return;
+    var pool = [].slice.call(box.children).filter(function (x) { return x.style.display !== 'none' && !x.querySelector('.msgb'); });
+    if (!pool.length) return; var e = pool[Math.floor(Math.random() * pool.length)]; popOn(e);
+    // left-side technicians get the bubble on their outer (left) side, so it never hides behind the center circle
+    var mb = e.querySelector('.msgb'); if (mb && parseFloat(e.style.left) + e.offsetWidth / 2 < 0) mb.classList.add('lf');
+  }
+  function tradeStep() {
+    clearTimeout(tradeT);
+    var gap = msgGap(); if (!gap) { tradeT = setTimeout(tradeStep, 600000); return; }
+    var n = msgBurst(), t = 0;
+    for (var i = 0; i < n; i++) { setTimeout(tradePop, t); t += 150 + Math.random() * 900; }
+    tradeT = setTimeout(tradeStep, t + gap);
+  }
+  tradeT = setTimeout(tradeStep, 2500 + Math.random() * 2000);
   function msgStep() {
     clearTimeout(msgT);
     var orbit = $('orbit'); if (!orbit || st.step !== 'ring' || !orbit.offsetParent) return;

@@ -1044,3 +1044,20 @@ body.split-on #a2hs-pill,body.split-on #bubble{display:none!important}
 .hello .pro-side .sp-s{font-size:clamp(14px,1.2vw,17px)}
 .hello .pro-side .sp-btn{margin-top:16px;padding:13px 28px;font-size:18px}
 .app-ad.bye{opacity:0;transition:opacity .9s ease}
+/* owner 12-17: message / call pops on the home-page circle technicians (same look as on the pros ring) */
+.trades i .msgb{position:absolute;left:-14px;top:-22px;z-index:5;width:40px;height:28px;border-radius:14px 14px 14px 4px;background:#22C55E;box-shadow:0 0 0 2px #fff,0 6px 14px rgba(22,163,74,.45);pointer-events:none;display:flex;align-items:center;justify-content:center;gap:4px;animation:msgIn .35s cubic-bezier(.3,1.6,.6,1) both;transform-origin:20% 100%}
+.trades i .msgb:before{content:"";position:absolute;left:4px;bottom:-7px;border:7px solid transparent;border-top-color:#22C55E;border-left-color:#22C55E;border-radius:0 0 0 2px}
+.trades i .msgb i{position:static;width:6px;height:6px;border-radius:50%;background:#fff;border:0;box-shadow:none;opacity:1;transform:none;animation:msgDot 1s ease-in-out infinite}
+.trades i .msgb i:nth-child(2){animation-delay:.15s}.trades i .msgb i:nth-child(3){animation-delay:.3s}
+.trades i .msgb.out{animation:msgOut .45s ease-in forwards}
+.trades i .msgb.callb{width:32px;height:32px;border-radius:50%;left:-12px;top:-20px}
+.trades i .msgb.callb:before{display:none}
+.trades i .msgb.callb:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #22C55E;animation:callWave 1s ease-out infinite}
+.trades i .msgb.callb svg{width:18px;height:18px;fill:#fff;animation:callRing .9s ease-in-out infinite;transform-origin:50% 50%}
+.trades.cut i .msgb{left:auto;right:-16px;top:-24px}
+.trades.cut i .msgb.callb{right:-14px;top:-26px}
+@media (max-width:700px){.trades i .msgb{width:30px;height:21px;left:-10px;top:-17px;gap:3px;border-radius:11px 11px 11px 3px}.trades i .msgb:before{border-width:5px;bottom:-5px;left:3px}.trades i .msgb i{width:4px;height:4px}.trades i .msgb.callb{width:25px;height:25px;left:-9px;top:-15px}.trades i .msgb.callb svg{width:14px;height:14px}}
+@media (prefers-reduced-motion:reduce){.trades i .msgb,.trades i .msgb i,.trades i .msgb.out{animation:none}}
+.trades.cut i .msgb.lf{right:auto;left:-16px;transform-origin:80% 100%}
+.trades.cut i .msgb.lf:before{left:auto;right:4px;border-left-color:transparent;border-right-color:#22C55E;border-radius:0 0 2px 0}
+.trades.cut i .msgb.callb.lf{left:-14px}
