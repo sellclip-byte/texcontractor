@@ -97,7 +97,7 @@
   // an old copy of the page kept by the phone + today's script = missing parts: load a fresh copy once
   (function () { try { if (!document.getElementById('chips') || !document.getElementById('pb-req') || !document.getElementById('sel-far-post') || !document.getElementById('side-card') || !document.getElementById('mode-sw')) { logErr('stale html ' + navigator.userAgent.slice(0, 80)); if (!sessionStorage.getItem('pr_fresh')) { sessionStorage.setItem('pr_fresh', '1'); location.replace(location.pathname + '?fresh=' + Date.now() + (location.search ? '&' + location.search.slice(1) : '') + location.hash); } } } catch (_) {} })();
   setTimeout(function () { if (!window.__prReady) logErr('not ready after 6s ' + navigator.userAgent.slice(0, 90)); }, 6000);
-  var EV = { pr_poll: 'poll', pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted', pr_far: 'far', pr_far_post: 'far_post' };
+  var EV = { pr_poll: 'poll', pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted', pr_far: 'far', pr_far_post: 'far_post', pr_split_cust: 'split_cust', pr_split_pro: 'split_pro', pr_appad_show: 'appad', pr_appad_click: 'appad_click' };
   function track(name, data) {
     try { if (window.gtag) gtag('event', name, data || {}); } catch (_) {}
     var ev = EV[name]; if (!ev) return;
@@ -258,7 +258,7 @@
   var ring = { list: [], all: [], page: 0, states: [], token: 0 };
 
   // owner 12-16: a refresh keeps the visitor on the same screen (same tab only; a new visit starts at the first page)
-  function saveNav() { try { var rq = document.getElementById('req'); sessionStorage.setItem('pr_nav', JSON.stringify({ step: st.step, service: st.service, zip: st.zip, sel: st.sel ? String(st.sel.id) + '|' + st.sel.kind : '', req: !!(rq && !rq.hidden) })); } catch (_) {} }
+  function saveNav() { try { var rq = document.getElementById('req'); sessionStorage.setItem('pr_nav', JSON.stringify({ step: document.body.classList.contains('split-on') ? 'split' : st.step, service: st.service, zip: st.zip, sel: st.sel ? String(st.sel.id) + '|' + st.sel.kind : '', req: !!(rq && !rq.hidden) })); } catch (_) {} }
   function go(step) {
     ['s-issue', 's-zip', 's-ring', 's-auth', 's-done', 's-rq'].forEach(function (s) { show(s, s === 's-' + step); });
     if (step !== 'rq') { try { show('rq-wrap', false); document.body.classList.remove('rq-mode'); } catch (_) {} }
@@ -1515,6 +1515,22 @@
   window.addEventListener('resize', function () { if (st.step === 'rq') setTimeout(rqPlace, 120); });
 
   layout(); renderProfile(); go('issue');
+  // owner 12-16: the first page asks 'Need a pro?' or 'Are you a pro?'; a refresh keeps the visitor where he was
+  function splitShow(on) {
+    var sp = $('split'); if (!sp) return;
+    document.body.classList.toggle('split-on', !!on); sp.hidden = !on;
+    if (on) { try { var nb = document.querySelector('.tnav') || document.querySelector('header.top'); document.documentElement.style.setProperty('--sptop', Math.round(nb.getBoundingClientRect().bottom + 14) + 'px'); } catch (_) {} }
+    saveNav();
+  }
+  (function () {
+    var q = null; try { q = new URLSearchParams(location.search); } catch (_) {}
+    var deep = (location.hash && location.hash.indexOf('access_token=') >= 0) || (q && (q.has('service') || q.has('requests') || q.has('rq') || q.has('zip')));
+    if (!deep && (!NAV0 || NAV0.step === 'split')) splitShow(true);
+    $('sp-cust').addEventListener('click', function () { track('pr_split_cust'); splitShow(false); go('issue'); });
+    $('sp-pro').addEventListener('click', function () { track('pr_split_pro'); });
+    addEventListener('resize', function () { if (document.body.classList.contains('split-on')) splitShow(true); });
+    var br = document.querySelector('a.brand'); if (br) br.addEventListener('click', function () { try { sessionStorage.removeItem('pr_nav'); } catch (_) {} }, true);
+  })();
   window.__prReady = 1;
   // owner 12-12: welcome voice removed (owner: "ما بدنا اياه")
   // owner 12-12: quick poll like Claude's (computer only, once per visitor, bottom side, after page 2 or 40s; one tap and it goes away)

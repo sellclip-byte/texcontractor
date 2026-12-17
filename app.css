@@ -979,3 +979,21 @@ body.full-on{overflow:hidden}
   #slots .slot{width:100%;height:auto;aspect-ratio:1/1;border-radius:16px;border-width:2.5px}
   #slots .slot svg{width:38px;height:38px}
 }
+
+/* owner 12-16: first page split (Need a pro? / Are you a pro?) in the site's own look */
+.split{position:fixed;z-index:40;left:50%;top:calc(var(--sptop,140px) + (100vh - var(--sptop,140px)) / 2);transform:translate(-50%,-50%);display:flex;gap:24px;width:min(900px,92vw)}
+.split[hidden]{display:none!important}
+.sp-card{flex:1;background:#fff;border:3px solid #0F172A;border-radius:30px;padding:30px 22px;text-align:center;box-shadow:0 12px 30px rgba(15,23,42,.10)}
+.sp-t{margin:0 0 8px;font:900 32px/1.1 Inter,system-ui,sans-serif;color:#0F172A}
+.sp-s{margin:0;font:600 18px/1.4 Inter,system-ui,sans-serif;color:#334155}
+.sp-btn{display:inline-block;margin-top:20px;padding:15px 30px;border-radius:999px;font:900 19px Inter,system-ui,sans-serif;color:#fff;border:2.5px solid #0F172A;cursor:pointer;text-decoration:none}
+.sp-c{background:linear-gradient(90deg,#1E3A8A,#15803D)}
+.sp-p{background:#0F172A}
+.sp-btn:hover{filter:brightness(1.12)}
+body.split-on #core,body.split-on .trades,body.split-on .halo,body.split-on #arc,body.split-on .welcome,body.split-on #hello-pros,body.split-on #bubble,body.split-on #orbit-wrap,body.split-on #a2hs-pill{display:none!important}
+@media (max-width:700px){
+  .split{flex-direction:column;gap:14px;top:var(--sptop,130px);transform:translateX(-50%);width:calc(100vw - 24px)}
+  .sp-card{padding:24px 16px}
+  .sp-t{font-size:28px}.sp-s{font-size:16px}
+  .sp-btn{margin-top:16px;padding:14px 26px;font-size:18px}
+}
