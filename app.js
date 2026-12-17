@@ -1438,32 +1438,9 @@
     $('rq-count').textContent = n ? n + ' open' : ''; show('rq-count', n > 0);
     $('rq-hint').textContent = n ? 'Homeowners posted a job. Point at one to see where. Tap to read.' : (RQ.zip ? 'No open requests near ' + RQ.zip.city + ' right now. Post yours free, pros near you will see it.' : 'Pros near you are waiting. Post your request free.');
   }
-  // owner 12-12: only signed-in pros with a listing (or the customer who posted it) can read a request
-  var rqPro = null;
-  async function rqCanSee() {
-    if (rqPro) return true;
-    var t = ''; try { t = await token(); } catch (_) {}
-    var uid = t && session && session.user ? session.user.id : '';
-    if (!uid) return false;
-    var ok = true; // owner 12-13: any signed-in member reads the request (photos + details); the customer's number stays for listed pros only (DB)
-    if (ok) rqPro = true; return ok;
-  }
-  function rqGate(q) {
-    RQ.sel = q; stage.classList.add('paused');
-    RQ.list.forEach(function (x) { if (x.el) { x.el.classList.toggle('on', x === q); x.el.classList.toggle('dim', x !== q); } });
-    $('rq-chip').textContent = rqLabel(q) + (rqZip(q) ? ' ' + rqZip(q) : '');
-    $('rq-title').textContent = '🔒 For ProsRing pros only'; show('rq-cam', false);
-    $('rq-body').textContent = 'To see this request, sign in with your phone number (free).'; $('rq-body').hidden = false;
-    $('rq-ph').innerHTML = ''; $('rq-ph').hidden = true; show('rq-text', false); show('rq-call', false); show('rq-num', false);
-    var note = $('rq-note'); note.classList.remove('warn');
-    note.innerHTML = '<a class="rq-join" href="/join?from=request">Join as a pro, free ›</a><br><button type="button" class="link" id="rq-signin">Already listed? Sign in</button>';
-    var si = $('rq-signin'); if (si) si.addEventListener('click', function (e) { e.stopPropagation(); track('pr_rq_signin', {}); openAuth(); });
-    $('core').classList.add('rqbig'); show('rq-home', false); show('rq-one', true); fullOpen('rq-one', function () { rqHome(); });
-    track('pr_rq_locked', { service: q.service });
-  }
+  // owner 12-16: anyone can read every request (photos + details). Signing up is needed only to contact the customer (rqContact).
   async function rqOpen(q) {
     if (!$('req').hidden) closeReq(); // owner 12-05: a click on a request while the post form is open shows that request
-    if (!q.mine && !(await rqCanSee())) { rqGate(q); return; }
     RQ.sel = q; stage.classList.add('paused');
     RQ.list.forEach(function (x) { if (x.el) { x.el.classList.toggle('on', x === q); x.el.classList.toggle('dim', x !== q); } });
     $('rq-chip').textContent = rqLabel(q) + (rqZip(q) ? ' ' + rqZip(q) : '');
@@ -1483,7 +1460,11 @@
     var q = RQ.sel; if (!q) return; var note = $('rq-note');
     var t = ''; try { t = await token(); } catch (_) {}
     note.classList.add('warn');
-    if (!t) { note.innerHTML = 'Only pros listed on ProsRing can contact customers. <a href="/join?from=request">Get in the ring</a> (free), then come back.'; return; }
+    if (!t) {
+      note.innerHTML = 'To contact this customer, join as a pro. It is free.<br><a class="rq-join" href="/join?from=request">Join as a pro, free ›</a><br><button type="button" class="link" id="rq-signin">Already listed? Sign in</button>';
+      var si = $('rq-signin'); if (si) si.addEventListener('click', function (e) { e.stopPropagation(); track('pr_rq_signin', {}); openAuth(); });
+      track('pr_rq_contact_locked', { service: q.service }); return;
+    }
     if (!q.contact_text && !q.contact_call) {
       try { await rpc('texcontractor_request_offer', { p_request_id: q.id, p_message: 'Hi, I saw your request on ProsRing (' + (q.title || LABEL[q.service] || q.service) + '). I can help. Reply here or text me.' }, true); note.textContent = 'Sent. The customer gets your offer with your name and number.'; }
       catch (e) { var m = String(e.message || ''); note.innerHTML = /Only technicians|listing/i.test(m) ? 'Only pros listed for this service in this state can send an offer. <a href="/join?from=request">Add yourself free</a>.' : m.replace(/</g, '&lt;'); }

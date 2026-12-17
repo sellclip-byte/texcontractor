@@ -62,6 +62,8 @@
     'My requests': 'Mis solicitudes', 'Loading…': 'Cargando…', 'No requests yet.': 'Todavía no hay solicitudes.', 'Could not load your requests.': 'No se pudieron cargar tus solicitudes.',
     '✅ Got a pro': '✅ Ya tengo profesional', 'Cancel': 'Cancelar', 'Closed': 'Cerrada', 'Tap again to close': 'Toca otra vez para cerrar', 'Tap again to cancel': 'Toca otra vez para cancelar',
     'Sign out': 'Salir', 'Sign in first.': 'Primero entra.', 'Signed in with this phone': 'Entraste con este teléfono', 'Signed up on TexContractor': 'Registrado en TexContractor',
+    'Anyone visiting ProsRing can see your photos and note. Your phone number is shown only to listed pros.': 'Cualquier visitante de ProsRing puede ver tus fotos y tu nota. Tu teléfono solo lo ven los profesionales registrados.',
+    'To contact this customer, join as a pro. It is free.': 'Para contactar a este cliente, regístrate como profesional. Es gratis.',
     'Only you can see this. Pros never see your profile.': 'Solo tú puedes ver esto. Los profesionales nunca ven tu perfil.',
     'Sign in with your phone, Google or email to keep your requests in one place.': 'Entra con tu teléfono, Google o correo para tener tus solicitudes en un solo lugar.',
     // qr + footer
