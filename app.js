@@ -1664,10 +1664,16 @@
     function pos() {
       if (!s.isConnected || !im.isConnected) return;
       var w = im.getBoundingClientRect(), b = box.getBoundingClientRect(), fw = w.width, fh = w.height;
+      // owner 12-17: when the figure is not on screen (window made smaller, box hidden) the line jumped to the top-left over the QR code; hide it instead
+      if (!w.width || !w.height || !b.width || innerWidth < 1100) { s.style.visibility = 'hidden'; return; }
+      s.style.visibility = '';
       if (im.naturalWidth && im.naturalHeight) { var k = Math.min(w.width / im.naturalWidth, w.height / im.naturalHeight); fw = im.naturalWidth * k; fh = im.naturalHeight * k; }
       var x = w.left - b.left + fw / 2; x = Math.max(140, Math.min(x, b.width - 140));
       var y = alone ? (w.bottom - b.top - fh * .55) : (w.bottom - b.top - fh - 14);
       s.style.left = x + 'px'; s.style.top = Math.max(10, y) + 'px';
+      // never on top of the QR code
+      var q = $('qr'), qr = q && !q.hidden ? q.getBoundingClientRect() : null, r = s.getBoundingClientRect();
+      if (qr && qr.width && r.left < qr.right + 12 && r.right > qr.left && r.top < qr.bottom + 12 && r.bottom > qr.top) s.style.visibility = 'hidden';
     }
     if (im.complete) pos(); im.addEventListener('load', pos); addEventListener('resize', pos);
     setTimeout(function () { pos(); s.classList.add('on'); }, on + 1400);
