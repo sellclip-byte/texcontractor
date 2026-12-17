@@ -263,6 +263,7 @@
     ['s-issue', 's-zip', 's-ring', 's-auth', 's-done', 's-rq'].forEach(function (s) { show(s, s === 's-' + step); });
     if (step !== 'rq') { try { show('rq-wrap', false); document.body.classList.remove('rq-mode'); } catch (_) {} }
     st.step = step;
+    if (step !== 'issue' && document.body.classList.contains('split-on')) { document.body.classList.remove('split-on'); try { $('split').hidden = true; } catch (_) {} }
     saveNav();
     try { var fc0 = $('full-card'); if (fc0 && FULL && FULL.el) { fc0.hidden = !((step === 'ring' && st.sel && FULL.el === $('ring-sel')) || (step === 'rq' && FULL.el === $('rq-one'))); document.body.classList.toggle('full-on', !fc0.hidden); } } catch (_) {}
     try { var sc0 = $('side-card'); if (sc0 && $('ring-sel').parentNode === sc0) sc0.hidden = !(step === 'ring' && st.sel); } catch (_) {}
@@ -1530,6 +1531,8 @@
     $('sp-pro').addEventListener('click', function () { track('pr_split_pro'); });
     addEventListener('resize', function () { if (document.body.classList.contains('split-on')) splitShow(true); });
     var br = document.querySelector('a.brand'); if (br) br.addEventListener('click', function () { try { sessionStorage.removeItem('pr_nav'); } catch (_) {} }, true);
+    // owner 12-16: 'Find a pro' on the Requests page must leave Requests and open the services (not restore Requests)
+    document.querySelectorAll('a.rq-home').forEach(function (a) { a.addEventListener('click', function () { try { sessionStorage.setItem('pr_nav', JSON.stringify({ step: 'issue' })); } catch (_) {} }, true); });
   })();
   window.__prReady = 1;
   // owner 12-12: welcome voice removed (owner: "ما بدنا اياه")
