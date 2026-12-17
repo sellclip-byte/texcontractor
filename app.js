@@ -1520,6 +1520,7 @@
   function splitShow(on) {
     var sp = $('split'); if (!sp) return;
     document.body.classList.toggle('split-on', !!on); sp.hidden = !on;
+    if (on && isPhone && sp.parentNode !== $('s-issue')) { try { var qh = document.querySelector('#s-issue .q'); $('s-issue').insertBefore(sp, qh); } catch (_) {} }
     if (on) { try { var nb = document.querySelector('.tnav') || document.querySelector('header.top'); document.documentElement.style.setProperty('--sptop', Math.round(nb.getBoundingClientRect().bottom + 14) + 'px'); } catch (_) {} }
     saveNav();
   }
