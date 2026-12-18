@@ -27,4 +27,4 @@ f.onsubmit=async function(e){e.preventDefault();var b=f.querySelector('button'),
 try{var r=await fetch(U,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_phone:d.get('phone'),p_contact:d.get('contact')||null,p_details:'[via ProsRing] '+(d.get('details')||''),p_lang:'en'})});var j=await r.json().catch(function(){return{}});if(!r.ok)throw Error(j.message||'Something went wrong. Please try again.');
 m.className='msg ok';m.textContent='Done. Now do step 2: from that same phone, text REMOVE to (817) 344-0807.';document.getElementById('conf').scrollIntoView({behavior:'smooth',block:'center'});}
 catch(err){m.className='msg err';m.textContent=err.message}finally{b.disabled=false}};})();
-</script></body></html>
+</script><script src="/topnav.js?v=1" defer></script></body></html>
