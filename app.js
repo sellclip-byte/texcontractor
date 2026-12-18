@@ -97,13 +97,13 @@
   // an old copy of the page kept by the phone + today's script = missing parts: load a fresh copy once
   (function () { try { if (!document.getElementById('chips') || !document.getElementById('pb-req') || !document.getElementById('sel-far-post') || !document.getElementById('side-card') || !document.getElementById('mode-sw')) { logErr('stale html ' + navigator.userAgent.slice(0, 80)); if (!sessionStorage.getItem('pr_fresh')) { sessionStorage.setItem('pr_fresh', '1'); location.replace(location.pathname + '?fresh=' + Date.now() + (location.search ? '&' + location.search.slice(1) : '') + location.hash); } } } catch (_) {} })();
   setTimeout(function () { if (!window.__prReady) logErr('not ready after 6s ' + navigator.userAgent.slice(0, 90)); }, 6000);
-  var EV = { pr_poll: 'poll', pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted', pr_far: 'far', pr_far_post: 'far_post', pr_split_cust: 'split_cust', pr_split_pro: 'split_pro', pr_appad_show: 'appad', pr_appad_click: 'appad_click' };
+  var EV = { pr_poll: 'poll', pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted', pr_far: 'far', pr_far_post: 'far_post', pr_split_cust: 'split_cust', pr_split_pro: 'split_pro', pr_appad_show: 'appad', pr_appad_click: 'appad_click', pr_cam: 'cam', pr_cam_click: 'cam_click', pr_cam_close: 'cam_close' };
   function track(name, data) {
     try { if (window.gtag) gtag('event', name, data || {}); } catch (_) {}
     var ev = EV[name]; if (!ev) return;
     try {
       fetch(SB + '/rest/v1/rpc/prosring_log', { method: 'POST', keepalive: true, headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_sid: SID, p_ev: ev, p_service: st.service || null, p_state: st.state || null, p_city: st.city || null, p_detail: data ? (['how', 'tier', 'count', 'pref', 'shown', 'near', 'photos', 'cam', 'vote'].filter(function (k) { return data[k] != null; }).map(function (k) { return k + '=' + data[k]; }).join(' ') || null) : null, p_device: DEVICE, p_src: SRC || null }) }).catch(function () {});
+        body: JSON.stringify({ p_sid: SID, p_ev: ev, p_service: st.service || null, p_state: st.state || null, p_city: st.city || null, p_detail: data ? (['how', 'tier', 'count', 'pref', 'shown', 'near', 'photos', 'cam', 'vote', 'lang'].filter(function (k) { return data[k] != null; }).map(function (k) { return k + '=' + data[k]; }).join(' ') || null) : null, p_device: DEVICE, p_src: SRC || null }) }).catch(function () {});
     } catch (_) {}
   }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -632,10 +632,10 @@
         var gap = 90000 - (Date.now() - (st.nudgeAt || 0)); if (gap > 0) { st.camTipT = setTimeout(tryShow, gap + 200); return; } // owner 12-12: at least 1.5 min between the request popup and the cam ad
         if (busy()) { if (++tries < 12) st.camTipT = setTimeout(tryShow, 3000); return; }
         try { sessionStorage.setItem('pr_camtip', '1'); } catch (_) {}
-        st.camAt = Date.now(); show('cam-toast', true); st.camTipT = setTimeout(function () { show('cam-toast', false); }, 12000); // 12-17: 12 s, time to read it
+        st.camAt = Date.now(); show('cam-toast', true); track('pr_cam', { lang: document.documentElement.lang || 'en' }); st.camTipT = setTimeout(function () { show('cam-toast', false); }, 12000); // 12-17: 12 s, time to read it
       }
       clearTimeout(st.camTipT); st.camTipT = setTimeout(tryShow, 9000);
-      var x = t.querySelector('.ct-x'); if (x && !x._b) { x._b = 1; x.addEventListener('click', function () { clearTimeout(st.camTipT); show('cam-toast', false); }); }
+      var x = t.querySelector('.ct-x'); if (x && !x._b) { x._b = 1; x.addEventListener('click', function () { clearTimeout(st.camTipT); show('cam-toast', false); track('pr_cam_close', { lang: document.documentElement.lang || 'en' }); }); } var ca = t.querySelector('.ct-a'); if (ca && !ca._b) { ca._b = 1; ca.addEventListener('click', function () { track('pr_cam_click', { lang: document.documentElement.lang || 'en' }); }); }
     } catch (_) {}
   }
   async function startRing() {
