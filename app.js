@@ -866,8 +866,9 @@
     if (!ad.hidden && appAd.t && Date.now() - appAd.t > 12000) { appAd.d = 1; try { sessionStorage.setItem('pr_appad_done', '1'); } catch (_) {} ad.classList.add('bye'); setTimeout(function () { ad.hidden = true; ad.classList.remove('bye'); }, 900); return; }
     var z = (st.step === 'ring' && !st.sel && ring.list.length && !document.body.classList.contains('side-on') && !document.body.classList.contains('reqopen')) ? sideSize() : 0;
     if (!z) { if (!ad.hidden && appAd.t) { appAd.d = 1; try { sessionStorage.setItem('pr_appad_done', '1'); } catch (_) {} } ad.hidden = true; return; }
-    z = Math.min(z, 400); var w0 = stage.clientWidth;
-    ad.style.setProperty('--Z', z + 'px'); ad.style.left = Math.round(Math.min(proEdge() + 16 + z / 2, w0 - z / 2 - 24)) + 'px';
+    var w0 = stage.clientWidth, room = w0 - proEdge() - 48; // 12-17: never touch the outer pros of the ring
+    z = Math.min(z, 400, room); if (z < 280) { ad.hidden = true; return; }
+    ad.style.setProperty('--Z', z + 'px'); ad.style.left = Math.round(proEdge() + 28 + z / 2) + 'px';
     if (ad.hidden) { ad.hidden = false; appAd.t = Date.now(); track('pr_appad_show'); }
   }
   (function () { var b = $('app-ad-go'); if (b) b.addEventListener('click', function (e) { e.preventDefault(); track('pr_appad_click'); var l = $('a2hs'); if (l) l.click(); }); if (!isPhone) { var adT = setInterval(function () { if (document.hidden) return; try { appAd(); } catch (_) {} var dn = false; try { dn = !!sessionStorage.getItem('pr_appad_done'); } catch (_) { dn = !!appAd.d; } if (dn && $('app-ad') && $('app-ad').hidden) clearInterval(adT); }, 700); } })(); // 12-17: the timer stops for good once the card was shown

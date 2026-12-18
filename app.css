@@ -1152,3 +1152,4 @@ body.split-on #a2hs-pill,body.split-on #bubble{display:none!important}
   .foot>span:first-child br,.foot>span:first-child small{display:none}
   .foot a[href="about"],.foot a[href="real-prices"],.foot .a2hs,.foot a[href="learn"],.foot a[href="ask"],.foot .camlink,.foot a[href="compare"],.foot a[href="why"],.foot a[href="closed"],.foot a[href="quality"],.foot a[href="3-clicks"],.foot .parts-lnk{display:none!important}
 }
+@media (max-width:640px){#s-issue .hint{font-size:12px;line-height:1.2;transform:translateY(-8px)}}
