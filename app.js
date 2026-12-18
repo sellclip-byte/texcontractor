@@ -271,6 +271,7 @@
     try { if (!dims.mobile) layout(); } catch (_) {}
     if (step !== 'ring') { try { var hb = $('hello-pros'); if (hb) hb.querySelectorAll('img.stay').forEach(function (im) { im.classList.remove('on'); setTimeout(function () { im.remove(); }, im.classList.contains('cam-ad') ? 3400 : 2800); }); } catch (_) {} }
     if (step === 'zip' || step === 'ring') { try { hello(step); } catch (_) {} }
+    document.body.setAttribute('data-step', step); // 12-17: lets the desktop design know the step
     $('core').classList.toggle('wide', step === 'auth');
     $('core').classList.remove('rqbig');
     // owner 12-05 20:56: phone step 1 = a full panel of service buttons (no ring); from the ZIP step on, the ring comes back
@@ -355,6 +356,7 @@
     var EX = ['AC not cooling', 'Leaky faucet', 'Garage door stuck', 'Lawn mower won\'t start', 'Clogged drain', 'Roof leak after storm', 'Outlet not working', 'House cleaning', 'Fridge not cold', 'Tree trimming'];
     var inp = $('issue'), k = 0, pos = 0, dir = 1, wait = 0;
     setInterval(function () {
+      if (document.hidden || !inp.offsetParent) return; // 12-17: no work while the box is not on screen
       if (document.activeElement === inp || inp.value) { inp.classList.remove('ex'); return; }
       inp.classList.add('ex');
       var t = window.PR_T ? PR_T(EX[k]) : EX[k];
@@ -756,7 +758,7 @@
       var c = $('core'), ok = innerWidth >= 1100 && c && c.offsetParent && !document.body.classList.contains('split-on') && !document.body.classList.contains('pgrid') && !document.body.classList.contains('reqopen') && !c.classList.contains('wide') && !c.classList.contains('rqbig') && /^(issue|zip|ring)$/.test(st.step || '');
       if (!ok) { n.style.display = 'none'; return false; }
       var r = c.getBoundingClientRect(), R = dims.C / 2 + (dims.band || 0), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      n.style.display = ''; n.style.left = Math.max(200, cx - R * 0.62 - 270) + 'px'; n.style.width = Math.min(270, cx - R * 0.62 - 200) + 'px'; n.style.top = Math.max(150, cy - R - 6) + 'px';
+      n.style.display = ''; var ex = R * 0.72; n.style.left = Math.max(200, cx - ex - 270) + 'px'; n.style.width = Math.min(270, cx - ex - 200) + 'px'; n.style.top = Math.max(150, cy - R - 6) + 'px';
       return parseFloat(n.style.width) > 150;
     }
     var on = false;
@@ -868,7 +870,7 @@
     ad.style.setProperty('--Z', z + 'px'); ad.style.left = Math.round(Math.min(proEdge() + 16 + z / 2, w0 - z / 2 - 24)) + 'px';
     if (ad.hidden) { ad.hidden = false; appAd.t = Date.now(); track('pr_appad_show'); }
   }
-  (function () { var b = $('app-ad-go'); if (b) b.addEventListener('click', function (e) { e.preventDefault(); track('pr_appad_click'); var l = $('a2hs'); if (l) l.click(); }); if (!isPhone) setInterval(function () { try { appAd(); } catch (_) {} }, 700); })();
+  (function () { var b = $('app-ad-go'); if (b) b.addEventListener('click', function (e) { e.preventDefault(); track('pr_appad_click'); var l = $('a2hs'); if (l) l.click(); }); if (!isPhone) { var adT = setInterval(function () { if (document.hidden) return; try { appAd(); } catch (_) {} var dn = false; try { dn = !!sessionStorage.getItem('pr_appad_done'); } catch (_) { dn = !!appAd.d; } if (dn && $('app-ad') && $('app-ad').hidden) clearInterval(adT); }, 700); } })(); // 12-17: the timer stops for good once the card was shown
   // owner 12-15: on phones a pro card or a request opens FULL screen under the top buttons, with a Back button
   var FULL = { el: null, home: null, back: null };
   function fullOpen(id, backFn) {
@@ -1114,7 +1116,7 @@
   // ---------- nudge ----------
   // owner 12-02: on phones the 'Not sure who to pick?' box comes quickly and stays at the bottom (I'll pick only makes it smaller)
   // owner 12-06 16:02: 'Not sure who to pick?' shows on EVERY visit (once per page load) for ~7 s, then hides itself; a click also hides it
-  function showNudge() { if (st.mode === 'co') return; /* owner 12-10: companies get no requests */ if (st.step === 'ring' && !st.sel && $('req').hidden) { var n = $('nudge'); if (n.hidden) { if (st.nudgeShown) return; var gap = 90000 - (Date.now() - (st.camAt || 0)); if (gap > 0) { clearTimeout(st.nudgeTimer); st.nudgeTimer = setTimeout(showNudge, gap + 200); return; } st.nudgeShown = 1; st.nudgeAt = Date.now(); clearTimeout(st.nudgeHide); st.nudgeHide = setTimeout(hideNudge, 7000); show('nudge', true); track('pr_nudge'); n.classList.remove('flash'); setTimeout(function () { if (!n.hidden) { n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); } }, 2000); } } }
+  function showNudge() { if (st.mode === 'co') return; var ad0 = $('app-ad'); if (ad0 && !ad0.hidden) { clearTimeout(st.nudgeRetry); st.nudgeRetry = setTimeout(showNudge, 13000); return; } /* 12-17: never on top of the 'No app needed' card */ /* owner 12-10: companies get no requests */ if (st.step === 'ring' && !st.sel && $('req').hidden) { var n = $('nudge'); if (n.hidden) { if (st.nudgeShown) return; var gap = 90000 - (Date.now() - (st.camAt || 0)); if (gap > 0) { clearTimeout(st.nudgeTimer); st.nudgeTimer = setTimeout(showNudge, gap + 200); return; } st.nudgeShown = 1; st.nudgeAt = Date.now(); clearTimeout(st.nudgeHide); st.nudgeHide = setTimeout(hideNudge, 7000); show('nudge', true); track('pr_nudge'); n.classList.remove('flash'); setTimeout(function () { if (!n.hidden) { n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); } }, 2000); } } }
   function hideNudge() { clearTimeout(st.nudgeTimer); show('nudge', false); }
   $('nudge-x').addEventListener('click', function () { hideNudge(); track('pr_nudge_pick'); });
   $('nudge').querySelector('[data-open-req]').addEventListener('click', function () { setTimeout(hideNudge, 0); });
@@ -1614,7 +1616,7 @@
       el.innerHTML = '<span class="lv-dot"></span><b>LIVE</b><span class="lv-t">New request: ' + esc((LABEL[r.service] || r.service) + ' · ' + r.city + ', ' + r.state) + ' · ' + ago(r.created_at) + '</span><span class="lv-go">See it ›</span>';
       el.hidden = false;
     }
-    live(); setInterval(live, 60000);
+    live(); setInterval(function () { if (!document.hidden) live(); }, 60000);
   })();
   (function () { var done = false, evs = isPhone ? ['pointerdown', 'scroll', 'keydown', 'touchstart'] : ['pointermove', 'pointerdown', 'keydown', 'wheel'];
     function fire() { if (done) return; done = true; evs.forEach(function (e) { removeEventListener(e, fire, true); }); track('pr_view'); }
@@ -1686,7 +1688,7 @@
       // owner 12-17: on the computer home page the right side is the 'Are you a pro?' card (fades in like the figures, then stays)
       if (key === 'home' && h[1] === 'r') {
         var pc = document.createElement('div'); pc.className = 'pro-side';
-        pc.innerHTML = '<p class="sp-t">Are you a pro?</p><p class="sp-s">Get jobs near you by text.<br>No lead fees. Free.</p><a class="sp-btn sp-p" href="join?from=home_side">Join \u203A</a>';
+        pc.innerHTML = '<p class="sp-t">Are you a pro?</p><p class="sp-s">Get jobs near you by text.<br>No lead fees. Free.</p><a class="sp-btn sp-p" href="join?from=home_side">Join Free \u2192</a>';
         pc.querySelector('a').addEventListener('click', function () { track('pr_split_pro'); });
         box.appendChild(pc); setTimeout(function () { pc.classList.add('on'); }, t);
         return;
@@ -1829,7 +1831,7 @@
     function hide() { f.classList.remove('cf-on'); }
     function busy() { var ids = ['nudge', 'a2hs-sheet', 'req', 'ring-sel', 'cam-toast', 'cam-side']; for (var i = 0; i < ids.length; i++) { var el = document.getElementById(ids[i]); if (el && !el.hidden && el.offsetParent !== null) return true; } return document.body.classList.contains('reqopen'); }
     function show() { if (!mq.matches) return; if (busy()) { clearTimeout(t2); t2 = setTimeout(function () { show(); cycle(45000); }, 6000); return; } f.classList.add('cf-on'); clearTimeout(t1); t1 = setTimeout(hide, 4000); }
-    setInterval(function () { if (f.classList.contains('cf-on') && busy()) hide(); }, 500);
+    setInterval(function () { if (!document.hidden && f.classList.contains('cf-on') && busy()) hide(); }, 500);
     function cycle(first) { clearTimeout(t2); t2 = setTimeout(function () { show(); cycle(45000); }, first); }
     var x = f.querySelector('.cam-x');
     if (x) x.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); hide(); cycle(120000); });
