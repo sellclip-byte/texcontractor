@@ -1076,6 +1076,15 @@
     } catch (_) {} }
     $('done-copy').onclick = function () { var t = this; try { navigator.clipboard.writeText(smsBody(p)).then(function () { t.textContent = 'Copied ✓'; }); } catch (_) {} };
   }
+  // owner 12-18: a clear way out of the "Text this pro" screen — ✕ at the top corner of the circle, a click anywhere outside the circle, or Esc -> back to the pros
+  function doneX() { var x = $('done-x'), c = $('core'); if (!x || !c) return; var on = st.step === 'done' && !$('s-done').hidden; x.hidden = !on; if (!on) return; var r = c.getBoundingClientRect(); var cx = r.left + r.width / 2, cy = r.top + r.height / 2; x.style.left = Math.round(Math.min(cx + r.width * 0.72, innerWidth - 28)) + 'px'; x.style.top = Math.round(Math.max(cy - r.height * 0.72, 90)) + 'px'; }
+  if ($('done-x')) {
+    $('done-x').addEventListener('click', function (e) { e.stopPropagation(); $('done-back').click(); });
+    window.addEventListener('resize', doneX); window.addEventListener('scroll', doneX, { passive: true });
+    setInterval(function () { if (st.step === 'done' || !$('done-x').hidden) doneX(); }, 500);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.step === 'done') $('done-back').click(); });
+    document.addEventListener('click', function (e) { if (st.step !== 'done' || $('s-done').hidden) return; var t = e.target; if (t.closest && t.closest('#core,header,.topbar,#pr-topbar,footer,.side-card,.pro-side,.pro,.ring-join,a,button,input,.nb,.cam-toast,#full-card,#rq-wrap')) return; $('done-back').click(); });
+  }
   $('done-back').addEventListener('click', function () { $('done-copy').textContent = 'Copy message'; $('done-cnum').textContent = 'Copy number'; unselect(); go('ring'); });
 
   // phone code step (inside the circle)
