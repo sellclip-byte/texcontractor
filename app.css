@@ -624,26 +624,14 @@ body.reqopen .foot{display:none}
 .req-in{border-radius:30px!important;padding:16px 20px!important;justify-content:safe center;overflow-y:auto;animation:reqSquare .35s ease-out}
 @keyframes reqSquare{from{border-radius:50%;transform:scale(.9);opacity:.5}to{border-radius:30px;transform:none;opacity:1}}
 @media (max-width:640px){.req{--RW:min(420px,calc(100vw - 12px));--RH:min(680px,calc(100vh - 96px))}}
-/* owner 12-07: small camera badge in the corner that comes and goes */
-.cam-fab{position:fixed;left:12px;bottom:84px;z-index:55;color:#fff;text-decoration:none;font-weight:800;font-size:13px;box-shadow:0 10px 24px rgba(15,23,42,.3);animation:camFab 55s ease-in-out infinite}
-.cam-fab span{width:30px;height:30px;border-radius:50%;background:#16A34A;display:flex;align-items:center;justify-content:center;font-size:16px}
-/* owner 12-08: no blinking - shows ~20s, fades out slowly (4s), stays hidden ~30s, then comes back */
-@keyframes camFab{0%{opacity:0;transform:translateY(12px)}3%,38%{opacity:1;transform:none}45%,100%{opacity:0;transform:translateY(12px);visibility:hidden}}
-body.reqopen .cam-fab{display:none}
 @media (min-width:641px){.req{--SW:min(640px,94vw);--SH:min(800px,calc(100vh - 60px))}.req-in{width:var(--SW)!important;height:var(--SH)!important;left:calc(var(--SW)/-2)!important;top:calc(var(--SH)/-2)!important}#req-fields,#req-code{max-width:440px}}
 body.reqopen #arc{visibility:hidden}
 
 /* owner 12-07: photo versions of the camera badge + the side photo when Estimate on the Cam is ticked */
-.cam-fab{flex-direction:column;align-items:stretch;gap:0;padding:0!important;border-radius:16px!important;overflow:hidden;width:210px;background:#0F172A}
-.cam-fab img{width:100%;height:120px;object-fit:cover;display:block}
-.cam-fab .cf-t{display:block;padding:8px 10px;font-size:12px;font-weight:600;line-height:1.3;color:#E2E8F0;width:auto;height:auto;background:none;border-radius:0}
-.cam-fab .cf-t b{display:block;color:#86EFAC;font-size:13px;margin-bottom:2px}
 .cam-side{position:fixed;z-index:21;left:calc(50% - var(--SW,640px)/2 - 250px);top:50%;transform:translateY(-50%);width:230px;background:#fff;border:3px solid #16A34A;border-radius:20px;overflow:hidden;box-shadow:0 18px 40px rgba(15,23,42,.18);animation:fadeUp .3s ease-out}
 .cam-side img{width:100%;height:auto;display:block}.cam-side b{display:block;padding:10px 12px 2px;color:#15803D;font-size:15px}.cam-side span{display:block;padding:0 12px 12px;font-size:13px;color:#334155;line-height:1.35}
 @media (max-width:1180px){.cam-side{left:12px}}
 @media (max-width:640px){.cam-side{right:auto;left:8px;top:auto;bottom:8px;transform:none;width:120px;border-width:2px;border-radius:14px}.cam-side span{display:none}.cam-side b{font-size:10.5px;padding:5px 6px}}
-/* owner 12-07 00:51: on computers the camera badge sits top-left, under the QR code */
-@media (min-width:641px){.cam-fab{top:76px;bottom:auto;left:auto;right:18px}}
 .agree.cam{align-items:center}.agree.cam .cam-ico{box-shadow:0 3px 8px rgba(15,23,42,.25)}
 .req-in{scrollbar-width:none}.req-in::-webkit-scrollbar{display:none}
 
@@ -652,11 +640,6 @@ body.reqopen #arc{visibility:hidden}
 
 .cam-x{display:none}
 @media (max-width:640px){
-.cam-fab{left:8px!important;right:8px!important;bottom:10px!important;top:auto!important;width:auto!important;max-width:none!important;flex-direction:row!important;align-items:center!important;height:66px;border-radius:14px!important;animation:none!important;opacity:0;transform:translateY(100px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
-.cam-fab.cf-on{opacity:1;transform:none;pointer-events:auto}
-.cam-fab img{width:92px!important;height:66px!important;max-height:66px!important;flex:none}
-.cam-fab .cf-t{flex:1;padding:6px 40px 6px 12px!important;font-size:12px!important}
-.cam-fab .cf-t b{font-size:13px!important}
 .cam-x{display:flex;position:absolute;right:6px;top:50%;margin-top:-15px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;align-items:center;justify-content:center;cursor:pointer}
 }
 
@@ -704,7 +687,6 @@ body.pgrid .pg-foot a.add{color:#15803D!important}
 .side-card #sel-x{font-size:13px;margin-top:0}
 .side-card #ring-sel p{margin:0}
 body.side-on #cam-side{display:none!important}
-@media (min-width:641px){body.side-on .cam-fab{right:auto!important;left:18px!important;top:160px!important}} /* owner 12-08: the cam ad moves to the left while a pro card is open on the right */
 /* owner 12-08 00:17: privacy line under the phone field */
 .auth-safe{margin:2px 0 0;font:700 13.5px/1.35 Inter,system-ui,sans-serif;color:#15803D;text-align:center}
 #s-auth.email .auth-safe{display:none}
@@ -732,7 +714,6 @@ body.side-on #cam-side{display:none!important}
 .sel-tel a{color:#475569;text-decoration:none;font-weight:700}
 
 /* owner 12-10: no more corner/bottom cam box; cam tip = thin strip at the top while searching */
-.cam-fab{display:none!important}
 .cam-toast{top:auto!important;bottom:18px!important;left:50%!important;transform:translateX(-50%)!important;max-width:min(680px,94vw)!important;width:max-content;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 14px!important;font-size:13.5px!important;border-radius:12px!important;z-index:60}
 .cam-toast[hidden]{display:none!important}
 .cam-toast .ct-t{flex:1}

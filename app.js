@@ -632,7 +632,7 @@
         var gap = 90000 - (Date.now() - (st.nudgeAt || 0)); if (gap > 0) { st.camTipT = setTimeout(tryShow, gap + 200); return; } // owner 12-12: at least 1.5 min between the request popup and the cam ad
         if (busy()) { if (++tries < 12) st.camTipT = setTimeout(tryShow, 3000); return; }
         try { sessionStorage.setItem('pr_camtip', '1'); } catch (_) {}
-        st.camAt = Date.now(); show('cam-toast', true); st.camTipT = setTimeout(function () { show('cam-toast', false); }, 9000);
+        st.camAt = Date.now(); show('cam-toast', true); st.camTipT = setTimeout(function () { show('cam-toast', false); }, 12000); // 12-17: 12 s, time to read it
       }
       clearTimeout(st.camTipT); st.camTipT = setTimeout(tryShow, 9000);
       var x = t.querySelector('.ct-x'); if (x && !x._b) { x._b = 1; x.addEventListener('click', function () { clearTimeout(st.camTipT); show('cam-toast', false); }); }
@@ -1825,22 +1825,7 @@
   })();
 })();
 
-/* Estimate on the Cam: phone bottom strip, shows ~4s, repeats; close pauses it for 2 min */
-(function () { function camStrip() {
-  try {
-    var f = document.querySelector('.cam-fab'); if (!f || !window.matchMedia) return;
-    var mq = window.matchMedia('(max-width:640px)'), t1 = null, t2 = null;
-    function hide() { f.classList.remove('cf-on'); }
-    function busy() { var ids = ['nudge', 'a2hs-sheet', 'req', 'ring-sel', 'cam-toast', 'cam-side']; for (var i = 0; i < ids.length; i++) { var el = document.getElementById(ids[i]); if (el && !el.hidden && el.offsetParent !== null) return true; } return document.body.classList.contains('reqopen'); }
-    function show() { if (!mq.matches) return; if (busy()) { clearTimeout(t2); t2 = setTimeout(function () { show(); cycle(45000); }, 6000); return; } f.classList.add('cf-on'); clearTimeout(t1); t1 = setTimeout(hide, 4000); }
-    setInterval(function () { if (!document.hidden && f.classList.contains('cf-on') && busy()) hide(); }, 500);
-    function cycle(first) { clearTimeout(t2); t2 = setTimeout(function () { show(); cycle(45000); }, first); }
-    var x = f.querySelector('.cam-x');
-    if (x) x.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); hide(); cycle(120000); });
-    cycle(8000);
-  } catch (_) {}
-} if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', camStrip); else camStrip();
-})();
+/* (12-17) the old phone cam strip was removed for good: the owner turned it off on 12-10 */
 
 /* owner 12-14: holiday tree hides itself after New Year */
 try{if(Date.now()>=Date.parse('2027-01-02T06:00:00Z')){const x=document.querySelector('.xtree');if(x)x.remove();}}catch(e){}
