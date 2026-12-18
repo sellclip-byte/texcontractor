@@ -1614,7 +1614,8 @@
       rows = rows.filter(function (r) { return r && r.created_at && Date.now() - new Date(r.created_at).getTime() < 7 * 864e5; }).sort(function (x, y) { return new Date(y.created_at) - new Date(x.created_at); });
       if (!rows.length) { el.hidden = true; return; }
       var r = rows[0];
-      el.innerHTML = '<span class="lv-dot"></span><b>LIVE</b><span class="lv-t">New request: ' + esc((LABEL[r.service] || r.service) + ' · ' + r.city + ', ' + r.state) + ' · ' + ago(r.created_at) + '</span><span class="lv-go">See it ›</span>';
+      var sv0 = String(LABEL[r.service] || r.service).split(' / ')[0]; // 12-17: phones get a short line (service · city) so it fits without '…'
+      el.innerHTML = '<span class="lv-dot"></span><b>LIVE</b><span class="lv-t">' + (innerWidth <= 700 ? esc(sv0 + ' · ' + r.city) : 'New request: ' + esc((LABEL[r.service] || r.service) + ' · ' + r.city + ', ' + r.state) + ' · ' + ago(r.created_at)) + '</span><span class="lv-go">See it ›</span>';
       el.hidden = false;
     }
     live(); setInterval(function () { if (!document.hidden) live(); }, 60000);
