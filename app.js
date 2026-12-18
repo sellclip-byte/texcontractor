@@ -747,6 +747,22 @@
     if (Math.random() < 2 / 7) { b.className = 'msgb callb'; b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>'; stay = 2600 + Math.random() * 1800; }
     p.appendChild(b); setTimeout(function () { b.classList.add('out'); }, stay); setTimeout(function () { b.remove(); }, stay + 500);
   }
+  // owner 12-17 20:09: a short kind note above-left of the circle (computer): respect the pros' hours; it fades in and out every few seconds
+  (function () {
+    var n = document.createElement('div'); n.id = 'hours-note'; n.setAttribute('aria-hidden', 'true');
+    n.innerHTML = '<b>Be kind to local pros</b>Text or call them during<br>their working hours.';
+    document.body.appendChild(n);
+    function place() {
+      var c = $('core'), ok = innerWidth >= 1100 && c && c.offsetParent && !document.body.classList.contains('split-on') && !document.body.classList.contains('pgrid') && !document.body.classList.contains('reqopen') && !c.classList.contains('wide') && !c.classList.contains('rqbig') && /^(issue|zip|ring)$/.test(st.step || '');
+      if (!ok) { n.style.display = 'none'; return false; }
+      var r = c.getBoundingClientRect(), R = dims.C / 2 + (dims.band || 0), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      n.style.display = ''; n.style.left = Math.max(200, cx - R * 0.62 - 270) + 'px'; n.style.width = Math.min(270, cx - R * 0.62 - 200) + 'px'; n.style.top = Math.max(150, cy - R - 6) + 'px';
+      return parseFloat(n.style.width) > 150;
+    }
+    var on = false;
+    function tick() { if (!place()) { n.classList.remove('on'); on = false; } else { on = !on; n.classList.toggle('on', on); } setTimeout(tick, on ? 6000 : 3500); }
+    setTimeout(tick, 4000); window.addEventListener('resize', place);
+  })();
   // owner 12-17 13:44: the same messages and calls also pop on the technicians around the home-page circle
   var tradeT = null;
   function tradePop() {
