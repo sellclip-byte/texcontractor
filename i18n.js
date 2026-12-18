@@ -38,7 +38,7 @@
     'Enter a 10-digit U.S. mobile number.': 'Escribe un celular de EE. UU. de 10 dígitos.', 'Enter a 10-digit U.S. phone.': 'Escribe un teléfono de EE. UU. de 10 dígitos.',
     'Enter the code we texted you.': 'Escribe el código que te enviamos.', 'That code did not work. Try again.': 'Ese código no funcionó. Intenta de nuevo.',
     'Please check the box to agree.': 'Marca la casilla para aceptar.', 'Please confirm your phone first.': 'Primero confirma tu teléfono.',
-    'Copy message': 'Copiar mensaje', 'Copied ✓': 'Copiado ✓', 'See the other pros': 'Ver los otros profesionales',
+    'Copy message': 'Copiar mensaje', 'Copied ✓': 'Copiado ✓', 'Copy number': 'Copiar número', 'Number copied ✓': 'Número copiado ✓', 'Scan with your phone camera to call this pro': 'Escanea con la cámara de tu teléfono para llamar a este profesional', 'Scan with your phone camera to text this pro (message ready)': 'Escanea con la cámara de tu teléfono para enviarle un mensaje (ya escrito)', 'See the other pros': 'Ver los otros profesionales',
     'Your phone is calling the pro.': 'Tu teléfono está llamando al profesional.', 'Your text app opened with a ready message.': 'Tu app de mensajes se abrió con un mensaje listo.',
     'Call this number from your phone.': 'Llama a este número desde tu teléfono.', 'Text this number from your phone. Copy the ready message below.': 'Escribe a este número desde tu teléfono. Copia el mensaje listo abajo.',
     'This number is not available right now': 'Este número no está disponible ahora', 'Could not get this number': 'No pudimos obtener este número',

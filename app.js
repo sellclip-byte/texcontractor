@@ -1062,9 +1062,21 @@
     var n = $('done-num'); n.textContent = fmtPhone(phone); n.href = how === 'call' ? 'tel:' + phone : 'sms:' + phone + (/(iPhone|iPad|iPod)/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(smsBody(p)); // owner 12-05: the pro must see the customer came from ProsRing
     $('done-text').textContent = isPhone ? (how === 'call' ? 'Your phone is calling the pro.' : 'Your text app opened with a ready message.') : (how === 'call' ? 'Call this number from your phone.' : 'Text this number from your phone. Copy the ready message below.');
     show('done-copy', !isPhone && how === 'text');
+    // owner 12-18: computer visitors — copy the number, or scan a QR to open the text (with the ready message) or the call on their phone
+    show('done-cnum', !isPhone); $('done-cnum').textContent = 'Copy number';
+    $('done-cnum').onclick = function () { var t = this; try { navigator.clipboard.writeText(fmtPhone(phone)).then(function () { t.textContent = 'Number copied ✓'; }); } catch (_) {} track('pr_contact_tap', { how: 'copy_num' }); };
+    show('done-qr', false);
+    if (!isPhone && window.TexQR) { try {
+      var d10 = String(phone).replace(/\D/g, '').slice(-10), qtxt = how === 'call' ? 'tel:+1' + d10 : 'SMSTO:+1' + d10 + ':' + smsBody(p);
+      var rows = TexQR(qtxt), n = rows.length, c = $('done-qr-c'), q = 3, s = 6; c.width = c.height = (n + q * 2) * s; var g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#0F172A';
+      rows.forEach(function (r, y) { r.forEach(function (on, x) { if (on) g.fillRect(Math.floor((x + q) * s), Math.floor((y + q) * s), Math.ceil(s), Math.ceil(s)); }); });
+      $('done-qr-t').textContent = how === 'call' ? 'Scan with your phone camera to call this pro' : 'Scan with your phone camera to text this pro (message ready)';
+      show('done-qr', true);
+    } catch (_) {} }
     $('done-copy').onclick = function () { var t = this; try { navigator.clipboard.writeText(smsBody(p)).then(function () { t.textContent = 'Copied ✓'; }); } catch (_) {} };
   }
-  $('done-back').addEventListener('click', function () { $('done-copy').textContent = 'Copy message'; unselect(); go('ring'); });
+  $('done-back').addEventListener('click', function () { $('done-copy').textContent = 'Copy message'; $('done-cnum').textContent = 'Copy number'; unselect(); go('ring'); });
 
   // phone code step (inside the circle)
   var authPhone = '';
