@@ -1850,3 +1850,12 @@
 
 /* owner 12-14: holiday tree hides itself after New Year */
 try{if(Date.now()>=Date.parse('2027-01-02T06:00:00Z')){const x=document.querySelector('.xtree');if(x)x.remove();}}catch(e){}
+
+/* owner 12-19: DAILY counter on the home step: real count of today's site activity (prosring_daily_count RPC, resets at midnight CT) */
+(function(){
+  var el=document.getElementById('pr-daily'),n=document.getElementById('pr-daily-n');if(!el||!n)return;
+  var SB='https://rryehtaskbjnfbodymjj.supabase.co',K='sb_publishable_10LgFmHximAplWyQXKNopw_2peqDb7r';
+  function show(v){var c=+n.textContent||0;el.hidden=false;if(v<=c){n.textContent=v;return}(function s(){n.textContent=++c;if(c<v)setTimeout(s,c+30<v?12:400)})()}
+  function get(){if(!K)return;fetch(SB+'/rest/v1/rpc/prosring_daily_count',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(typeof v==='number'&&v>0)show(v)}).catch(function(){})}
+  get();setInterval(get,60000);
+})();
