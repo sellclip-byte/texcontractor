@@ -97,13 +97,13 @@
   // an old copy of the page kept by the phone + today's script = missing parts: load a fresh copy once
   (function () { try { if (!document.getElementById('chips') || !document.getElementById('pb-req') || !document.getElementById('sel-far-post') || !document.getElementById('side-card') || !document.getElementById('mode-sw')) { logErr('stale html ' + navigator.userAgent.slice(0, 80)); if (!sessionStorage.getItem('pr_fresh')) { sessionStorage.setItem('pr_fresh', '1'); location.replace(location.pathname + '?fresh=' + Date.now() + (location.search ? '&' + location.search.slice(1) : '') + location.hash); } } } catch (_) {} })();
   setTimeout(function () { if (!window.__prReady) logErr('not ready after 6s ' + navigator.userAgent.slice(0, 90)); }, 6000);
-  var EV = { pr_poll: 'poll', pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted', pr_far: 'far', pr_far_post: 'far_post', pr_split_cust: 'split_cust', pr_split_pro: 'split_pro', pr_appad_show: 'appad', pr_appad_click: 'appad_click', pr_cam: 'cam', pr_cam_click: 'cam_click', pr_cam_close: 'cam_close' };
+  var EV = { pr_poll: 'poll', pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted', pr_far: 'far', pr_far_post: 'far_post', pr_split_cust: 'split_cust', pr_split_pro: 'split_pro', pr_appad_show: 'appad', pr_appad_click: 'appad_click', pr_cam: 'cam', pr_cam_click: 'cam_click', pr_cam_close: 'cam_close', pr_free_gate: 'free_gate' };
   function track(name, data) {
     try { if (window.gtag) gtag('event', name, data || {}); } catch (_) {}
     var ev = EV[name]; if (!ev) return;
     try {
       fetch(SB + '/rest/v1/rpc/prosring_log', { method: 'POST', keepalive: true, headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_sid: SID, p_ev: ev, p_service: st.service || null, p_state: st.state || null, p_city: st.city || null, p_detail: data ? (['how', 'tier', 'count', 'pref', 'shown', 'near', 'photos', 'cam', 'vote', 'lang'].filter(function (k) { return data[k] != null; }).map(function (k) { return k + '=' + data[k]; }).join(' ') || null) : null, p_device: DEVICE, p_src: SRC || null }) }).catch(function () {});
+        body: JSON.stringify({ p_sid: SID, p_ev: ev, p_service: st.service || null, p_state: st.state || null, p_city: st.city || null, p_detail: data ? (['how', 'tier', 'free', 'count', 'pref', 'shown', 'near', 'photos', 'cam', 'vote', 'lang'].filter(function (k) { return data[k] != null; }).map(function (k) { return k + '=' + data[k]; }).join(' ') || null) : null, p_device: DEVICE, p_src: SRC || null }) }).catch(function () {});
     } catch (_) {}
   }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -1034,6 +1034,7 @@
     var d = new Date(c.t); var mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
     el.textContent = (c.h === 'call' ? '✓ You called this pro · ' : c.h === 'seen' ? '✓ You opened this pro · ' : '✓ You texted this pro · ') + mo + ' ' + d.getDate(); el.hidden = false;
   }
+  function devId() { var k = 'pr_dev', v = ''; try { v = localStorage.getItem(k) || ''; } catch (_) {} if (v.length < 16) { v = (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2))).replace(/-/g, ''); try { localStorage.setItem(k, v); } catch (_) {} } return v; }
   async function contact(how) {
     var p = st.sel; if (!p) return;
     track('pr_contact_tap', { how: how, tier: p.tier });
@@ -1042,15 +1043,21 @@
       track('pr_contact', { how: 'call', tier: 'co' }); ctMark(p, 'call'); showDone(p, ce, 'call'); if (isPhone) location.href = 'tel:' + ce; return;
     }
     // owner 12-07: ProsRing = phone only. A pro's number is shown only to someone with a verified phone (email/Google sessions must add a phone)
+    var phone = '', free = false;
     if ((!(await token()) && !(await silentRemembered())) || !myPhone()) {
-      st.afterAuth = function () { contact(how); };
-      $('auth-why').textContent = 'So ' + p.name + ' knows who is texting. Free.';
-      openAuth(); return;
+      // owner 12-19: the FIRST pro is free, no code. The server allows one free number per device; from the 2nd pro we ask for the phone code once (then it stays on).
+      try { phone = digits(await rpc('prosring_free_phone', { p_kind: p.kind === 's' ? 's' : 'i', p_id: p.id, p_device: devId() }, false)); } catch (_) { phone = ''; }
+      if (!phone) {
+        st.afterAuth = function () { contact(how); };
+        $('auth-why').textContent = 'Want more pros? Confirm your phone once and contact as many pros as you like. Free.';
+        track('pr_free_gate', { how: how });
+        openAuth(); return;
+      }
+      free = true;
     }
-    var phone = '';
-    try { phone = await proPhone(p); } catch (e) { $('done-title').textContent = 'This number is not available right now'; }
+    if (!free) { try { phone = await proPhone(p); } catch (e) { $('done-title').textContent = 'This number is not available right now'; } }
     if (!phone) { showDone(p, '', how, 'Try another pro, or post a request and the closest pros will reach you.'); return; }
-    track('pr_contact', { how: how, tier: p.tier }); ctMark(p, how);
+    track('pr_contact', { how: how, tier: p.tier, free: free ? 1 : 0 }); ctMark(p, how);
     var e = '+1' + phone.replace(/^1(?=\d{10}$)/, '');
     if (how === 'call') { showDone(p, e, how); if (isPhone) location.href = 'tel:' + e; }
     else { showDone(p, e, how); if (isPhone) location.href = 'sms:' + e + (/(iPhone|iPad|iPod)/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(smsBody(p)); }
