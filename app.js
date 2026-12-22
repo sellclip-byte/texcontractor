@@ -1200,6 +1200,7 @@
   $('req-x').addEventListener('click', closeReq);
 
   // owner 12-22: one short video (up to 2 min) with the request, shrunk on the phone (~480p) and stored on Cloudflare R2 via /api/req-video
+  (function () { var q = document.getElementById('wb-q'); if (!q) return; function go(e) { e.preventDefault(); e.stopPropagation(); location.href = '/real-prices?utm_source=ring_quote'; } q.addEventListener('click', go); q.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(e); }); })();
   function isVid(p) { return /\.(mp4|webm|mov)$/i.test(String(p || '')); }
   (function () {
     var box = $('vid-box'); if (!box) return;
