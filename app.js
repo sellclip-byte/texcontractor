@@ -621,6 +621,7 @@
   }
   // owner 12-10: Estimate on the Cam tip = thin strip, ONCE per visit, only when no other popup is showing (never over the text)
   function camTip() {
+    return; // owner 12-21 23:37: Estimate on the Cam pop-up turned OFF (links already everywhere; don't bother visitors)
     try {
       if (st.mode === 'co') return;
       try { if (sessionStorage.getItem('pr_camtip')) return; } catch (_) {}
