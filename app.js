@@ -1179,7 +1179,7 @@
     show('req-email', on && !(session && session.access_token));
   }
   if ($('req-land')) $('req-land').addEventListener('change', landSync);
-  $('req-cam').addEventListener('change', function () { var on = this.checked; $('req-cam-l').classList.toggle('on', on); show('cam-side', on); $('photo-lbl').textContent = on ? 'Photos (optional) — you will show it on camera' : 'Add 3–6 photos of the job (required)'; });
+  $('req-cam').addEventListener('change', function () { var on = this.checked; $('req-cam-l').classList.toggle('on', on); show('cam-side', on); $('photo-lbl').textContent = on ? 'Photos (optional) — you will show it on camera' : 'Add 3–6 photos of the job, or a short video (required)'; });
   var REQ_DRAFT = 'prosring_req_draft';
   function openReq() {
     setTimeout(saveNav, 0);
@@ -1199,6 +1199,63 @@
   document.querySelectorAll('[data-open-req]').forEach(function (b) { b.addEventListener('click', openReq); });
   $('req-x').addEventListener('click', closeReq);
 
+  // owner 12-22: one short video (up to 2 min) with the request, shrunk on the phone (~480p) and stored on Cloudflare R2 via /api/req-video
+  function isVid(p) { return /\.(mp4|webm|mov)$/i.test(String(p || '')); }
+  (function () {
+    var box = $('vid-box'); if (!box) return;
+    fetch('/api/req-video', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) { if (d && d.ok) { box.hidden = false; st.vidMax = d.max || 25 * 1048576; } }).catch(function () {});
+    function stt(t) { $('vid-st').textContent = t || ''; }
+    function clear() { if (st.video && st.video.url) URL.revokeObjectURL(st.video.url); st.video = null; st.vidBusy = false; show('vid-prev', false); show('vid-add', true); stt(''); }
+    $('vid-add').addEventListener('click', function () { $('video-in').click(); });
+    $('vid-x').addEventListener('click', clear);
+    $('video-in').addEventListener('change', async function () {
+      var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+      clear(); st.vidBusy = true; show('vid-add', false); stt('Getting your video ready… 0%');
+      try {
+        var out = await shrinkVideo(f, function (p) { stt('Getting your video ready… ' + Math.round(p * 100) + '%'); });
+        if (out.size > (st.vidMax || 25 * 1048576)) throw new Error('The video is too big. Keep it under 2 minutes.');
+        st.video = { blob: out, type: (out.type || 'video/webm').split(';')[0], url: URL.createObjectURL(out) };
+        var v = $('vid-prev').querySelector('video'); v.src = st.video.url; show('vid-prev', true); stt('Video ready ✓'); track('pr_req_video', { mb: Math.round(out.size / 104857.6) / 10 });
+      } catch (e) { clear(); stt(e && e.message ? e.message : 'This video could not be used.'); }
+      st.vidBusy = false;
+    });
+  })();
+  function shrinkVideo(file, onp) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), v = document.createElement('video'); v.preload = 'auto'; v.playsInline = true; v.src = url;
+      var bad = function (m) { try { URL.revokeObjectURL(url); } catch (_) {} reject(new Error(m)); };
+      v.onerror = function () { bad('This video could not be read. Try another one.'); };
+      v.onloadedmetadata = function () {
+        var d = v.duration || 0;
+        if (d > 125) return bad('The video is ' + Math.round(d) + ' seconds. Keep it under 2 minutes.');
+        var raw = /^video\/(mp4|webm|quicktime)$/.test(file.type) ? file : null;
+        var canRec = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream;
+        if (!canRec) { if (raw && raw.size <= (st.vidMax || 25 * 1048576)) { URL.revokeObjectURL(url); return resolve(raw); } return bad('This phone cannot shrink the video. Try a shorter one (under 30 seconds).'); }
+        var s = Math.min(1, 854 / Math.max(v.videoWidth || 854, v.videoHeight || 480)), w = Math.round((v.videoWidth || 854) * s / 2) * 2, h = Math.round((v.videoHeight || 480) * s / 2) * 2;
+        var c = document.createElement('canvas'); c.width = w; c.height = h; var g = c.getContext('2d');
+        var vs = c.captureStream(24), tracks = vs.getVideoTracks(), ac = null;
+        try { var AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); var src = ac.createMediaElementSource(v), dst = ac.createMediaStreamDestination(); src.connect(dst); dst.stream.getAudioTracks().forEach(function (t) { tracks.push(t); }); } catch (_) { v.muted = true; }
+        var ms = new MediaStream(tracks);
+        var mt = ['video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].filter(function (t) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t); })[0];
+        var rec; try { rec = new MediaRecorder(ms, { mimeType: mt, videoBitsPerSecond: 900000, audioBitsPerSecond: 64000 }); } catch (_) { try { rec = new MediaRecorder(ms); } catch (e2) { return bad('This video could not be prepared.'); } }
+        var parts = [], raf = 0, done = false;
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+        rec.onstop = function () { cancelAnimationFrame(raf); try { ac && ac.close(); } catch (_) {} URL.revokeObjectURL(url); var b = new Blob(parts, { type: (rec.mimeType || mt || 'video/webm').split(';')[0] }); if (!b.size) return reject(new Error('This video could not be prepared.')); if (raw && raw.size < b.size) return resolve(raw); resolve(b); };
+        function draw() { if (done) return; try { g.drawImage(v, 0, 0, w, h); } catch (_) {} if (d && onp) onp(Math.min(0.99, v.currentTime / d)); raf = requestAnimationFrame(draw); }
+        v.onended = function () { done = true; setTimeout(function () { try { rec.stop(); } catch (_) {} }, 150); };
+        rec.start(1000); v.currentTime = 0;
+        var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; v.play().catch(function () { bad('Tap the video button again to prepare it.'); }); });
+        draw();
+      };
+    });
+  }
+  async function uploadVideo(vd) {
+    var t = await token();
+    var r = await fetch('/api/req-video', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': vd.type }, body: vd.blob });
+    var d = {}; try { d = await r.json(); } catch (_) {}
+    if (!r.ok || !d.path) throw new Error(d.error || 'The video could not be uploaded.');
+    return d.path;
+  }
   function shrink(file) {
     return new Promise(function (resolve, reject) {
       var img = new Image(), url = URL.createObjectURL(file);
@@ -1229,7 +1286,8 @@
       var land = $('req-land').checked;
       if (!reqPhone) { msg.textContent = land ? 'Enter your 10-digit phone number.' : 'Enter your 10-digit mobile number.'; $('req-phone').focus(); return; }
       if ($('note').value.trim().length < 3) { msg.textContent = 'Say in a few words what happened.'; $('note').focus(); return; }
-      if (!$('req-cam').checked && st.photos.length < 3) { msg.textContent = 'Add at least 3 photos of the job, or pick Estimate on the Cam.'; try { $('slots').scrollIntoView({ block: 'center' }); } catch (_) {} return; }
+      if (st.vidBusy) { msg.textContent = 'Wait a moment, the video is still getting ready.'; return; }
+      if (!$('req-cam').checked && st.photos.length < 3 && !st.video) { msg.textContent = 'Add at least 3 photos or a short video of the job, or pick Estimate on the Cam.'; try { $('slots').scrollIntoView({ block: 'center' }); } catch (_) {} return; }
       if (askVal() === 'budget' && !digits(($('req-budget') || {}).value || '')) { msg.textContent = 'Enter your budget, or pick Send me prices.'; $('req-budget').focus(); return; }
       if (!$('req-where').hidden) {
         var svc0 = $('req-svc').value, z0 = digits($('req-zip').value).slice(0, 5);
@@ -1304,6 +1362,7 @@
     closeReq(); startProc();
     var paths = [];
     for (var i = 0; i < st.photos.length; i++) paths.push(await upload(await shrink(st.photos[i].file)));
+    if (st.video) { try { paths.push(await uploadVideo(st.video)); } catch (ev) { if (!paths.length) throw ev; } }
     var id = await rpc('texcontractor_request_create', { p_service: st.service, p_state: st.state, p_city: st.city, p_title: title, p_body: askLine + '\n\n' + note + '\n\nZIP: ' + st.zip + ' · via ProsRing', p_photo_paths: paths, p_contact_chat: false, p_contact_text: text, p_contact_call: call, p_phone: reqPhone }, true);
     var rid = String(Array.isArray(id) ? id[0] : id);
     try { var fnm = (($('req-name') || {}).value || '').trim(); if (fnm) await rpc('texcontractor_request_set_name', { p_request_id: rid, p_name: fnm }, true); } catch (_) {} // owner 12-15: one first name on the request; pro alerts say it instead of 'the customer'
@@ -1485,7 +1544,7 @@
       b.style.setProperty('--sz', sz + 'px'); b.style.left = (S / 2 + r * Math.cos(a)) + 'px'; b.style.top = (S / 2 + r * Math.sin(a)) + 'px';
       b.style.animationDelay = (0.1 + i * 0.06) + 's';
       var c = document.createElement('span'); c.className = 'counter';
-      var im = document.createElement('img'); im.alt = ''; var ph = (Array.isArray(q.photo_paths) && q.photo_paths[0]) ? rqPhoto(q.photo_paths[0]) : '';
+      var im = document.createElement('img'); im.alt = ''; var ph0 = (Array.isArray(q.photo_paths) ? q.photo_paths : []).filter(function (x) { return !isVid(x); })[0]; var ph = ph0 ? rqPhoto(ph0) : '';
       im.src = ph || ('img/fig-' + (FIG[q.service] || 'handyman') + '.webp'); if (!ph) im.className = 'fig';
       c.appendChild(im);
       if (rqCam(q)) { var cb = document.createElement('i'); cb.className = 'rq-camb'; cb.textContent = '📹'; cb.title = 'Estimate on the Cam'; c.appendChild(cb); }
@@ -1517,7 +1576,7 @@
     $('rq-title').textContent = rqTitle(q) || (LABEL[q.service] || q.service); show('rq-cam', rqCam(q));
     var body = rqBody(q).replace(/^📹 ESTIMATE ON THE CAM:[^\n]*\n?/, ''); $('rq-body').textContent = body && body !== q.title ? body : ''; $('rq-body').hidden = !$('rq-body').textContent;
     var ph = $('rq-ph'); ph.innerHTML = '';
-    (Array.isArray(q.photo_paths) ? q.photo_paths : []).slice(0, 6).forEach(function (p) { var im = document.createElement('img'); im.src = rqPhoto(p); im.alt = 'Photo'; im.addEventListener('click', function (e) { e.stopPropagation(); var on = im.classList.contains('zoom'); ph.querySelectorAll('img').forEach(function (x) { x.classList.remove('zoom'); }); if (!on) im.classList.add('zoom'); }); ph.appendChild(im); });
+    (Array.isArray(q.photo_paths) ? q.photo_paths : []).slice(0, 7).forEach(function (p) { if (isVid(p)) { var vv = document.createElement('video'); vv.src = '/rv/' + p; vv.controls = true; vv.playsInline = true; vv.preload = 'metadata'; vv.className = 'rq-vid'; vv.addEventListener('click', function (e) { e.stopPropagation(); }); ph.appendChild(vv); return; } var im = document.createElement('img'); im.src = rqPhoto(p); im.alt = 'Photo'; im.addEventListener('click', function (e) { e.stopPropagation(); var on = im.classList.contains('zoom'); ph.querySelectorAll('img').forEach(function (x) { x.classList.remove('zoom'); }); if (!on) im.classList.add('zoom'); }); ph.appendChild(im); });
     ph.hidden = !ph.children.length;
     var chatOnly = !q.contact_text && !q.contact_call;
     show('rq-text', !!q.contact_text || chatOnly); show('rq-call', !!q.contact_call);
