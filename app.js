@@ -865,7 +865,7 @@
     if (z) { var w0 = stage.clientWidth, room = w0 - proEdge() - 48; z = Math.min(z, 400, room); if (z < 240) z = 0; }
     if (!z) { if (!ad.hidden) { ad.hidden = true; try { v && v.pause(); } catch (_) {} } return; }
     ad.style.setProperty('--Z', z + 'px'); ad.style.left = Math.round(proEdge() + 28 + z / 2) + 'px';
-    if (ad.hidden) { ad.hidden = false; if (v) { if (v.preload === 'none') { v.preload = 'auto'; } if (!v.dataset.w) { v.dataset.w = '1'; v.addEventListener('ended', function () { appAd.n = (appAd.n || 0) + 1; if (appAd.n < 1) { v.currentTime = 0; try { var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (_) {} } }); } if ((appAd.n || 0) < 1 && !v.ended) { try { var pp = v.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (_) {} } } if (!appAd.t) { appAd.t = Date.now(); track('pr_appad_show'); } }
+    if (ad.hidden) { ad.hidden = false; if (v) { if (v.preload === 'none') { v.preload = 'auto'; } if (!v.dataset.w) { v.dataset.w = '1'; v.addEventListener('ended', function () { appAd.n = (appAd.n || 0) + 1; if (appAd.n >= 1) ad.classList.add('done'); if (appAd.n < 1) { v.currentTime = 0; try { var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (_) {} } }); } if ((appAd.n || 0) < 1 && !v.ended) { try { var pp = v.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (_) {} } } if (!appAd.t) { appAd.t = Date.now(); track('pr_appad_show'); } }
   }
   (function () { if (!isPhone) { setInterval(function () { if (document.hidden) return; try { appAd(); } catch (_) {} }, 700); } })(); // 12-21: keeps checking so the round video comes back when a pro card closes
   // owner 12-15: on phones a pro card or a request opens FULL screen under the top buttons, with a Back button

@@ -1164,3 +1164,10 @@ body.split-on #a2hs-pill,body.split-on #bubble{display:none!important}
 /* owner 12-21: round looping ProsRing video in the right-side spot (replaces the home-screen card) */
 .app-ad.pr-circ{height:var(--Z);padding:0;border-radius:50%;overflow:hidden;background:#fff;border:0;box-shadow:0 18px 50px rgba(15,23,42,.18)}
 .app-ad.pr-circ video{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+/* owner 12-21 21:30: after the video ends, show the last line as plain text on the site background (no white circle) */
+.app-ad.pr-circ .pc-end{display:none}
+.app-ad.pr-circ.done{background:transparent;box-shadow:none;overflow:visible;animation:none}
+.app-ad.pr-circ.done video{display:none}
+.app-ad.pr-circ.done .pc-end{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;animation:fadeUp .6s ease-out}
+.app-ad.pr-circ .pc-t{margin:0;font:900 30px/1.15 Inter,system-ui,sans-serif;color:#0F172A}
+.app-ad.pr-circ .pc-u{margin:12px 0 0;font:800 24px/1.2 Inter,system-ui,sans-serif;color:#1D4ED8}
