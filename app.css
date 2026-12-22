@@ -1180,3 +1180,6 @@ body.split-on #a2hs-pill,body.split-on #bubble{display:none!important}
 /* 12-22: on computers the quote line sits under the story line (left); inside the circle only on phones */
 .wb-q{margin-top:6px;font:600 13px/1.3 Inter,system-ui,sans-serif;color:#0F172A;text-align:center;cursor:pointer}.wb-q u{color:#1D4ED8;text-decoration:none;font-weight:700}.wb-q:hover u{text-decoration:underline}
 @media (min-width:641px){.rp-link{display:none}}
+/* owner 12-22: safety tip on the "Text this pro" screen + tighter QR so "See the other pros" stays inside the circle */
+.done-safe{margin:6px auto 0;max-width:240px;font:600 11.5px/1.35 Inter,system-ui,sans-serif;color:#334155;text-align:center}
+@media (min-width:641px){.done-qr{margin:4px auto 0}.done-qr canvas{width:118px;height:118px}.done-qr p{font-size:11.5px}#s-done #done-back{margin-top:4px;margin-bottom:18px}}
