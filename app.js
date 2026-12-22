@@ -97,7 +97,7 @@
   // an old copy of the page kept by the phone + today's script = missing parts: load a fresh copy once
   (function () { try { if (!document.getElementById('chips') || !document.getElementById('pb-req') || !document.getElementById('sel-far-post') || !document.getElementById('side-card') || !document.getElementById('mode-sw')) { logErr('stale html ' + navigator.userAgent.slice(0, 80)); if (!sessionStorage.getItem('pr_fresh')) { sessionStorage.setItem('pr_fresh', '1'); location.replace(location.pathname + '?fresh=' + Date.now() + (location.search ? '&' + location.search.slice(1) : '') + location.hash); } } } catch (_) {} })();
   setTimeout(function () { if (!window.__prReady) logErr('not ready after 6s ' + navigator.userAgent.slice(0, 90)); }, 6000);
-  var EV = { pr_poll: 'poll', pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted', pr_far: 'far', pr_far_post: 'far_post', pr_split_cust: 'split_cust', pr_split_pro: 'split_pro', pr_appad_show: 'appad', pr_appad_click: 'appad_click', pr_cam: 'cam', pr_cam_click: 'cam_click', pr_cam_close: 'cam_close', pr_free_gate: 'free_gate', pr_hire_saved: 'hire' };
+  var EV = { pr_poll: 'poll', pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted', pr_far: 'far', pr_far_post: 'far_post', pr_split_cust: 'split_cust', pr_split_pro: 'split_pro', pr_appad_show: 'appad', pr_appad_click: 'appad_click', pr_cam: 'cam', pr_cam_click: 'cam_click', pr_cam_close: 'cam_close', pr_free_gate: 'free_gate', pr_hire_saved: 'hire', pr_scam_video: 'scam_video' };
   function track(name, data) {
     try { if (window.gtag) gtag('event', name, data || {}); } catch (_) {}
     var ev = EV[name]; if (!ev) return;
@@ -1785,6 +1785,9 @@
       if (key === 'home' && h[1] === 'r') {
         var pc = document.createElement('div'); pc.className = 'pro-side';
         pc.innerHTML = '<p class="sp-t">Are you a pro?</p><p class="sp-s">Get jobs near you by text.<br>No lead fees. Free.</p><a class="sp-btn sp-p" href="join?from=home_side">Join Free \u2192</a>';
+        // owner 12-22: awareness video (Rossen Reports hidden-camera repair scams) — plays right here, no leaving the site
+        pc.insertAdjacentHTML('beforeend', '<div class="sp-vid"><p class="sp-vt">Before you hire, watch this</p><button type="button" class="sp-vb" aria-label="Play video: how repair scams work"><img src="https://i.ytimg.com/vi/2NggXedyZ9w/hqdefault.jpg" alt="" loading="lazy"><i aria-hidden="true"></i></button><p class="sp-vc">How repair scams work. Stay aware.</p></div>');
+        pc.querySelector('.sp-vb').addEventListener('click', function () { var b = this, f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/2NggXedyZ9w?autoplay=1&rel=0'; f.title = 'How repair scams work (Rossen Reports)'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.className = 'sp-vf'; b.replaceWith(f); track('pr_scam_video'); });
         pc.querySelector('a').addEventListener('click', function () { track('pr_split_pro'); });
         box.appendChild(pc); setTimeout(function () { pc.classList.add('on'); }, t);
         return;
