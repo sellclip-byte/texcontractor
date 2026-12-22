@@ -1186,3 +1186,4 @@ body.split-on #a2hs-pill,body.split-on #bubble{display:none!important}
 @media (min-width:641px){#s-done .ok{display:none}#s-done #done-copy,#s-done #done-cnum{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:0;margin:4px 3px;padding:7px 14px}#s-done #done-copy[hidden],#s-done #done-cnum[hidden]{display:none}.done-qr canvas{width:100px;height:100px}.done-qr{margin:2px auto 0}#s-done #done-text{margin:4px auto}#s-done #done-back{margin:2px 0 26px}}
 @media (min-width:641px){#s-done #done-title{font-size:18px;line-height:1.15;margin-top:16px}#s-done #done-num{font-size:20px}.done-qr canvas{width:92px;height:92px}#s-done #done-copy,#s-done #done-cnum{min-width:200px}#s-done #done-back{margin-bottom:36px}}
 @media (min-width:641px){#s-done #done-text{display:none}}
+.why-built .wb-q{max-width:240px}
