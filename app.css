@@ -1187,3 +1187,5 @@ body.split-on #a2hs-pill,body.split-on #bubble{display:none!important}
 @media (min-width:641px){#s-done #done-title{font-size:18px;line-height:1.15;margin-top:16px}#s-done #done-num{font-size:20px}.done-qr canvas{width:92px;height:92px}#s-done #done-copy,#s-done #done-cnum{min-width:200px}#s-done #done-back{margin-bottom:36px}}
 @media (min-width:641px){#s-done #done-text{display:none}}
 .why-built .wb-q{max-width:240px}
+/* owner 12-22: safety record */
+.sel-hire{display:block;margin:4px auto 2px;border:1px solid #16A34A;background:#F0FDF4;color:#166534;font:700 12.5px Inter,system-ui,sans-serif;padding:5px 12px;border-radius:999px;cursor:pointer}.sel-hire[hidden]{display:none}.sel-hire.done{cursor:default;background:#DCFCE7}

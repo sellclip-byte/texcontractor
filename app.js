@@ -97,7 +97,7 @@
   // an old copy of the page kept by the phone + today's script = missing parts: load a fresh copy once
   (function () { try { if (!document.getElementById('chips') || !document.getElementById('pb-req') || !document.getElementById('sel-far-post') || !document.getElementById('side-card') || !document.getElementById('mode-sw')) { logErr('stale html ' + navigator.userAgent.slice(0, 80)); if (!sessionStorage.getItem('pr_fresh')) { sessionStorage.setItem('pr_fresh', '1'); location.replace(location.pathname + '?fresh=' + Date.now() + (location.search ? '&' + location.search.slice(1) : '') + location.hash); } } } catch (_) {} })();
   setTimeout(function () { if (!window.__prReady) logErr('not ready after 6s ' + navigator.userAgent.slice(0, 90)); }, 6000);
-  var EV = { pr_poll: 'poll', pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted', pr_far: 'far', pr_far_post: 'far_post', pr_split_cust: 'split_cust', pr_split_pro: 'split_pro', pr_appad_show: 'appad', pr_appad_click: 'appad_click', pr_cam: 'cam', pr_cam_click: 'cam_click', pr_cam_close: 'cam_close', pr_free_gate: 'free_gate' };
+  var EV = { pr_poll: 'poll', pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted', pr_far: 'far', pr_far_post: 'far_post', pr_split_cust: 'split_cust', pr_split_pro: 'split_pro', pr_appad_show: 'appad', pr_appad_click: 'appad_click', pr_cam: 'cam', pr_cam_click: 'cam_click', pr_cam_close: 'cam_close', pr_free_gate: 'free_gate', pr_hire_saved: 'hire' };
   function track(name, data) {
     try { if (window.gtag) gtag('event', name, data || {}); } catch (_) {}
     var ev = EV[name]; if (!ev) return;
@@ -1027,9 +1027,18 @@
   }
   function ctLine(p) {
     var el = $('sel-ct'); if (!el) return; var c = p && CT[ctKey(p)];
-    if (!c) { el.hidden = true; el.textContent = ''; return; }
+    if (!c) { el.hidden = true; el.textContent = ''; hireLine(p, null); return; }
     var d = new Date(c.t); var mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
     el.textContent = (c.h === 'call' ? '✓ You called this pro · ' : c.h === 'seen' ? '✓ You opened this pro · ' : '✓ You texted this pro · ') + mo + ' ' + d.getDate(); el.hidden = false;
+    hireLine(p, c);
+  }
+  // owner 12-22: safety record — the customer saves which pro he hired (who + when, not the deal)
+  function hireLine(p, c) {
+    var b = $('sel-hire'); if (!b) return; if (!p || !c || c.h === 'seen') { b.hidden = true; return; }
+    b.hidden = false;
+    if (c.hire) { var d2 = new Date(c.hire), m2 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d2.getMonth()]; b.textContent = '🛡️ Saved: you hired this pro · ' + m2 + ' ' + d2.getDate(); b.classList.add('done'); b.onclick = null; return; }
+    b.textContent = '🛡️ I hired this pro — save it for my safety'; b.classList.remove('done');
+    b.onclick = async function () { b.disabled = true; try { await rpc('prosring_hire_save', { p_kind: p.kind, p_id: p.id, p_name: String(p.name || '').slice(0, 80), p_service: String(p.service || ''), p_city: String(p.city || st.city || ''), p_state: String(p.state || st.state || ''), p_device: devId() }); var cc = CT[ctKey(p)]; if (cc) { cc.hire = Date.now(); try { localStorage.setItem('pr_ct', JSON.stringify(CT)); } catch (_) {} } track('pr_hire_saved', { tier: p.tier }); hireLine(p, cc); } catch (_) { b.textContent = 'Could not save. Try again.'; } b.disabled = false; };
   }
   function devId() { var k = 'pr_dev', v = ''; try { v = localStorage.getItem(k) || ''; } catch (_) {} if (v.length < 16) { v = (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2))).replace(/-/g, ''); try { localStorage.setItem(k, v); } catch (_) {} } return v; }
   async function contact(how) {
