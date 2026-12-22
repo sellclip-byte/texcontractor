@@ -859,19 +859,15 @@
   }
   // owner 12-16: desktop ring step, no pro picked yet -> an 'add to home screen' ad on the right; it hides when a pro card opens there
   function appAd() {
-    var ad = $('app-ad'); if (!ad) return;
-    // owner 12-17 13:12: shows once (about 12 seconds), then gone for the rest of the visit
-    var done = false; try { done = !!sessionStorage.getItem('pr_appad_done'); } catch (_) { done = !!appAd.d; }
-    if (done) { ad.hidden = true; return; }
-    if (!ad.hidden && appAd.t && Date.now() - appAd.t > 12000) { appAd.d = 1; try { sessionStorage.setItem('pr_appad_done', '1'); } catch (_) {} ad.classList.add('bye'); setTimeout(function () { ad.hidden = true; ad.classList.remove('bye'); }, 900); return; }
+    // owner 12-21: the round ProsRing video (media/prosring-circle.mp4) sits here instead of the home-screen card; it plays by itself, loops, and hides while a pro card is open on the right
+    var ad = $('app-ad'); if (!ad) return; var v = $('pr-circ-v');
     var z = (st.step === 'ring' && !st.sel && ring.list.length && !document.body.classList.contains('side-on') && !document.body.classList.contains('reqopen')) ? sideSize() : 0;
-    if (!z) { if (!ad.hidden && appAd.t) { appAd.d = 1; try { sessionStorage.setItem('pr_appad_done', '1'); } catch (_) {} } ad.hidden = true; return; }
-    var w0 = stage.clientWidth, room = w0 - proEdge() - 48; // 12-17: never touch the outer pros of the ring
-    z = Math.min(z, 400, room); if (z < 280) { ad.hidden = true; return; }
+    if (z) { var w0 = stage.clientWidth, room = w0 - proEdge() - 48; z = Math.min(z, 400, room); if (z < 240) z = 0; }
+    if (!z) { if (!ad.hidden) { ad.hidden = true; try { v && v.pause(); } catch (_) {} } return; }
     ad.style.setProperty('--Z', z + 'px'); ad.style.left = Math.round(proEdge() + 28 + z / 2) + 'px';
-    if (ad.hidden) { ad.hidden = false; appAd.t = Date.now(); track('pr_appad_show'); }
+    if (ad.hidden) { ad.hidden = false; if (v) { if (v.preload === 'none') { v.preload = 'auto'; } try { var pp = v.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (_) {} } if (!appAd.t) { appAd.t = Date.now(); track('pr_appad_show'); } }
   }
-  (function () { var b = $('app-ad-go'); if (b) b.addEventListener('click', function (e) { e.preventDefault(); track('pr_appad_click'); var l = $('a2hs'); if (l) l.click(); }); if (!isPhone) { var adT = setInterval(function () { if (document.hidden) return; try { appAd(); } catch (_) {} var dn = false; try { dn = !!sessionStorage.getItem('pr_appad_done'); } catch (_) { dn = !!appAd.d; } if (dn && $('app-ad') && $('app-ad').hidden) clearInterval(adT); }, 700); } })(); // 12-17: the timer stops for good once the card was shown
+  (function () { if (!isPhone) { setInterval(function () { if (document.hidden) return; try { appAd(); } catch (_) {} }, 700); } })(); // 12-21: keeps checking so the round video comes back when a pro card closes
   // owner 12-15: on phones a pro card or a request opens FULL screen under the top buttons, with a Back button
   var FULL = { el: null, home: null, back: null };
   function fullOpen(id, backFn) {
