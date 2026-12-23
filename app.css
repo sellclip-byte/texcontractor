@@ -1205,3 +1205,5 @@ body.split-on #a2hs-pill,body.split-on #bubble{display:none!important}
 .core{box-shadow:none!important}
 .hello .pro-side .sp-t,.hello .pro-side .sp-s,.hello .pro-side .sp-vt,.hello .pro-side .sp-vc,.hello .nb-say,.core .sel-name,.core h1,.core h2,.core p{color:#0F172A}
 .core .hint,.core small,.hello .pro-side .sp-vf{color:#1E293B!important}
+/* owner 12-23 14:01: no thin frame */
+.hello .pro-side,.core{border:0!important}
