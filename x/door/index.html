@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Door Screen installer</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/esp-web-tools@10/dist/web/install-button.js"></script>
+<style>body{font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:560px;margin:40px auto;padding:0 18px;color:#111}h1{font-size:26px}ol{line-height:1.7;font-size:17px}.b{margin:18px 0;padding:16px;border:1px solid #ddd;border-radius:12px}.b p{margin:0 0 10px;color:#555}esp-web-install-button button{font-size:18px;font-weight:700;padding:12px 22px;border:0;border-radius:10px;background:#1a8f5a;color:#fff;cursor:pointer}.n{color:#a00}</style></head>
+<body><h1>Door Screen installer</h1>
+<ol><li>Plug the screen into this computer with its USB cable.</li><li>Use Chrome or Edge on a computer.</li><li>Click <b>Install</b>, pick the port (usually "USB Serial" or "CH340"), click Connect.</li><li>Wait about 1 minute until it says done. Unplug and move it to a phone charger by the door.</li></ol>
+<div class="b"><p><b>Option A</b> (try this first)</p><esp-web-install-button manifest="manifest-a.json"><button slot="activate">Install</button><span slot="unsupported" class="n">Open this page in Chrome or Edge on a computer.</span></esp-web-install-button></div>
+<div class="b"><p><b>Option B</b> (only if Option A shows a blank or wrong-color screen)</p><esp-web-install-button manifest="manifest-b.json"><button slot="activate">Install B</button><span slot="unsupported" class="n">Open this page in Chrome or Edge on a computer.</span></esp-web-install-button></div>
+</body></html>

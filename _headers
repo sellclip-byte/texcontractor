@@ -13,3 +13,6 @@
   Access-Control-Allow-Origin: *
 /img/*
   Cache-Control: public, max-age=604800
+/x/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache

@@ -1,0 +1,1 @@
+{"name":"Door Screen","version":"1.0.a","new_install_prompt_erase":true,"builds":[{"chipFamily":"ESP32","parts":[{"path":"door-a-v1.bin","offset":0}]}]}
