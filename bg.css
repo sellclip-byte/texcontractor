@@ -1,6 +1,6 @@
 /* Home background: slow Ken Burns slideshow of home-service scenes. Decorative only. */
 #bgkb{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 2.5s ease}
-#bgkb.on{opacity:.16}
+#bgkb.on{opacity:.32}
 #bgkb i{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;will-change:opacity,transform;animation:bgkb 50s linear infinite}
 #bgkb i:nth-child(2){animation-delay:10s}#bgkb i:nth-child(3){animation-delay:20s}#bgkb i:nth-child(4){animation-delay:30s}#bgkb i:nth-child(5){animation-delay:40s}
 @keyframes bgkb{0%{opacity:0;transform:scale(1) translate(0,0)}5%{opacity:1}20%{opacity:1}26%{opacity:0;transform:scale(1.08) translate(-1.5%,-1%)}100%{opacity:0;transform:scale(1.08) translate(-1.5%,-1%)}}

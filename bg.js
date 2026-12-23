@@ -8,7 +8,7 @@
     box.id = 'bgkb'; box.setAttribute('aria-hidden', 'true');
     var loaded = 0;
     names.forEach(function (n, k) {
-      var url = '/img/bg/' + n + (mob ? '-m' : '') + '.jpg?v=1';
+      var url = '/img/bg/' + n + (mob ? '-m' : '') + '.jpg?v=2';
       var el = document.createElement('i');
       box.appendChild(el);
       var im = new Image();
