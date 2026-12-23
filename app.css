@@ -1199,3 +1199,9 @@ body.split-on #a2hs-pill,body.split-on #bubble{display:none!important}
 .hello .nb-say{background:rgba(255,255,255,.45)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 .hello .nb-say::after{background:rgba(255,255,255,.45)!important}
 .core{background:rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(6px) saturate(1.1);backdrop-filter:blur(6px) saturate(1.1)}
+/* owner 12-23 13:57: fully transparent, dark text */
+.hello .pro-side,.hello .nb-say,.hello .nb-say::after,.core{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.hello .pro-side{box-shadow:none!important}
+.core{box-shadow:none!important}
+.hello .pro-side .sp-t,.hello .pro-side .sp-s,.hello .pro-side .sp-vt,.hello .pro-side .sp-vc,.hello .nb-say,.core .sel-name,.core h1,.core h2,.core p{color:#0F172A}
+.core .hint,.core small,.hello .pro-side .sp-vf{color:#1E293B!important}
