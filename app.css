@@ -1195,3 +1195,7 @@ body.split-on #a2hs-pill,body.split-on #bubble{display:none!important}
 /* owner 12-23: pro card see-through (frosted glass) so the background photos show behind it */
 .hello .pro-side{background:rgba(255,255,255,.42)!important;-webkit-backdrop-filter:blur(5px) saturate(1.1);backdrop-filter:blur(5px) saturate(1.1);border-color:rgba(255,255,255,.7)!important}
 .hello .pro-side .sp-s,.hello .pro-side .sp-vf{color:#1E293B!important}
+/* owner 12-23: neighbor line + center circle see-through too */
+.hello .nb-say{background:rgba(255,255,255,.45)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.hello .nb-say::after{background:rgba(255,255,255,.45)!important}
+.core{background:rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(6px) saturate(1.1);backdrop-filter:blur(6px) saturate(1.1)}
