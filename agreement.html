@@ -61,11 +61,13 @@
   <div class="row"><div><label for="total">5. Total price ($)</label><input id="total" name="total" inputmode="decimal" placeholder="0.00"></div><div><label for="dep">6. Deposit before work ($)</label><input id="dep" name="dep" inputmode="decimal" placeholder="0.00"></div></div>
   <div class="row"><div><label for="method">Payment method</label><select id="method" name="method"><option>Cash</option><option>Bank transfer / Zelle</option><option>Card</option><option>Check</option></select></div>
   <div><label for="rest">7. The rest is paid</label><select id="rest" name="rest"><option>When the work is done and checked</option><option>In stages (see the work)</option><option>On a set date</option></select></div></div>
+  <label for="restm">Rest paid by</label><select id="restm" name="restm"><option>Same as the deposit</option><option>Cash</option><option>Bank transfer / Zelle</option><option>Card</option><option>Check</option></select>
   <div class="tip">Tip: avoid paying the full amount before the work. A small deposit for parts is normal on bigger jobs.</div>
-  <div class="row"><div><label for="start">Start date</label><input id="start" name="start" type="date"></div><div><label for="end">Expected finish</label><input id="end" name="end" type="date"></div></div>
+  <div class="row"><div><label for="start">Start date <span class="hint">(recommended)</span></label><input id="start" name="start" type="date"></div><div><label for="end">Expected finish</label><input id="end" name="end" type="date"></div></div>
   <div class="row"><div><label for="war">8. Warranty on the work</label><select id="war" name="war"><option>No warranty</option><option>30 days</option><option>90 days</option><option>6 months</option><option>1 year</option></select></div>
   <div><label for="warwhat">Warranty covers</label><input id="warwhat" name="warwhat" placeholder="Example: labor and parts the pro installed"></div></div>
   <label class="ok"><input type="checkbox" id="agree"> I understand this is a free template, not legal advice. Laws are different in each state.</label>
+  <p class="local">After you both sign, each take a photo of the signed page with your phone as a backup.</p>
   <div class="btns"><button type="button" class="btn" id="print" disabled>Print 2 copies</button><button type="button" class="lnk" id="clear">Clear everything</button></div>
 </form>
 <p class="upd">Pros on ProsRing are independent businesses. ProsRing is not a party to this agreement and does not perform, supervise or guarantee the work. For big or complex jobs, talk to a lawyer. See also <a href="safety">Safety tips</a>.</p>
@@ -73,7 +75,7 @@
 </main><footer><nav><a href="/">Find a pro</a><a href="about">About</a><a href="how">How it works</a><a href="3-clicks">3 clicks</a><a href="services">Services</a><a href="compare">Compare</a><a href="learn">Learn more</a> · <a href="ask">Ask ProsRing</a> · <a class="camlink" href="estimate-on-the-cam" style="color:#16A34A;font-weight:900">📹 Read about Estimate on the Cam</a><a href="help">Help</a><a href="safety">Safety</a><a href="quality">Ratings &amp; reports</a><a href="terms">Terms</a><a href="privacy">Privacy</a><a href="accessibility">Accessibility</a><a class="pro" href="/join?from=footer">Are you a pro? Add yourself</a></nav>© 2026 ProsRing · Serving homeowners across the U.S. All rights reserved. · <a href="remove-number" class="rm" style="color:#94A3B8;font-size:12px">Remove my number</a></footer><script src="/topnav.js?v=1" defer></script><script>
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var F=['pro','trade','city','prophone','cname','cphone','addr','work','parts','partsby','total','dep','method','rest','start','end','war','warwhat'];
+  var F=['pro','trade','city','prophone','cname','cphone','addr','work','parts','partsby','total','dep','method','rest','restm','start','end','war','warwhat'];
   var K='pr_agreement_v1';
   var q=new URLSearchParams(location.search);
   var saved={}; try{saved=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
@@ -86,19 +88,19 @@
   $('agree').addEventListener('change',function(){$('print').disabled=!this.checked;});
   $('clear').addEventListener('click',function(){ if(!confirm('Clear everything you typed on this device?')) return; try{localStorage.removeItem(K)}catch(e){} F.forEach(function(k){var el=$(k); if(el.tagName==='SELECT') el.selectedIndex=0; else el.value='';}); $('agree').checked=false; $('print').disabled=true; paint(); $('pro-edit').hidden=false;});
   function money(v){var n=parseFloat(String(v).replace(/[^0-9.]/g,'')); return isNaN(n)?'':'$'+n.toFixed(2)}
-  function d(v){if(!v) return '________'; var p=v.split('-'); return p[1]+'/'+p[2]+'/'+p[0]}
+  function d(v){if(!v) return '___/___/______ (MM/DD/YYYY)'; var p=v.split('-'); return p[1]+'/'+p[2]+'/'+p[0]}
   function row(k,v){var tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td');a.className='k';a.textContent=k;b.textContent=v||'________________';tr.appendChild(a);tr.appendChild(b);return tr}
   function copy(label){
     var v=function(k){return $(k).value.trim()};
     var tot=money(v('total')), dep=money(v('dep')), rest='';
     var a=parseFloat(v('total')),b=parseFloat(v('dep')||0); if(!isNaN(a)) rest='$'+(a-(isNaN(b)?0:b)).toFixed(2);
     var c=document.createElement('section'); c.className='copy';
-    c.innerHTML='<div class="top"><b>ProsRing</b><span></span></div><h1>Job Agreement</h1><p class="who"></p><h2>Who</h2><table class="t1"></table><h2>The work</h2><table class="t2"></table><h2>Price and payments</h2><table class="t3"></table><h2>Dates and warranty</h2><table class="t4"></table><h2>Both agree</h2><ul><li>Any extra work or price change is done only after both sign or text "yes" to it in writing.</li><li>The pro cleans up the work area and removes debris from this job.</li><li>The customer pays the rest as written above after the work is done as described.</li><li>If there is a problem, both try to fix it fairly before anything else.</li></ul><div class="sig"><div>Customer signature · Date</div><div>Pro signature · Date</div></div><p class="fine">Free template from ProsRing (prosring.com). Not legal advice. Laws are different in each state. ProsRing is not a party to this agreement and does not perform, supervise or guarantee the work.</p>';
+    c.innerHTML='<div class="top"><b>ProsRing</b><span></span></div><h1>Job Agreement</h1><p class="who"></p><h2>Who</h2><table class="t1"></table><h2>The work</h2><table class="t2"></table><h2>Price and payments</h2><table class="t3"></table><h2>Dates and warranty</h2><table class="t4"></table><h2>Both agree</h2><ul><li>Any extra work or price change is done only after both sign or text "yes" to it in writing.</li><li>The pro cleans up the work area and removes debris from this job.</li><li>The customer pays the rest as written above after the work is done as described.</li><li>If there is a problem, both try to fix it fairly before anything else.</li></ul><div class="sig"><div>Customer signature · Date</div><div>Pro signature · Date</div></div><p class="fine">Tip: after signing, both take a photo of this page with your phone. Free template from ProsRing (prosring.com). Not legal advice. Laws are different in each state. ProsRing is not a party to this agreement and does not perform, supervise or guarantee the work.</p>';
     c.querySelector('.top span').textContent=label;
     c.querySelector('.who').textContent='Made on '+new Date().toLocaleDateString('en-US');
     var t1=c.querySelector('.t1'); t1.appendChild(row('Customer',v('cname')+(v('cphone')?' · '+v('cphone'):''))); t1.appendChild(row('Job address',v('addr'))); t1.appendChild(row('Pro / company',v('pro')+(v('prophone')?' · '+v('prophone'):''))); t1.appendChild(row('Service · City',[v('trade'),v('city')].filter(Boolean).join(' · ')));
     var t2=c.querySelector('.t2'); t2.appendChild(row('Work to be done',v('work'))); t2.appendChild(row('Parts',v('parts')+' · bought by: '+v('partsby')));
-    var t3=c.querySelector('.t3'); t3.appendChild(row('Total price',tot)); t3.appendChild(row('Deposit before work',(dep||'$0.00')+' · '+v('method'))); t3.appendChild(row('Rest to pay',(rest||'')+' · '+v('rest')));
+    var t3=c.querySelector('.t3'); t3.appendChild(row('Total price',tot)); t3.appendChild(row('Deposit before work',(dep||'$0.00')+' · '+v('method'))); var rm=v('restm')==='Same as the deposit'?v('method'):v('restm'); t3.appendChild(row('Rest to pay',(rest||'')+' · '+v('rest')+' · '+rm));
     var t4=c.querySelector('.t4'); t4.appendChild(row('Start · Expected finish',d(v('start'))+'  →  '+d(v('end')))); t4.appendChild(row('Warranty',v('war')+(v('warwhat')?' · covers: '+v('warwhat'):'')));
     return c;
   }
