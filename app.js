@@ -97,7 +97,7 @@
   // an old copy of the page kept by the phone + today's script = missing parts: load a fresh copy once
   (function () { try { if (!document.getElementById('chips') || !document.getElementById('pb-req') || !document.getElementById('sel-far-post') || !document.getElementById('side-card') || !document.getElementById('mode-sw')) { logErr('stale html ' + navigator.userAgent.slice(0, 80)); if (!sessionStorage.getItem('pr_fresh')) { sessionStorage.setItem('pr_fresh', '1'); location.replace(location.pathname + '?fresh=' + Date.now() + (location.search ? '&' + location.search.slice(1) : '') + location.hash); } } } catch (_) {} })();
   setTimeout(function () { if (!window.__prReady) logErr('not ready after 6s ' + navigator.userAgent.slice(0, 90)); }, 6000);
-  var EV = { pr_poll: 'poll', pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted', pr_far: 'far', pr_far_post: 'far_post', pr_split_cust: 'split_cust', pr_split_pro: 'split_pro', pr_appad_show: 'appad', pr_appad_click: 'appad_click', pr_cam: 'cam', pr_cam_click: 'cam_click', pr_cam_close: 'cam_close', pr_free_gate: 'free_gate', pr_hire_saved: 'hire', pr_scam_video: 'scam_video' };
+  var EV = { pr_poll: 'poll', pr_view: 'view', pr_issue: 'issue', pr_zip: 'zip', pr_ring: 'ring', pr_ring_empty: 'ring_empty', pr_pick: 'pick', pr_contact_tap: 'contact_tap', pr_code_sent: 'code_sent', pr_verified: 'verified', pr_contact: 'contact', pr_nudge: 'nudge', pr_req_open: 'req_open', pr_request_posted: 'req_posted', pr_far: 'far', pr_far_post: 'far_post', pr_split_cust: 'split_cust', pr_split_pro: 'split_pro', pr_appad_show: 'appad', pr_appad_click: 'appad_click', pr_cam: 'cam', pr_cam_click: 'cam_click', pr_cam_close: 'cam_close', pr_free_gate: 'free_gate', pr_hire_saved: 'hire', pr_scam_video: 'scam_video', pr_agreement: 'agreement' };
   function track(name, data) {
     try { if (window.gtag) gtag('event', name, data || {}); } catch (_) {}
     var ev = EV[name]; if (!ev) return;
@@ -1034,6 +1034,8 @@
   }
   // owner 12-22: safety record — the customer saves which pro he hired (who + when, not the deal)
   function hireLine(p, c) {
+    var ag = $('sel-agree'); // owner 12-23: free printable job agreement, shown after a text/call, pre-filled with this pro
+    if (ag) { if (!p || !c || c.h === 'seen') ag.hidden = true; else { ag.hidden = false; ag.href = '/agreement?pro=' + encodeURIComponent(String(p.name || '').slice(0, 80)) + '&trade=' + encodeURIComponent(String(p.service || '').slice(0, 60)) + '&city=' + encodeURIComponent(String(p.city || st.city || '').slice(0, 40) + (p.state ? ', ' + p.state : '')); if (!ag.dataset.w) { ag.dataset.w = '1'; ag.addEventListener('click', function () { track('pr_agreement', { service: p.service }); }); } } }
     var b = $('sel-hire'); if (!b) return; if (!p || !c || c.h === 'seen') { b.hidden = true; return; }
     b.hidden = false;
     if (c.hire) { var d2 = new Date(c.hire), m2 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d2.getMonth()]; b.textContent = '🛡️ Saved: you hired this pro · ' + m2 + ' ' + d2.getDate(); b.classList.add('done'); b.onclick = null; return; }

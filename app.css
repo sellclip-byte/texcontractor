@@ -1207,3 +1207,7 @@ body.split-on #a2hs-pill,body.split-on #bubble{display:none!important}
 .core .hint,.core small,.hello .pro-side .sp-vf{color:#1E293B!important}
 /* owner 12-23 14:01: no thin frame */
 .hello .pro-side,.core{border:0!important}
+
+/* owner 12-23: job agreement link under the hire button */
+.sel-agree{display:block;width:max-content;max-width:100%;margin:2px auto 4px;color:#1D4ED8;font:700 12.5px Inter,system-ui,sans-serif;text-decoration:underline}
+.sel-agree[hidden]{display:none}
