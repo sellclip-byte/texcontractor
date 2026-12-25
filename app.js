@@ -1824,6 +1824,8 @@
         pc.querySelector('.sp-vb').addEventListener('click', function () { var b = this, f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/2NggXedyZ9w?autoplay=1&rel=0'; f.title = 'How repair scams work (Rossen Reports)'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.className = 'sp-vf'; b.replaceWith(f); track('pr_scam_video'); });
         pc.querySelector('a').addEventListener('click', function () { track('pr_split_pro'); });
         box.appendChild(pc); setTimeout(function () { pc.classList.add('on'); }, t);
+        // owner 12-25: the card shows 10 s, then fades away for a clean screen (Join is in the panel below). Not while the video plays.
+        setTimeout(function () { if (!pc.isConnected || pc.querySelector('.sp-vf')) return; pc.classList.remove('on'); pc.classList.add('sp-gone'); setTimeout(function () { if (pc.isConnected && !pc.querySelector('.sp-vf')) pc.remove(); }, 1200); }, t + 10000);
         return;
       }
       var im = document.createElement('img'); im.src = 'img/' + fig + '.webp'; im.alt = ''; im.className = 'h-' + h[1]; if (fig !== h[0]) im.className += ' fig'; box.appendChild(im);
