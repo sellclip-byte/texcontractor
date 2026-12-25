@@ -1575,10 +1575,10 @@
       wrap.appendChild(b); q.el = b;
     });
     // owner 12-24: done requests take the places of the figures inside the ring, side by side from the top
-    var slots = tr ? [].filter.call(tr.children, function (x) { return x.getBoundingClientRect().width > 0; }) : [];
+    var slots = tr ? [].filter.call(tr.children, function (x) { return x.offsetWidth > 0 && getComputedStyle(x).display !== 'none'; }) : []; // offsetWidth ignores the entrance scale animation
     var wr = wrap.getBoundingClientRect();
     dl.slice(0, slots.length).forEach(function (q, i) {
-      var sr = slots[i].getBoundingClientRect(), dsz = Math.round(Math.min(sr.width, sr.height) * (dims.mobile ? 0.8 : 0.72));
+      var sr = slots[i].getBoundingClientRect(), dsz = Math.round(Math.min(slots[i].offsetWidth, slots[i].offsetHeight) * (dims.mobile ? 0.8 : 0.72));
       var b = document.createElement('button'); b.type = 'button'; b.className = 'pro rqb rqdone';
       b.style.setProperty('--sz', dsz + 'px'); b.style.left = (sr.left + sr.width / 2 - wr.left) + 'px'; b.style.top = (sr.top + sr.height / 2 - wr.top) + 'px';
       b.style.animationDelay = (0.1 + i * 0.06) + 's';
