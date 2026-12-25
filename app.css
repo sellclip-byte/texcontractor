@@ -1217,3 +1217,4 @@ body.split-on #a2hs-pill,body.split-on #bubble{display:none!important}
 .rqb.rqdone img{filter:saturate(.85)}
 .rq-doneb{position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;border-radius:50%;background:#16A34A;color:#fff;font:800 13px/1 Inter,sans-serif;font-style:normal;display:flex;align-items:center;justify-content:center;border:2px solid #fff;pointer-events:none}
 .sel-note.rq-done-note{color:#166534;font-weight:800}
+body.rq-mode .trades > .rq-hid{visibility:hidden}

@@ -1552,7 +1552,10 @@
   function rqLabel(r) { return (LABEL[r.service] || r.service) + ' · ' + r.city + ', ' + r.state; }
   function rqPlace() {
     var wrap = $('rq-orbit'); wrap.innerHTML = '';
-    var list = RQ.shown.concat(RQ.shownDone || []), n = list.length; if (!n) { show('rq-wrap', false); return; }
+    var list = RQ.shown, dl = RQ.shownDone || [], n = list.length;
+    var tr = $('trades'); if (tr) [].forEach.call(tr.children, function (x) { x.classList.remove('rq-hid'); });
+    if (!n && !dl.length) { show('rq-wrap', false); return; }
+    show('rq-wrap', true);
     var S = dims.S, sz = dims.mobile ? 50 : 66, r = dims.C / 2 + (dims.mobile ? 0 : dims.band) + 16 + sz / 2;
     if (r + sz / 2 > S / 2) r = S / 2 - sz / 2 - 2;
     list.forEach(function (q, i) {
@@ -1571,7 +1574,24 @@
       b.addEventListener('click', function (e) { e.stopPropagation(); rqOpen(q); });
       wrap.appendChild(b); q.el = b;
     });
-    show('rq-wrap', true);
+    // owner 12-24: done requests take the places of the figures inside the ring, side by side from the top
+    var slots = tr ? [].filter.call(tr.children, function (x) { return x.getBoundingClientRect().width > 0; }) : [];
+    var wr = wrap.getBoundingClientRect();
+    dl.slice(0, slots.length).forEach(function (q, i) {
+      var sr = slots[i].getBoundingClientRect(), dsz = Math.round(Math.min(sr.width, sr.height) * (dims.mobile ? 0.8 : 0.72));
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pro rqb rqdone';
+      b.style.setProperty('--sz', dsz + 'px'); b.style.left = (sr.left + sr.width / 2 - wr.left) + 'px'; b.style.top = (sr.top + sr.height / 2 - wr.top) + 'px';
+      b.style.animationDelay = (0.1 + i * 0.06) + 's';
+      var c = document.createElement('span'); c.className = 'counter';
+      var im = document.createElement('img'); im.alt = ''; var ph0 = (Array.isArray(q.photo_paths) ? q.photo_paths : []).filter(function (x) { return !isVid(x); })[0]; var ph = ph0 ? rqPhoto(ph0) : '';
+      im.src = ph || ('img/fig-' + (FIG[q.service] || 'handyman') + '.webp'); if (!ph) im.className = 'fig';
+      c.appendChild(im);
+      var db = document.createElement('i'); db.className = 'rq-doneb'; db.textContent = '✓'; c.appendChild(db);
+      var tip = document.createElement('em'); tip.className = 'rq-tip'; tip.textContent = '✅ Done · ' + rqLabel(q); c.appendChild(tip);
+      b.appendChild(c); b.setAttribute('aria-label', 'Done request: ' + rqLabel(q));
+      b.addEventListener('click', function (e) { e.stopPropagation(); rqOpen(q); });
+      wrap.appendChild(b); q.el = b; slots[i].classList.add('rq-hid');
+    });
   }
   function rqFilter() {
     var z = RQ.zip;
