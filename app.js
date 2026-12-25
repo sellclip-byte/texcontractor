@@ -1540,19 +1540,24 @@
   async function rqLoad() {
     var t = ''; try { t = await token(); } catch (_) {}
     var rows = []; try { rows = await api('/rest/v1/rpc/texcontractor_requests_list', { method: 'POST', headers: authHeaders(t), body: JSON.stringify({ p_limit: 60, p_offset: 0 }) }) || []; } catch (_) { rows = []; }
-    RQ.list = rows; return rows;
+    RQ.list = rows;
+    // owner 12-24: requests the admin marked "done" show around the ring as small circles with a green check
+    var dn = []; try { dn = await api('/rest/v1/rpc/texcontractor_requests_done', { method: 'POST', headers: authHeaders(t), body: JSON.stringify({ p_limit: 12 }) }) || []; } catch (_) { dn = []; }
+    dn.forEach(function (q) { q.done = true; }); RQ.done = dn;
+    return rows;
   }
+  function rqAll() { return RQ.list.concat(RQ.done || []); }
   function rqCam(r) { return /^\s*📹\s*Cam estimate/i.test(r.title || '') || /ESTIMATE ON THE CAM/.test(r.body || ''); }
   function rqTitle(r) { return String(r.title || '').replace(/^\s*📹\s*Cam estimate\s*·\s*/i, ''); }
   function rqLabel(r) { return (LABEL[r.service] || r.service) + ' · ' + r.city + ', ' + r.state; }
   function rqPlace() {
     var wrap = $('rq-orbit'); wrap.innerHTML = '';
-    var list = RQ.shown, n = list.length; if (!n) { show('rq-wrap', false); return; }
+    var list = RQ.shown.concat(RQ.shownDone || []), n = list.length; if (!n) { show('rq-wrap', false); return; }
     var S = dims.S, sz = dims.mobile ? 50 : 66, r = dims.C / 2 + (dims.mobile ? 0 : dims.band) + 16 + sz / 2;
     if (r + sz / 2 > S / 2) r = S / 2 - sz / 2 - 2;
     list.forEach(function (q, i) {
       var a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(n, 1) + (n === 1 ? Math.PI / 5 : 0);
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'pro rqb';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pro rqb' + (q.done ? ' rqdone' : '');
       b.style.setProperty('--sz', sz + 'px'); b.style.left = (S / 2 + r * Math.cos(a)) + 'px'; b.style.top = (S / 2 + r * Math.sin(a)) + 'px';
       b.style.animationDelay = (0.1 + i * 0.06) + 's';
       var c = document.createElement('span'); c.className = 'counter';
@@ -1560,7 +1565,8 @@
       im.src = ph || ('img/fig-' + (FIG[q.service] || 'handyman') + '.webp'); if (!ph) im.className = 'fig';
       c.appendChild(im);
       if (rqCam(q)) { var cb = document.createElement('i'); cb.className = 'rq-camb'; cb.textContent = '📹'; cb.title = 'Estimate on the Cam'; c.appendChild(cb); }
-      var tip = document.createElement('em'); tip.className = 'rq-tip'; tip.textContent = (rqCam(q) ? '📹 Cam · ' : '') + rqLabel(q) + (rqZip(q) ? ' ' + rqZip(q) : ''); c.appendChild(tip);
+      if (q.done) { var db = document.createElement('i'); db.className = 'rq-doneb'; db.textContent = '✓'; db.title = 'Done'; c.appendChild(db); }
+      var tip = document.createElement('em'); tip.className = 'rq-tip'; tip.textContent = (q.done ? '✅ Done · ' : '') + (rqCam(q) ? '📹 Cam · ' : '') + rqLabel(q) + (rqZip(q) ? ' ' + rqZip(q) : ''); c.appendChild(tip);
       b.appendChild(c); b.setAttribute('aria-label', 'Request: ' + rqLabel(q));
       b.addEventListener('click', function (e) { e.stopPropagation(); rqOpen(q); });
       wrap.appendChild(b); q.el = b;
@@ -1569,21 +1575,22 @@
   }
   function rqFilter() {
     var z = RQ.zip;
-    if (!z) { RQ.shown = RQ.list.slice(); return; }
-    RQ.shown = RQ.list.filter(function (q) { var gk = (q.state + "|" + q.city).toLowerCase(), g = staticGeo[gk] || geoCache[gk]; if (!g || !g.length) return q.state === z.state; return Math.min.apply(null, g.map(function (p) { return miles(z.lat, z.lng, p[0], p[1]); })) <= 75; });
+    if (!z) { RQ.shown = RQ.list.slice(); RQ.shownDone = (RQ.done || []).slice(); return; }
+    var near = function (q) { var gk = (q.state + "|" + q.city).toLowerCase(), g = staticGeo[gk] || geoCache[gk]; if (!g || !g.length) return q.state === z.state; return Math.min.apply(null, g.map(function (p) { return miles(z.lat, z.lng, p[0], p[1]); })) <= 75; };
+    RQ.shown = RQ.list.filter(near); RQ.shownDone = (RQ.done || []).filter(near);
   }
   function rqHome() {
     RQ.sel = null; if (FULL.el === $('rq-one')) fullClose(); show('rq-one', false); show('rq-home', true); stage.classList.remove('paused'); $('core').classList.remove('rqbig');
-    RQ.list.forEach(function (q) { if (q.el) q.el.classList.remove('on', 'dim'); });
-    var n = RQ.shown.length;
-    $('rq-count').textContent = n ? n + ' open' : ''; show('rq-count', n > 0);
-    $('rq-hint').textContent = n ? 'Homeowners posted a job. Point at one to see where. Tap to read.' : (RQ.zip ? 'No open requests near ' + RQ.zip.city + ' right now. Post yours free, pros near you will see it.' : 'Pros near you are waiting. Post your request free.');
+    rqAll().forEach(function (q) { if (q.el) q.el.classList.remove('on', 'dim'); });
+    var n = RQ.shown.length, nd = (RQ.shownDone || []).length;
+    $('rq-count').textContent = [n ? n + ' open' : '', nd ? nd + ' done ✅' : ''].filter(Boolean).join(' · '); show('rq-count', n + nd > 0);
+    $('rq-hint').textContent = n ? 'Homeowners posted a job. Point at one to see where. Tap to read.' : nd ? 'Recently done ✅ Tap one to see the job. Post yours free, pros near you will see it.' : (RQ.zip ? 'No open requests near ' + RQ.zip.city + ' right now. Post yours free, pros near you will see it.' : 'Pros near you are waiting. Post your request free.');
   }
   // owner 12-16: anyone can read every request (photos + details). Signing up is needed only to contact the customer (rqContact).
   async function rqOpen(q) {
     if (!$('req').hidden) closeReq(); // owner 12-05: a click on a request while the post form is open shows that request
     RQ.sel = q; stage.classList.add('paused');
-    RQ.list.forEach(function (x) { if (x.el) { x.el.classList.toggle('on', x === q); x.el.classList.toggle('dim', x !== q); } });
+    rqAll().forEach(function (x) { if (x.el) { x.el.classList.toggle('on', x === q); x.el.classList.toggle('dim', x !== q); } });
     $('rq-chip').textContent = rqLabel(q) + (rqZip(q) ? ' ' + rqZip(q) : '');
     $('rq-title').textContent = rqTitle(q) || (LABEL[q.service] || q.service); show('rq-cam', rqCam(q));
     var body = rqBody(q).replace(/^📹 ESTIMATE ON THE CAM:[^\n]*\n?/, ''); $('rq-body').textContent = body && body !== q.title ? body : ''; $('rq-body').hidden = !$('rq-body').textContent;
@@ -1594,7 +1601,8 @@
     show('rq-text', !!q.contact_text || chatOnly); show('rq-call', !!q.contact_call);
     $('rq-text').querySelector('span:last-child').textContent = chatOnly ? 'I can help' : 'Text';
     $('rq-note').textContent = chatOnly ? 'Send the customer a short offer. They get your name and number.' : q.contact_text && q.contact_call ? 'The customer asked for a text or a call. Pros confirm their phone once.' : q.contact_call ? 'The customer asked for a call. Pros confirm their phone once.' : 'The customer asked for a text. Pros confirm their phone once.';
-    show('rq-num', false); $('rq-note').classList.remove('warn');
+    show('rq-num', false); $('rq-note').classList.remove('warn'); $('rq-note').classList.toggle('rq-done-note', !!q.done);
+    if (q.done) { show('rq-text', false); show('rq-call', false); $('rq-note').textContent = '✅ Done · ' + (q.close_reason || 'A pro contacted them'); }
     $('core').classList.add('rqbig'); show('rq-home', false); show('rq-one', true); fullOpen('rq-one', function () { rqHome(); });
   }
   async function rqContact(how) {
