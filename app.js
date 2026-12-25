@@ -1579,8 +1579,10 @@
     if (dl.length && !slots.length) { RQ.tries = (RQ.tries || 0) + 1; if (RQ.tries < 12) setTimeout(function () { if (st.step === 'rq') rqPlace(); }, 350); return; } // figures not laid out yet
     RQ.tries = 0;
     var wr = wrap.getBoundingClientRect();
-    dl.slice(0, slots.length).forEach(function (q, i) {
-      var sr = slots[i].getBoundingClientRect(), dsz = Math.round(Math.min(slots[i].offsetWidth, slots[i].offsetHeight) * (dims.mobile ? 0.8 : 0.72));
+    var dn = Math.min(dl.length, slots.length); // owner 12-24: spread evenly around the ring (figure, done, figure, done...)
+    dl.slice(0, dn).forEach(function (q, i) {
+      var si = Math.floor(i * slots.length / dn), sl = slots[si];
+      var sr = sl.getBoundingClientRect(), dsz = Math.round(Math.min(sl.offsetWidth, sl.offsetHeight) * (dims.mobile ? 0.8 : 0.72));
       var b = document.createElement('button'); b.type = 'button'; b.className = 'pro rqb rqdone';
       b.style.setProperty('--sz', dsz + 'px'); b.style.left = (sr.left + sr.width / 2 - wr.left) + 'px'; b.style.top = (sr.top + sr.height / 2 - wr.top) + 'px';
       b.style.animationDelay = (0.1 + i * 0.06) + 's';
@@ -1592,7 +1594,7 @@
       var tip = document.createElement('em'); tip.className = 'rq-tip'; tip.textContent = '✅ Done · ' + rqLabel(q); c.appendChild(tip);
       b.appendChild(c); b.setAttribute('aria-label', 'Done request: ' + rqLabel(q));
       b.addEventListener('click', function (e) { e.stopPropagation(); rqOpen(q); });
-      wrap.appendChild(b); q.el = b; slots[i].classList.add('rq-hid');
+      wrap.appendChild(b); q.el = b; sl.classList.add('rq-hid');
     });
   }
   function rqFilter() {
