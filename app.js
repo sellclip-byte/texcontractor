@@ -1576,6 +1576,8 @@
     });
     // owner 12-24: done requests take the places of the figures inside the ring, side by side from the top
     var slots = tr ? [].filter.call(tr.children, function (x) { return x.offsetWidth > 0 && getComputedStyle(x).display !== 'none'; }) : []; // offsetWidth ignores the entrance scale animation
+    if (dl.length && !slots.length) { RQ.tries = (RQ.tries || 0) + 1; if (RQ.tries < 12) setTimeout(function () { if (st.step === 'rq') rqPlace(); }, 350); return; } // figures not laid out yet
+    RQ.tries = 0;
     var wr = wrap.getBoundingClientRect();
     dl.slice(0, slots.length).forEach(function (q, i) {
       var sr = slots[i].getBoundingClientRect(), dsz = Math.round(Math.min(slots[i].offsetWidth, slots[i].offsetHeight) * (dims.mobile ? 0.8 : 0.72));
