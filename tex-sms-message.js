@@ -20,29 +20,14 @@
     // People: first name only. Businesses: full name.
     return person ? n.split(' ')[0] : n;
   }
-  window.TexSmsMessage = function ({ name, service, person, profileUrl }) {
+  // owner 12-29: same short message as ProsRing (no link, no blanks)
+  window.TexSmsMessage = function ({ service }) {
     const es = lang() === 'es';
-    const who = greetName(name, person);
-    const svc = serviceName(service, es);
-    const link = profileUrl || 'https://texcontractor.com';
+    let svc = serviceName(service, es);
+    svc = svc.split(' ').map(w => /^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase()).join(' ');
     if (es) {
-      return [
-        (who ? 'Hola ' + who : 'Hola') + ',',
-        (svc ? 'Vi tu servicio de ' + svc : 'Vi tu servicio') + ' en TexContractor:',
-        link,
-        '',
-        'Tengo un proyecto y quisiera un presupuesto.',
-        'Si te interesa, respóndeme por texto o llámame. ¡Gracias!'
-      ].join('\n');
+      return 'Hola, estoy buscando servicio de ' + (svc || 'un técnico') + '. ¿Hacen presupuestos gratis? Encontré su servicio en ProsRing.com. Por favor avíseme. Gracias.';
     }
-    // owner 12-03: ready to send in one tap, no blanks to fill (the pro gets the number from the text itself)
-    return [
-      (who ? 'Hi ' + who : 'Hi') + ',',
-      (svc ? 'I saw your ' + svc + ' service' : 'I saw your service') + ' on TexContractor:',
-      link,
-      '',
-      'I have a project and would like an estimate.',
-      "If you're interested, text me back or call me. Thanks!"
-    ].join('\n');
+    return 'Hello, I am looking for ' + (svc || 'a technician') + ' service. Do you do free estimates? I found your service on ProsRing.com. Please let me know. Thank you.';
   };
 })();
